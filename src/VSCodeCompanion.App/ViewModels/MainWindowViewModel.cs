@@ -501,6 +501,21 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             if (!TechnologyOptions.Contains(technology)) TechnologyOptions.Add(technology);
         Refilter(selectedId);
     }
+    public Task MoveFavoriteAsync(Guid id, Guid target, bool after) => RunAsync(async () =>
+    {
+        if (!FavoritesOnly || !CanWrite) return;
+        await library.MoveFavoriteAsync(id, target, after);
+        Refilter(id);
+        StatusMessage = "Favorite order saved";
+    });
+    public async Task MoveSelectedFavoriteAsync(int direction)
+    {
+        if (!FavoritesOnly || SelectedProject is not { } selected) return;
+        var index = Projects.IndexOf(selected);
+        var target = index + direction;
+        if (target >= 0 && target < Projects.Count)
+            await MoveFavoriteAsync(selected.Entry.Id, Projects[target].Entry.Id, direction > 0);
+    }
     private void Refilter() => Refilter(SelectedProject?.Entry.Id);
     private void Refilter(Guid? selectedId)
     {
@@ -511,7 +526,8 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             (p.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
              p.DirectoryPath.Contains(query, StringComparison.OrdinalIgnoreCase) ||
              p.Technologies.Any(t => t.Contains(query, StringComparison.OrdinalIgnoreCase))));
-        matches = SortBy == "Last opened"
+        var favoriteOrder = library.FavoriteIds().Select((id, index) => (id, index)).ToDictionary(p => p.id, p => p.index);
+        matches = FavoritesOnly ? matches.OrderBy(p => favoriteOrder.GetValueOrDefault(p.Entry.Id, int.MaxValue)) : SortBy == "Last opened"
             ? matches.OrderByDescending(p => p.Entry.LastOpenedUtc).ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             : matches.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase);
         Projects.Clear();

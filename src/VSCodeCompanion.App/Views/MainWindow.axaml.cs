@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -10,6 +12,54 @@ namespace VSCodeCompanion.App.Views;
 
 public partial class MainWindow : Window
 {
+    private Guid? draggedFavorite;
+    private Point favoritePress;
+    private bool favoriteDragging;
+    private Control? favoriteDropTarget;
+    private void ClearFavoriteDrag()
+    {
+        favoriteDropTarget?.Classes.Remove("dropBefore");
+        favoriteDropTarget?.Classes.Remove("dropAfter");
+        favoriteDropTarget = null; draggedFavorite = null; favoriteDragging = false;
+    }
+    private Control? FavoriteRowAt(PointerEventArgs e) => ProjectList.GetRealizedContainers().OfType<Control>()
+        .FirstOrDefault(c => { var point = e.GetPosition(c); return point.X >= 0 && point.Y >= 0 && point.X < c.Bounds.Width && point.Y < c.Bounds.Height; });
+    private void FavoritePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel { FavoritesOnly: true, CanEdit: true } || !e.GetCurrentPoint(ProjectList).Properties.IsLeftButtonPressed) return;
+        ClearFavoriteDrag();
+        if (FavoriteRowAt(e)?.DataContext is ProjectViewModel project)
+        { draggedFavorite = project.Entry.Id; favoritePress = e.GetPosition(ProjectList); }
+    }
+    private void FavoriteMoved(object? sender, PointerEventArgs e)
+    {
+        if (draggedFavorite is null) return;
+        if (DataContext is not MainWindowViewModel { FavoritesOnly: true, CanEdit: true } || !e.GetCurrentPoint(ProjectList).Properties.IsLeftButtonPressed)
+        { ClearFavoriteDrag(); e.Pointer.Capture(null); return; }
+        var point = e.GetPosition(ProjectList);
+        if (!favoriteDragging && Math.Abs(point.Y - favoritePress.Y) + Math.Abs(point.X - favoritePress.X) < 8) return;
+        favoriteDragging = true; e.Pointer.Capture(ProjectList);
+        favoriteDropTarget?.Classes.Remove("dropBefore"); favoriteDropTarget?.Classes.Remove("dropAfter");
+        favoriteDropTarget = FavoriteRowAt(e);
+        favoriteDropTarget?.Classes.Add(e.GetPosition(favoriteDropTarget).Y < favoriteDropTarget.Bounds.Height / 2 ? "dropBefore" : "dropAfter");
+        e.Handled = true;
+    }
+    private async void FavoriteReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        var id = draggedFavorite;
+        var row = FavoriteRowAt(e);
+        var drop = favoriteDragging && id is not null && row?.DataContext is ProjectViewModel;
+        var after = row is not null && e.GetPosition(row).Y >= row.Bounds.Height / 2;
+        ClearFavoriteDrag();
+        if (!drop) return;
+        e.Pointer.Capture(null); e.Handled = true;
+        if (DataContext is MainWindowViewModel vm && row?.DataContext is ProjectViewModel target)
+            await vm.MoveFavoriteAsync(id!.Value, target.Entry.Id, after);
+    }
+    private async void FavoriteUpClick(object? sender, RoutedEventArgs e)
+    { if (DataContext is MainWindowViewModel vm) await vm.MoveSelectedFavoriteAsync(-1); }
+    private async void FavoriteDownClick(object? sender, RoutedEventArgs e)
+    { if (DataContext is MainWindowViewModel vm) await vm.MoveSelectedFavoriteAsync(1); }
     public async Task<bool> SaveWorkspaceNotesAsync()
     {
         foreach (var window in workspaceWindows.Values.ToArray())
@@ -19,6 +69,8 @@ public partial class MainWindow : Window
         }
         return true;
     }
+    private INotesPublicationService? publicationService;
+    private IGitFilesReader? filesReader;
     private IGitRepositoryReader? repositoryReader;
     private IBranchNotesStore? notesStore;
     private readonly Dictionary<Guid, GitWorkspaceWindow> workspaceWindows = [];
@@ -26,7 +78,7 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } project || repositoryReader is null || notesStore is null) return;
         if (workspaceWindows.TryGetValue(project.Entry.Id, out var existing)) { existing.Activate(); return; }
-        var window = new GitWorkspaceWindow(new GitWorkspaceViewModel(project.Entry.Id, project.Name, project.DirectoryPath, repositoryReader, notesStore));
+        var window = new GitWorkspaceWindow(new GitWorkspaceViewModel(project.Entry.Id, project.Name, project.DirectoryPath, repositoryReader, notesStore), filesReader, publicationService);
         workspaceWindows[project.Entry.Id] = window;
         window.Closed += (_, _) => workspaceWindows.Remove(project.Entry.Id);
         window.Show(this);
@@ -156,18 +208,25 @@ public partial class MainWindow : Window
         }
     }
 
-    public MainWindow(MainWindowViewModel viewModel, IDependencyHealthReader? dependencies = null, IGitOverviewReader? overviewReader = null, IGitRepositoryReader? repositories = null, IBranchNotesStore? notes = null) : this()
+    public MainWindow(MainWindowViewModel viewModel, IDependencyHealthReader? dependencies = null, IGitOverviewReader? overviewReader = null, IGitRepositoryReader? repositories = null, IBranchNotesStore? notes = null, IGitFilesReader? files = null, INotesPublicationService? publication = null) : this()
     {
         DataContext = viewModel;
         dependencyReader = dependencies;
         gitOverviewReader = overviewReader;
         repositoryReader = repositories;
         notesStore = notes;
+        filesReader = files;
+        publicationService = publication;
     }
 
     public MainWindow()
     {
         InitializeComponent();
+        Title = AppVersion.WindowTitle(Title);
+        ProjectList.AddHandler(PointerPressedEvent, FavoritePressed, RoutingStrategies.Tunnel);
+        ProjectList.AddHandler(PointerMovedEvent, FavoriteMoved, RoutingStrategies.Tunnel);
+        ProjectList.AddHandler(PointerReleasedEvent, FavoriteReleased, RoutingStrategies.Tunnel);
+        ProjectList.PointerCaptureLost += (_, e) => { if (e.Pointer.Captured != ProjectList) ClearFavoriteDrag(); };
         ProjectList.LayoutUpdated += (_, _) =>
         {
             if (DataContext is MainWindowViewModel vm)

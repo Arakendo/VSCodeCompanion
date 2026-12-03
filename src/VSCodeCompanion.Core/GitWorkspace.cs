@@ -8,7 +8,10 @@ public sealed record RepositoryBranch(string Ref, string Tip, bool IsCurrent)
 }
 public sealed record HistoryCommit(string Id, string[] Parents, string Subject, string Author, string Date)
 {
-    public string Byline => $"{Id[..Math.Min(10, Id.Length)]} · {Author} · {Date}";
+    public string ShortId => Id[..Math.Min(10, Id.Length)];
+    public string DisplayDate => DateTimeOffset.TryParse(Date, out var date) ? date.LocalDateTime.ToString("MMM d, yyyy · h:mm tt", System.Globalization.CultureInfo.CurrentCulture) : Date;
+    public string Byline => $"{ShortId} · {DisplayDate}";
+    public string AuthorDate => $"{Author} · {DisplayDate}";
 }
 public sealed record RepositorySnapshot(RepositoryBranch[] Branches, string Current, string? Head);
 public interface IGitRepositoryReader

@@ -37,7 +37,12 @@
         <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="16,10,0,0" IsVisible="{Binding IsLibraryOpen}">
           <ComboBox ItemsSource="{Binding TechnologyOptions}" SelectedItem="{Binding TechnologyFilter}" AutomationProperties.Name="Technology filter" MinWidth="160" />
           <ComboBox ItemsSource="{Binding GitFilters}" SelectedItem="{Binding GitFilter}" AutomationProperties.Name="Git state filter" MinWidth="150" />
-          <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortBy}" AutomationProperties.Name="Sort projects" MinWidth="110" />
+          <ComboBox IsVisible="{Binding !FavoritesOnly}" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortBy}" AutomationProperties.Name="Sort projects" MinWidth="110" />
+          <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding FavoritesOnly}" IsEnabled="{Binding CanEdit}">
+            <TextBlock Text="Custom order" VerticalAlignment="Center" Classes="muted" ToolTip.Tip="Drag favorites to reorder, or use the arrow buttons for the selected project."/>
+            <Button Click="FavoriteUpClick" Padding="8" ToolTip.Tip="Move selected favorite up" AutomationProperties.Name="Move favorite up"><icons:LucideIcon Kind="circle-arrow-up"/></Button>
+            <Button Click="FavoriteDownClick" Padding="8" ToolTip.Tip="Move selected favorite down" AutomationProperties.Name="Move favorite down"><icons:LucideIcon Kind="circle-arrow-up" RenderTransform="rotate(180deg)"/></Button>
+          </StackPanel>
           <Button Command="{Binding CheckAllProjectsCommand}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding !IsCheckingProjects}" ToolTip.Tip="Refresh components and check supported dependencies for the entire library (uses NuGet.org)">
             <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw" /><TextBlock Text="Check all projects" /></StackPanel>
           </Button>
@@ -86,6 +91,8 @@
         </Border>
         <ListBox x:Name="ProjectList" Grid.Row="2" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject, Mode=TwoWay}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Projects" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.Styles>
+            <Style Selector="ListBoxItem.dropBefore"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="BorderThickness" Value="0,2,0,0"/></Style>
+            <Style Selector="ListBoxItem.dropAfter"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="BorderThickness" Value="0,0,0,2"/></Style>
             <Style Selector="ListBoxItem" x:DataType="vm:ProjectViewModel">
               <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             </Style>

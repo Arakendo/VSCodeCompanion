@@ -1,3 +1,7 @@
+using Avalonia.Controls;
+using Avalonia.Automation;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Avalonia.Headless.XUnit;
 using VSCodeCompanion.App.ViewModels;
 using VSCodeCompanion.App.Views;
@@ -7,6 +11,29 @@ using Xunit;
 namespace VSCodeCompanion.Tests;
 public class GitWorkspaceTests
 {
+    [AvaloniaFact]
+    public async Task InspectorCollapsesAndTaskSummaryTracksChanges()
+    {
+        var vm = new GitWorkspaceViewModel(Guid.NewGuid(), "Project", "test", new FakeReader(), new FakeNotes());
+        await vm.RefreshAsync();
+        var window = new GitWorkspaceWindow { DataContext = vm };
+        window.Show(); window.UpdateLayout();
+        try
+        {
+            Assert.Equal("Beginning of history", vm.HistoryBoundary);
+            Assert.True(vm.NoTasks);
+            vm.NewTaskText = "Review layout"; vm.AddTaskCommand.Execute(null);
+            Assert.Equal("0 / 1", vm.TaskSummary);
+            vm.Tasks[0].Done = true; Assert.Equal("1 / 1", vm.TaskSummary);
+            var button = window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "Toggle commit inspector");
+            var inspector = window.FindControl<ScrollViewer>("CommitInspector")!;
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.False(inspector.IsVisible);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(inspector.IsVisible);
+        }
+        finally { await vm.CloseAsync(); window.Close(); }
+    }
     [Fact]
     public void MergeGraphKeepsParentsAndContinuesBeyondLoadedPage()
     {
@@ -39,12 +66,12 @@ public class GitWorkspaceTests
         var window = new GitWorkspaceWindow { DataContext = vm };
         await vm.RefreshAsync();
         window.Show();
-        Assert.Equal("Current · main", vm.InspectedBranch);
+        Assert.Equal("main", vm.InspectedBranch);
         vm.Scratchpad = "Keep this";
         store.Fail = true;
         vm.SelectedBranch = vm.Branches[1];
         await vm.InspectCommand.ExecuteAsync(null);
-        Assert.Equal("Current · main", vm.InspectedBranch);
+        Assert.Equal("main", vm.InspectedBranch);
         Assert.Equal("Keep this", vm.Scratchpad);
         Assert.False(await vm.CloseAsync());
         store.Fail = false;

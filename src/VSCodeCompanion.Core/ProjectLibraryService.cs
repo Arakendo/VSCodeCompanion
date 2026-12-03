@@ -33,9 +33,27 @@ public sealed class ProjectLibraryService(ILibraryStore store, IProjectDiscovery
         await InitializeAsync();
     }
 
+    private static Guid[] OrderedFavorites(LibraryState state)
+    {
+        var favorites = state.Projects.Where(p => p.IsFavorite).ToArray();
+        var valid = favorites.Select(p => p.Id).ToHashSet();
+        return state.FavoriteOrder.Where(valid.Contains).Concat(favorites
+            .OrderBy(p => p.DisplayName ?? System.IO.Path.GetFileName(p.Path), StringComparer.OrdinalIgnoreCase)
+            .Select(p => p.Id)).Distinct().ToArray();
+    }
+    public Guid[] FavoriteIds() => OrderedFavorites(State);
     public Task SetFavoriteAsync(Guid id, bool favorite) => MutateAsync(state => state with
     {
+        FavoriteOrder = favorite ? OrderedFavorites(state).Append(id).Distinct().ToArray() : OrderedFavorites(state).Where(p => p != id).ToArray(),
         Projects = state.Projects.Select(p => p.Id == id ? p with { IsFavorite = favorite } : p).ToArray()
+    });
+    public Task MoveFavoriteAsync(Guid id, Guid target, bool after) => MutateAsync(state =>
+    {
+        var order = OrderedFavorites(state).ToList();
+        if (id == target || !order.Contains(id) || !order.Contains(target)) return state;
+        order.Remove(id);
+        order.Insert(order.IndexOf(target) + (after ? 1 : 0), id);
+        return state with { FavoriteOrder = order.ToArray() };
     });
 
     public Task RenameAsync(Guid id, string name) => MutateAsync(state => state with

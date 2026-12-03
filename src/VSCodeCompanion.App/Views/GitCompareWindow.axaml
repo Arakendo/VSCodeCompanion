@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="using:VSCodeCompanion.Core" xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:icons="using:VSCodeCompanion.App.Controls" x:Class="VSCodeCompanion.App.Views.GitCompareWindow" x:DataType="vm:GitCompareViewModel" Title="Git comparison · VSCodeCompanion" Width="1000" Height="720" MinWidth="700" MinHeight="450" WindowStartupLocation="CenterOwner">
+ <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="16">
+  <TextBlock Text="{Binding Repository}" Classes="muted" TextTrimming="CharacterEllipsis"/>
+  <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,12">
+   <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" IsEnabled="{Binding !IsBusy}" AutomationProperties.Name="Comparison mode"/>
+   <Button Grid.Column="1" Command="{Binding CompareCommand}" IsEnabled="{Binding !IsBusy}" Margin="8,0"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw"/><TextBlock Text="Compare / Refresh"/></StackPanel></Button>
+   <Button Grid.Column="2" Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/>
+  </Grid>
+  <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,10">
+   <Grid ColumnDefinitions="*,*" IsVisible="{Binding UsesRevisions}" IsEnabled="{Binding !IsBusy}">
+    <StackPanel Margin="0,0,6,0"><TextBlock Text="From · branch name or commit ID"/><TextBox Text="{Binding From}" AutomationProperties.Name="Compare from"/></StackPanel>
+    <StackPanel Grid.Column="1" Margin="6,0,0,0"><TextBlock Text="To · branch name or commit ID"/><TextBox Text="{Binding To}" AutomationProperties.Name="Compare to"/></StackPanel>
+   </Grid>
+   <SelectableTextBlock Text="{Binding Context}" TextWrapping="Wrap" FontSize="11"/>
+  </StackPanel>
+  <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+     <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" HorizontalAlignment="Stretch" AutomationProperties.Name="Changed file">
+      <ComboBox.ItemTemplate><DataTemplate x:DataType="core:GitChangedFile"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}"/></DataTemplate></ComboBox.ItemTemplate>
+     </ComboBox>
+     <CheckBox Grid.Column="1" IsChecked="{Binding ShowPatch}" Content="Full patch" Margin="8,0" ToolTip.Tip="Show the complete unified patch instead of the selected file"/>
+    </Grid>
+    <TextBlock Grid.Row="1" Text="{Binding FileStatus}" TextWrapping="Wrap" FontSize="11" Margin="0,0,0,6"/>
+    <icons:CodeViewer Grid.Row="2" Text="{Binding Patch, Mode=OneWay}" Diff="{Binding CurrentDiff}"/>
+   </Grid>
+  <TextBlock Grid.Row="4" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+ </Grid>
+</Window>

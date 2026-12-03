@@ -3,12 +3,13 @@
     <OutputType>WinExe</OutputType>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.4.0</Version>
+    <Version>0.6.1</Version>
     <Product>VSCodeCompanion</Product>
     <Description>Local code project library for Windows</Description>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
@@ -17,6 +18,20 @@
     <ProjectReference Include="../VSCodeCompanion.Infrastructure/VSCodeCompanion.Infrastructure.csproj" />
     <AvaloniaResource Include="Assets/lucide/*.svg" />
     <None Update="Assets/lucide/LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RestoreMonaco" Inputs="../../web/monaco/package-lock.json;../../web/monaco/package.json" Outputs="../../web/monaco/node_modules/.package-lock.json">
+    <Exec WorkingDirectory="../../web/monaco" Command="npm ci --ignore-scripts --no-audit --no-fund" />
+  </Target>
+  <Target Name="BuildMonaco" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreMonaco" Inputs="../../web/monaco/package-lock.json;../../web/monaco/build.mjs;../../web/monaco/viewer.js;../../web/monaco/patch.mjs;../../web/monaco/index.html" Outputs="../../web/monaco/dist/version.txt;../../web/monaco/dist/viewer.js;../../web/monaco/dist/viewer.css;../../web/monaco/dist/index.html;../../web/monaco/dist/Monaco-LICENSE.txt;../../web/monaco/dist/Monaco-ThirdPartyNotices.txt">
+    <Exec WorkingDirectory="../../web/monaco" Command="npm run build" />
+  </Target>
+  <ItemGroup>
+    <Content Include="../../web/monaco/dist/index.html" Link="WebAssets/index.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../web/monaco/dist/viewer.js" Link="WebAssets/viewer.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../web/monaco/dist/viewer.css" Link="WebAssets/viewer.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../web/monaco/dist/version.txt" Link="WebAssets/version.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../web/monaco/dist/Monaco-LICENSE.txt" Link="WebAssets/Monaco-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../web/monaco/dist/Monaco-ThirdPartyNotices.txt" Link="WebAssets/Monaco-ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
 

@@ -1,4 +1,4 @@
-param([string]$Version = '0.4.0', [switch]$PackageExisting)
+param([string]$Version = '0.6.1', [switch]$PackageExisting)
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?$') { throw 'Invalid release version.' }
 $repo = Split-Path $PSScriptRoot -Parent
@@ -26,6 +26,10 @@ try {
     $notices = Join-Path $output 'licenses'
     New-Item -ItemType Directory -Path $notices -Force | Out-Null
     Copy-Item -LiteralPath 'src/VSCodeCompanion.App/Assets/lucide/LICENSE' -Destination (Join-Path $notices 'Lucide-ISC.txt')
+    foreach ($asset in @('index.html', 'viewer.js', 'viewer.css', 'Monaco-LICENSE.txt', 'Monaco-ThirdPartyNotices.txt')) {
+        if (!(Test-Path -LiteralPath (Join-Path $output "WebAssets/$asset"))) { throw "Missing Monaco asset: $asset" }
+    }
+    Copy-Item -LiteralPath (Join-Path $output 'WebAssets/Monaco-LICENSE.txt'), (Join-Path $output 'WebAssets/Monaco-ThirdPartyNotices.txt') -Destination $notices
     $assets = Get-Content src/VSCodeCompanion.App/obj/project.assets.json -Raw | ConvertFrom-Json
     $packageRoot = $assets.packageFolders.PSObject.Properties.Name | Select-Object -First 1
     $packages = @($assets.libraries.PSObject.Properties | Where-Object { $_.Value.type -eq 'package' } | ForEach-Object { $_.Value.path })
@@ -34,6 +38,8 @@ try {
         $packages += "$($framework.name.ToLowerInvariant()).runtime.win-x64/$($framework.version)"
     }
     $inventory = @('# Third-party dependencies', '', 'Generated from restored NuGet metadata. Includes build-time and cross-platform packages; not every listed package is shipped as a runtime binary.', '', '| Package | License | Copyright / authors |', '|---|---|---|')
+    $monacoVersion = (Get-Content (Join-Path $output 'WebAssets/version.txt') -Raw).Trim()
+    $inventory += "| monaco-editor/$monacoVersion | MIT; bundled third-party notices in licenses | Microsoft Corporation |"
     foreach ($package in ($packages | Sort-Object -Unique)) {
         $folder = Join-Path $packageRoot $package
         $spec = Get-ChildItem -LiteralPath $folder -Filter '*.nuspec' | Select-Object -First 1

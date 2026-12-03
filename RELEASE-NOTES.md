@@ -1,3 +1,75 @@
+## 0.6.1 — Full-file comparisons
+
+- Changed-file picker with read-only side-by-side diffs and automatic inline layout in narrow panels.
+- Complete original/modified contents for commits, staged changes and tracked unstaged files.
+- Commit View diff opens the comparison directly; root commits compare against an empty tree.
+- Full patch toggle, change navigation, syntax highlighting and whitespace changes shown.
+- Lazy bounded previews with clear unsupported-file messages and stale-selection cancellation.
+
+## 0.6.0 — Monaco read-only viewer
+
+- Bundled offline Monaco in working changes, comparisons, commit patches and file previews.
+- Added/removed line backgrounds, gutter bars, overview markers and previous/next hunk navigation.
+- Syntax highlighting for saved file previews; read-only editor with plain-text fallback.
+- WebView2 runtime required for the enhanced viewer; no code upload or CDN loading.
+- Full-file side-by-side diffs remain future work; patch views retain Git's context and scope.
+
+## 0.5.0 — Publish branch notes
+
+- Explicit Markdown preview and publication into `.companion/branches`.
+- Private autosave remains independent; publication never stages, commits or pushes.
+- Reject changed previews/checkouts, conflicts, unrelated destinations and reparse-point paths.
+- Versioned metadata and stable task IDs preserve note/checklist identity.
+- 91 tests pass. Import and durable divergence tracking remain planned.
+
+## 0.4.7 — Complete workspace layout pass
+
+- Compact header, grouped local/remote branches and direct selection-to-inspection.
+- Integrated History / Changes tabs, with current-checkout staged and unstaged patches.
+- History boundary follows short lists; direct View diff action in the inspector.
+- Task entry above task rows, section separators, smaller tabs and softer borders.
+- Native Windows history and Changes views inspected; automated suite passes.
+
+## 0.4.6 — Visible running version
+
+- All application window titles show the running assembly version, including the main library and Git workspace.
+- Version labels come from build metadata rather than hardcoded UI strings.
+
+## 0.4.5 — Git workspace layout
+
+- Distinct branch/notes surfaces, compact graph rows and labeled primary actions.
+- Resizable, collapsible commit inspector and collapsible notes panel.
+- Task counts/empty state, friendly timestamps, full-hash copy and accurate history boundaries.
+- 83 automated tests; native visual QA remains pending.
+
+## 0.4.4 — Reorderable favorites
+
+- Drag favorites above/below another row, with an insertion indicator.
+- Accessible up/down icon buttons as an alternative.
+- Saved order survives restarts; newly added favorites append.
+- All Projects sorting unchanged. 82 tests pass, including pointer drag and persistence.
+
+## 0.4.3 — Compact branch planning pane
+
+- Tasks now sit above the scratchpad and grow with their contents, scrolling beyond 40% of the pane height.
+- Notes immediately follow the task controls and use remaining space.
+- Compact Lucide action buttons include tooltips and accessible names.
+
+## 0.4.2 — Comparisons and working-tree diffs
+
+- Compare branch/commit snapshots with explicit From and To revisions.
+- Inspect staged and unstaged patches for the current checkout.
+- Refresh, cancellation, resolved commit IDs and clear scope labels.
+- 78 tests pass, including staged/unstaged separation and unchanged working files.
+- Patches remain plain text; native visual QA remains pending.
+
+## 0.4.1 — Read-only commit inspection
+
+- Browse historical commit folders and bounded text previews without checking out files.
+- View commit patches against their first parent, including initial commits.
+- Binary/large-file handling and explicit submodule labels.
+- 77 tests pass; native visual QA remains pending.
+
 ## 0.4.0 — Git workspace foundation
 
 - Added local/remote branch browser and read-only inspection.

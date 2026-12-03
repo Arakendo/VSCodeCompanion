@@ -27,6 +27,8 @@ public partial class App : Application
                 .AddSingleton<GitStatusService>()
                 .AddSingleton<IGitOverviewReader, GitOverviewReader>()
                 .AddSingleton<IGitRepositoryReader, GitRepositoryReader>()
+                .AddSingleton<IGitFilesReader, GitFilesReader>()
+                .AddSingleton<INotesPublicationService, NotesPublicationService>()
                 .AddSingleton<IBranchNotesStore>(_ => new BranchNotesStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VSCodeCompanion", "branch-notes")))
                 .AddSingleton<IToolLocator, WindowsToolLocator>()
                 .AddSingleton<IProcessStarter, ProcessStarter>()

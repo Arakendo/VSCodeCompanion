@@ -2,7 +2,27 @@
 
 A local project library built with .NET 10, Avalonia, and CommunityToolkit.Mvvm. The [design document](DESIGN.md) defines scope and architectural decisions.
 
-## Preview 0.4.0
+## Preview 0.6.1
+
+Git changes, commit patches and file previews now use an offline Monaco viewer.
+Patches have green/red line backgrounds, gutter bars, an overview ruler and previous/next
+change buttons. File previews use syntax highlighting. The code icon switches to plain text.
+Comparisons now include a changed-file picker and complete before/after file diffs.
+Monaco shows side-by-side panes, switching to inline below 700 pixels. Use Full patch
+to return to the combined patch. Commit View diff opens this comparison directly,
+including root commits. All views remain read-only.
+
+File contents load on selection, up to 128 KiB per side. Binary/non-UTF-8, oversized,
+symlink and conflict files show an explanation. Untracked files and submodules remain
+excluded. Commit/index versions use pinned Git blobs; working files are read when
+selected, so refresh after changes made by another tool. No checkout, filters or scripts run.
+Windows needs the Microsoft Edge WebView2 Runtime for Monaco; plain text remains available if it cannot load.
+
+Building from source also requires Node.js 22+ and npm. The .NET build bundles pinned web
+dependencies from `web/monaco/package-lock.json`; first build downloads them. To restore
+them explicitly, run `npm ci --ignore-scripts --prefix web/monaco`, then build normally.
+Run viewer tests with `npm test --prefix web/monaco`. Released packages include all editor
+assets and do not need Node.js, npm, or a CDN connection.
 
 Project details keep Git and dependency summaries compact. Git buttons share one
 aligned row; Cancel temporarily replaces Refresh during a check. Components — View
@@ -127,3 +147,23 @@ Open **Git workspace** from the project details. Select a local or remote branch
 Local branches have an autosaving scratchpad and editable checklist, stored outside the repository in `%LOCALAPPDATA%/VSCodeCompanion/branch-notes`. Notes are associated with project ID and branch name; externally deleting/recreating the same name will reuse its notes. Notes are retained after branch deletion, but archive/reattach UI is deferred. Save errors remain visible and prevent workspace closure or switching the notes editor. Remote refs and detached HEAD have no editable notes. Existing **Git overview** still provides working-tree changes.
 
 This first increment does not implement branch writes, historical files, diffs, comparisons, merge assistance or SVG export. These are documented in DESIGN.md. UI has been exercised in headless tests; native visual QA remains pending.
+
+
+### Commit inspection (0.4.1)
+In Git workspace, select a commit and choose **Browse files / patch**. Open folders with **Open selected**, navigate back with **Up**, and preview saved text files independently of the working copy. **View commit patch** shows changes against the first parent (or the empty tree for a root commit). Text previews are limited to 128 KiB; binary files and submodule contents are not previewed. No checkout, external diff tool or text conversion is run. Native visual QA remains pending; 77 automated tests pass.
+
+
+### Comparisons (0.4.2)
+Choose **Compare / Working changes** in Git workspace. Compare two branch names or commit IDs using From and To; this is a direct snapshot comparison, not a merge preview. Switch to **Staged changes** (HEAD to index) or **Unstaged changes** (index to working tree) to inspect the current checkout independently of the branch being browsed. Untracked files and submodule changes are excluded. Refresh explicitly reloads results; Cancel stops the read. Patches are plain text and share the existing process timeout/output bounds. No repository mutations occur. All 78 tests pass; native visual QA remains pending.
+
+
+### Favorite ordering
+In **Favorites**, drag a project above or below another to reorder it. The insertion line shows its destination. Up/down icon buttons also move the selected favorite. The order survives restarts, and newly favorited projects append to the end. All Projects retains its normal sorting. Dragging does not auto-scroll; arrow buttons are available for longer moves.
+
+
+### Workspace layout (0.4.7)
+Select a local or remote branch to inspect it directly. A check marker identifies the currently checked-out branch; selection does not switch checkout. The integrated **Changes** tab shows staged/unstaged patches for the current checkout. The inspector now has **Browse files**, **View diff**, and **Compare** actions. The grouped branch list, header, tasks and history layout have been checked in the native Windows app.
+
+
+### Publish branch notes (0.5.0)
+In Git workspace, choose **Publish to repository** under branch notes. Review the exact Markdown and destination, compare the existing copy tab, then explicitly publish. This creates or updates `.companion/branches/<slug>--<hash>.md` only for the checked-out notes branch. Private notes are retained; nothing is staged, committed or pushed. Repository/checkout changes invalidate the preview. Import and historical publication views are not implemented yet. Publication state is session-scoped; matching content does not imply it has been committed.

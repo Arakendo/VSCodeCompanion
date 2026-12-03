@@ -5,7 +5,7 @@ using VSCodeCompanion.App.ViewModels;
 namespace VSCodeCompanion.App.Views;
 public partial class ManageProjectWindow : Window
 {
-    public ManageProjectWindow() => InitializeComponent();
+    public ManageProjectWindow() { InitializeComponent(); Title = AppVersion.WindowTitle(Title); }
     public ManageProjectWindow(ManageProjectViewModel vm) : this()
     {
         DataContext = vm;

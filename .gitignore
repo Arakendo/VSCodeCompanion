@@ -5,4 +5,6 @@
 artifacts/
 .local/
 *.user
+**/node_modules/
+web/monaco/dist/
 

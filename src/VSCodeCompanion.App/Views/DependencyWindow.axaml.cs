@@ -10,6 +10,7 @@ public partial class DependencyWindow : Window
     public DependencyWindow()
     {
         InitializeComponent();
+        Title = AppVersion.WindowTitle(Title);
         Closed += (_, _) => (DataContext as DependencyHealthViewModel)?.Cancel();
     }
     public DependencyWindow(DependencyHealthViewModel viewModel) : this()

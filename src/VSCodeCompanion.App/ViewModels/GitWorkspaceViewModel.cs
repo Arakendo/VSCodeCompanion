@@ -12,6 +12,9 @@ public partial class BranchTaskViewModel : ObservableObject
 }
 public partial class GitWorkspaceViewModel(Guid projectId, string projectName, string path, IGitRepositoryReader reader, IBranchNotesStore store) : ObservableObject
 {
+    public (string BranchRef, BranchNotes Notes)? CaptureNotes() => CanEditNotes && notesBranch is not null
+        ? (notesBranch, new BranchNotes(Scratchpad, Tasks.Select(t => new BranchTask(t.Id, t.Text, t.Done)).ToArray())) : null;
+    [ObservableProperty] private string publicationStatus = "Publication not checked";
     public string ProjectName => projectName;
     public string DirectoryPath => path;
     [ObservableProperty] private bool isBusy;
@@ -26,6 +29,11 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
     [ObservableProperty] private bool canEditNotes;
     [ObservableProperty] private string inspectedBranch = "";
     public ObservableCollection<RepositoryBranch> Branches { get; } = [];
+    public RepositoryBranch[] LocalBranches => Branches.Where(b => b.IsLocal).ToArray();
+    public RepositoryBranch[] RemoteBranches => Branches.Where(b => !b.IsLocal).ToArray();
+    public string LocalHeading => $"LOCAL · {LocalBranches.Length}";
+    public string RemoteHeading => $"REMOTE · {RemoteBranches.Length}";
+    public string BranchSummary => allBranches.Count(b => b.IsLocal) == 1 ? "1 local branch" : $"{allBranches.Count(b => b.IsLocal)} local branches";
     public ObservableCollection<GraphRow> History { get; } = [];
     public ObservableCollection<BranchTaskViewModel> Tasks { get; } = [];
     private RepositoryBranch[] allBranches = [];
@@ -38,7 +46,12 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
     private readonly SemaphoreSlim saveGate = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     public bool CanLoadMore => !IsBusy && History.Count == limit && limit < 2000;
-    public string HistorySummary => $"{History.Count} commits loaded · limit 2,000 · lines at bottom continue into unloaded history";
+    public string TaskSummary => $"{Tasks.Count(t => t.Done)} / {Tasks.Count}";
+    public bool NoTasks => Tasks.Count == 0;
+    public bool HasUnloadedParents => History.SelectMany(r => r.Commit.Parents).Except(History.Select(r => r.Commit.Id)).Any();
+    public string HistoryBoundary => HasUnloadedParents ? "History continues beyond loaded commits" : History.Count == 0 ? "No commits" : "Beginning of history";
+    private void NotifyTasks() { OnPropertyChanged(nameof(TaskSummary)); OnPropertyChanged(nameof(NoTasks)); }
+    public string HistorySummary => $"{History.Count} commits";
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanLoadMore));
     partial void OnSearchChanged(string value) => Filter();
     private void Filter()
@@ -47,12 +60,13 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         Branches.Clear();
         foreach (var branch in allBranches.Where(b => b.Name.Contains(Search, StringComparison.OrdinalIgnoreCase))) Branches.Add(branch);
         SelectedBranch = Branches.FirstOrDefault(b => b.Ref == selected?.Ref);
+        foreach (var name in new[] { nameof(LocalBranches), nameof(RemoteBranches), nameof(LocalHeading), nameof(RemoteHeading), nameof(BranchSummary) }) OnPropertyChanged(name);
     }
     partial void OnScratchpadChanged(string value) => Changed();
     private void Changed()
     {
         if (loadingNotes || !CanEditNotes) return;
-        dirty = true; NotesStatus = "Unsaved changes";
+        dirty = true; NotesStatus = "Unsaved changes"; PublicationStatus = "Local notes changed · review before publishing";
         pendingSave?.Cancel();
         var cancellation = new CancellationTokenSource();
         pendingSave = cancellation;
@@ -85,11 +99,11 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         if (!CanEditNotes || string.IsNullOrWhiteSpace(NewTaskText)) return;
         AddTaskModel(new(Guid.NewGuid(), NewTaskText.Trim(), false)); NewTaskText = ""; Changed();
     }
-    [RelayCommand] private void RemoveTask(BranchTaskViewModel task) { if (CanEditNotes) { Tasks.Remove(task); Changed(); } }
+    [RelayCommand] private void RemoveTask(BranchTaskViewModel task) { if (CanEditNotes) { Tasks.Remove(task); NotifyTasks(); Changed(); } }
     private void AddTaskModel(BranchTask task)
     {
         var vm = new BranchTaskViewModel { Id = task.Id, Text = task.Text, Done = task.Done };
-        vm.PropertyChanged += (_, _) => Changed(); Tasks.Add(vm);
+        vm.PropertyChanged += (_, _) => { NotifyTasks(); Changed(); }; Tasks.Add(vm); NotifyTasks();
     }
     [RelayCommand] public async Task RefreshAsync()
     {
@@ -99,7 +113,7 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         {
             if (!await SaveAsync()) return;
             var snapshot = await reader.ReadAsync(path, lifetime.Token);
-            Current = "Checked out: " + snapshot.Current;
+            Current = snapshot.Current;
             allBranches = snapshot.Branches;
             Filter();
             SelectedBranch = allBranches.FirstOrDefault(b => b.Ref == notesBranch) ?? allBranches.FirstOrDefault(b => b.IsCurrent);
@@ -122,8 +136,8 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         try
         {
             // Clear the editor before loading so failed reads cannot overwrite existing notes.
-            notesBranch = null; Scratchpad = ""; Tasks.Clear(); History.Clear(); SelectedCommit = null;
-            InspectedBranch = branch?.Label ?? "Detached HEAD";
+            PublicationStatus = "Publication not checked"; notesBranch = null; Scratchpad = ""; Tasks.Clear(); NotifyTasks(); History.Clear(); SelectedCommit = null;
+            InspectedBranch = branch?.Name ?? "Detached HEAD";
             tip = string.IsNullOrEmpty(branch?.Tip) ? head : branch.Tip;
             if (branch?.IsLocal == true)
             {
@@ -145,8 +159,8 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         History.Clear();
         foreach (var row in GitGraphLayout.Build(commits)) History.Add(row);
         SelectedCommit = History.FirstOrDefault(r => r.Commit.Id == selected) ?? History.FirstOrDefault();
-        Status = commits.Length == 0 ? "No commits yet" : "Local snapshot · select a branch and Inspect to browse; checkout is unchanged";
-        OnPropertyChanged(nameof(HistorySummary)); OnPropertyChanged(nameof(CanLoadMore));
+        Status = commits.Length == 0 ? "No commits yet" : "Read-only inspection · selecting a branch does not change checkout";
+        OnPropertyChanged(nameof(HistorySummary)); OnPropertyChanged(nameof(HistoryBoundary)); OnPropertyChanged(nameof(HasUnloadedParents)); OnPropertyChanged(nameof(CanLoadMore));
     }
     [RelayCommand] private async Task LoadMoreAsync()
     {

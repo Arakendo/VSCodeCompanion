@@ -8,6 +8,7 @@ public partial class LogsWindow : Window
     public LogsWindow()
     {
         InitializeComponent();
+        Title = AppVersion.WindowTitle(Title);
         Opened += async (_, _) => await RefreshAsync();
     }
 

@@ -13,6 +13,7 @@ public sealed record LibraryState
     public int DiscoveryDepth { get; init; } = 3;
     public string Theme { get; init; } = "Dark";
     public LaunchPreferences Launch { get; init; } = new();
+    public Guid[] FavoriteOrder { get; init; } = [];
     public ProjectMetadata[] Projects { get; init; } = [];
 }
 public sealed record LibraryLoad(LibraryState State, DiscoveredProject[] Cache,

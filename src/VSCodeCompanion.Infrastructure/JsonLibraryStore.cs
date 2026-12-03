@@ -116,7 +116,7 @@ public sealed class JsonLibraryStore(string directory) : ILibraryStore
 
     private static void Validate(LibraryState state)
     {
-        if (state.SchemaVersion != 1 || state.SourceRoots is null || state.Exclusions is null || state.Projects is null ||
+        if (state.SchemaVersion != 1 || state.SourceRoots is null || state.Exclusions is null || state.Projects is null || state.FavoriteOrder is null ||
             state.Launch is null || state.DiscoveryDepth is < 0 or > 10 || state.Theme is not ("Dark" or "Light" or "System"))
             throw new JsonException("Invalid library settings.");
         state.Launch.Validate();
