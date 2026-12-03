@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.1" />
+    <ProjectReference Include="../../src/VSCodeCompanion.App/VSCodeCompanion.App.csproj" />
+    <ProjectReference Include="../VSCodeCompanion.ProcessProbe/VSCodeCompanion.ProcessProbe.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyProcessProbe" AfterTargets="Build">
+    <ItemGroup><ProbeFiles Include="../VSCodeCompanion.ProcessProbe/bin/$(Configuration)/net10.0/VSCodeCompanion.ProcessProbe.*" /></ItemGroup>
+    <Copy SourceFiles="@(ProbeFiles)" DestinationFolder="$(OutDir)ProcessProbe" />
+  </Target>
+</Project>
+

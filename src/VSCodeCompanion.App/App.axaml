@@ -1,0 +1,128 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:VSCodeCompanion.App.Controls"
+             xmlns:core="using:VSCodeCompanion.Core"
+             x:Class="VSCodeCompanion.App.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="CanvasBrush">#17191E</SolidColorBrush>
+          <SolidColorBrush x:Key="PanelBrush">#20232A</SolidColorBrush>
+          <SolidColorBrush x:Key="LineBrush">#343842</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#ACB2C2</SolidColorBrush>
+          <SolidColorBrush x:Key="TextBrush">#F1F2F6</SolidColorBrush>
+          <SolidColorBrush x:Key="SelectedBrush">#32364A</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#B6BAFF</SolidColorBrush>
+          <SolidColorBrush x:Key="GitCleanBrush">#92CBA4</SolidColorBrush>
+          <SolidColorBrush x:Key="GitChangedBrush">#D8BC7F</SolidColorBrush>
+          <SolidColorBrush x:Key="IssueBrush">#FF929D</SolidColorBrush>
+          <SolidColorBrush x:Key="IssueBackgroundBrush">#44242E</SolidColorBrush>
+          <SolidColorBrush x:Key="UpdateBrush">#8BCBFF</SolidColorBrush>
+          <SolidColorBrush x:Key="UpdateBackgroundBrush">#20384E</SolidColorBrush>
+          <SolidColorBrush x:Key="WarningBrush">#F2CB75</SolidColorBrush>
+          <SolidColorBrush x:Key="WarningBackgroundBrush">#40351F</SolidColorBrush>
+          <SolidColorBrush x:Key="SuccessBackgroundBrush">#21392B</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="CanvasBrush">#F7F8FC</SolidColorBrush>
+          <SolidColorBrush x:Key="PanelBrush">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="LineBrush">#D9DCE6</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#525C70</SolidColorBrush>
+          <SolidColorBrush x:Key="TextBrush">#202538</SolidColorBrush>
+          <SolidColorBrush x:Key="SelectedBrush">#E2E5FA</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#454E97</SolidColorBrush>
+          <SolidColorBrush x:Key="GitCleanBrush">#246D3D</SolidColorBrush>
+          <SolidColorBrush x:Key="GitChangedBrush">#855D16</SolidColorBrush>
+          <SolidColorBrush x:Key="IssueBrush">#A51935</SolidColorBrush>
+          <SolidColorBrush x:Key="IssueBackgroundBrush">#FCE7EC</SolidColorBrush>
+          <SolidColorBrush x:Key="UpdateBrush">#085B9B</SolidColorBrush>
+          <SolidColorBrush x:Key="UpdateBackgroundBrush">#E1F0FF</SolidColorBrush>
+          <SolidColorBrush x:Key="WarningBrush">#785000</SolidColorBrush>
+          <SolidColorBrush x:Key="WarningBackgroundBrush">#FFF0CB</SolidColorBrush>
+          <SolidColorBrush x:Key="SuccessBackgroundBrush">#E0F1E6</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.DataTemplates>
+    <DataTemplate DataType="core:DependencyReport" x:DataType="core:DependencyReport">
+      <WrapPanel>
+        <Border Classes="health" Background="{DynamicResource IssueBackgroundBrush}" IsVisible="{Binding HasVulnerabilities}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="shield-alert" Stroke="{DynamicResource IssueBrush}" /><TextBlock Text="{Binding VulnerabilityLabel}" Foreground="{DynamicResource IssueBrush}" FontWeight="SemiBold" /></StackPanel>
+        </Border>
+        <Border Classes="health" Background="{DynamicResource UpdateBackgroundBrush}" IsVisible="{Binding HasUpdates}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up" Stroke="{DynamicResource UpdateBrush}" /><TextBlock Text="{Binding UpdateLabel}" Foreground="{DynamicResource UpdateBrush}" FontWeight="SemiBold" /></StackPanel>
+        </Border>
+        <Border Classes="health" Background="{DynamicResource WarningBackgroundBrush}" IsVisible="{Binding IsIncomplete}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource WarningBrush}" /><TextBlock Text="Incomplete" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" /></StackPanel>
+        </Border>
+        <Border Classes="health" Background="{DynamicResource SuccessBackgroundBrush}" IsVisible="{Binding IsClear}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-check" Stroke="{DynamicResource GitCleanBrush}" /><TextBlock Text="No dependency findings" Foreground="{DynamicResource GitCleanBrush}" FontWeight="SemiBold" /></StackPanel>
+        </Border>
+      </WrapPanel>
+    </DataTemplate>
+  </Application.DataTemplates>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="Segoe UI" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="icons|LucideIcon">
+      <Setter Property="Width" Value="17" /><Setter Property="Height" Value="17" />
+      <Setter Property="Stroke" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /></Style>
+    <Style Selector="TextBlock.git"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /></Style>
+    <Style Selector="TextBlock.git.clean"><Setter Property="Foreground" Value="{DynamicResource GitCleanBrush}" /></Style>
+    <Style Selector="TextBlock.git.changed"><Setter Property="Foreground" Value="{DynamicResource GitChangedBrush}" /></Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="FontSize" Value="11" /><Setter Property="LetterSpacing" Value="1.2" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12,9" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.nav.selected"><Setter Property="Background" Value="{DynamicResource SelectedBrush}" /></Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#4855A3" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="GridSplitter:pointerover">
+      <Setter Property="Background" Value="{DynamicResource LineBrush}" />
+    </Style>
+    <Style Selector="GridSplitter:focus-visible">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="14" /><Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="CornerRadius" Value="7" /><Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="CornerRadius" Value="5" /><Setter Property="Padding" Value="8,3" />
+      <Setter Property="Background" Value="{DynamicResource SelectedBrush}" /><Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="Border.health">
+      <Setter Property="CornerRadius" Value="5" /><Setter Property="Padding" Value="8,5" /><Setter Property="Margin" Value="0,0,6,5" />
+    </Style>
+    <Style Selector="TextBlock.checkIssue"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+  </Application.Styles>
+</Application>
+

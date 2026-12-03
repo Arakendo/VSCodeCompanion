@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.2.1</Version>
+    <Product>VSCodeCompanion</Product>
+    <Description>Local code project library for Windows</Description>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <ProjectReference Include="../VSCodeCompanion.Core/VSCodeCompanion.Core.csproj" />
+    <ProjectReference Include="../VSCodeCompanion.Infrastructure/VSCodeCompanion.Infrastructure.csproj" />
+    <AvaloniaResource Include="Assets/lucide/*.svg" />
+    <None Update="Assets/lucide/LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+

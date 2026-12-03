@@ -1,0 +1,97 @@
+# VSCodeCompanion
+
+A local project library built with .NET 10, Avalonia, and CommunityToolkit.Mvvm. The [design document](DESIGN.md) defines scope and architectural decisions.
+
+## Preview 0.2.1
+
+Search, project actions, filters and sorting live in the compact top toolbar.
+The search icon becomes a clear button when text is entered; clearing keeps the field focused.
+Logs opens a separate, resizable window for current notices and local diagnostics;
+an indicator appears on the button when a notice is present. Refresh logs reloads
+the stored entries, while current activity updates live.
+
+The desktop app discovers real projects under configured source folders, initially `K:\Source`. It supports search, technology filters, sorting, favorites, display names, manual project addition, and library removal with exclusions. Press Ctrl+F to focus search; use Tab and the arrow keys to navigate.
+
+Settings provide source folders, exclusions, depth, and Dark/Light/System appearance. Click Save settings and refresh to persist settings. Favorites and display names save immediately. Removing a project never deletes files; automatic descendants are excluded while manually added descendants remain.
+
+Discovery only reads source folders. After discovery, separate background checks read local Git status. The app does not run repository scripts, restores, builds, fetches, or Git write operations.
+
+## Git status
+
+Project rows show the branch and working-tree summary. The details panel shows the check time and any error. Tracked changes, untracked files, conflicts, detached HEAD, and no-commit state can coexist; Git filters match those independent properties. Clean status uses muted green, changes use amber, and unavailable or unchecked status stays neutral.
+
+Checks run after discovery and when the app regains focus, skipping cached results younger than 30 seconds. Refresh Git forces a new batch; Cancel Git stops it. At most four checks run at once, with the selected project and currently realized rows prioritized at batch start. A superseded refresh waits for cancelled processes to exit and cannot publish old results into the new batch.
+
+The reader uses the installed Git executable with porcelain v2 and NUL-delimited records. Each check has a ten-second timeout and output limits (4,194,304 stdout characters and 65,536 stderr characters). Timeout, trust, missing-tool, and malformed-output errors appear as unavailable, never clean. Some large repositories may need a manual retry after timing out.
+
+Optional Git locks and filesystem-monitor hooks are disabled. Companion never changes `safe.directory`, prompts for credentials, or fetches. Git results stay in memory and are not written into the JSON library. Closing cancels background work and waits for process cleanup before the window closes automatically.
+
+## Project actions
+
+Open the selected project in VS Code (or a configured editor), a terminal, or Explorer. Launch requests validate the folder and report missing tools with a Launch settings action nearby. The last-opened time is saved after the operating system accepts a launch request; it does not indicate the tool finished loading.
+
+Launch settings accept an absolute editor `.exe` path, or an empty value to locate VS Code automatically. VS Code opens a new window; another editor receives the project folder as its sole argument. Shell scripts and command wrappers are not accepted as editor executables. Save settings before using a new preference.
+
+Automatic terminal selection uses Windows Terminal when available and PowerShell otherwise. Explicit Windows Terminal selection reports a missing installation. Project paths containing semicolons use PowerShell directly because Windows Terminal treats semicolons as command delimiters. The shell starts without a profile and inherits the project working directory; Companion never constructs shell command text from a path.
+
+Copy path places the selected path on the clipboard. Locate folder updates an existing library entry to an accessible folder without moving files. It preserves the stable ID, display name, favorite, and last-opened time, rejects destinations already in the library, and explicitly registers the destination even outside source roots. A missing original location is therefore repairable.
+
+## Local storage and recovery
+
+User metadata is stored in `%LOCALAPPDATA%\VSCodeCompanion\library.json`; disposable detection results live in `discovery-cache.json`. Writes are serialized and use temporary files plus atomic replacement, with the previous metadata retained as `library.json.bak`. Corrupt metadata opens in read-only mode with a Restore backup action when a valid backup is available. Recovery preserves the original file. A newer schema is never overwritten.
+
+The app allows one instance per Windows session to prevent concurrent writers. A second launch exits; activating the existing window is deferred. Closing waits for active saves and launches, cancels discovery and Git checks, then closes automatically. Previously saved projects remain launchable during discovery.
+
+Scans publish partial results, retain missing/inaccessible entries and existing metadata, and can be cancelled. Default bounds are three discovery levels, three component levels, 20,000 discovery directories, 1,000 component directories per project, 10,000 component entries per project, and 5,000 entries per directory. Limit warnings mean component results may be incomplete. Add deeper or excluded projects explicitly when needed.
+
+## Build and run
+
+Install the .NET 10 SDK (10.0.404 or a later patch in the same feature band).
+
+```powershell
+dotnet restore VSCodeCompanion.slnx --configfile NuGet.Config
+dotnet build VSCodeCompanion.slnx --no-restore
+dotnet test VSCodeCompanion.slnx --no-build
+dotnet run --project src/VSCodeCompanion.App --no-build
+```
+
+NuGet requires network access during restore. The running application makes network requests only for manually requested dependency-health checks; it has no telemetry. Package lock files capture the resolved dependencies; use `dotnet restore --locked-mode --configfile NuGet.Config` in CI.
+
+## Dependency health (.NET)
+
+Dependency findings use prominent Lucide badges: red shields for vulnerabilities,
+blue upward arrows for updates, amber triangles for incomplete checks, and green
+checks for complete reports with no findings. Concurrent states remain visible
+together. Labels accompany the colors in both themes. Failed/cancelled checks
+use an amber warning beside their status; retained reports keep their check time.
+
+Select a .NET project, open **Review dependencies** in its details, then click **Check dependencies**. The separate window lists resolved versions, direct/transitive relationships, component paths, latest stable updates for direct packages, and vulnerability severity with clickable advisories. Completed counts appear on the project row. Findings are reports only; Companion never restores, upgrades, or executes project build logic.
+
+Coverage is limited to discovered `.csproj`, `.fsproj`, and `.vbproj` components. The checker reads each project's existing `obj/project.assets.json` (schemas 3/4), falling back to `packages.lock.json` (schemas 1/2) when assets are absent. Missing, invalid, inaccessible, oversized, or apparently stale snapshots produce incomplete results. Custom intermediate-output paths, `packages.config`, SDK/runtime vulnerabilities and non-.NET ecosystems are not covered yet. Imported build inputs cannot be fully validated without evaluating the project; results describe the resolved snapshot, not a guaranteed current dependency graph.
+
+Manual checks download NuGet.org's public vulnerability feed for local matching. Direct-package IDs are sent to NuGet.org for version lookups, including IDs not hosted there. Private registries and credentials are not used. Stable versions may include major or incompatible upgrades; availability is not an upgrade recommendation. No source, lockfile, or project-path upload occurs.
+
+Checks are serialized, cancellable, and bounded by two minutes, 25-second HTTP requests, 16 MiB responses/snapshots, 200 components and 20,000 package records. Feed/version responses are cached in memory for 30 minutes; completed reports stay in memory until exit. The window shows the last successful check time, and failures retain previous results with an explicit error. Counts deduplicate vulnerable package/version pairs and direct package IDs with updates; component rows preserve their individual context.
+
+## Structure
+
+- App: Avalonia views, view models, and dependency injection composition.
+- Core: project and Git models, with no UI or operating-system dependencies.
+- Infrastructure: bounded filesystem discovery, atomic JSON storage, executable discovery, process launching, and Git status parsing, referencing Core.
+- Tests: library behavior, project actions, temporary Git repositories, cache freshness, concurrency, refresh replacement, and headless window bindings. A test-only process probe verifies parent/child termination and output limits.
+
+## Icons
+
+Application icons use the bundled official [Lucide](https://lucide.dev) SVG subset from `lucide-static@1.87.0`. Its ISC license is in `src/VSCodeCompanion.App/Assets/lucide/LICENSE` and is copied into build output. The small icon control renders only the path and circle primitives used by this fixed subset. It does not load arbitrary SVG files.
+
+## Windows package
+
+Extract the complete ZIP and run `VSCodeCompanion.App.exe`. The x64 .NET runtime is bundled; no SDK or separately installed runtime is required. VS Code and Git are separate optional tools. This preview is unsigned.
+
+Build a fresh package with `./scripts/Publish-Windows.ps1`. It restores locked dependencies, builds and tests Release, publishes without trimming, includes dependency notices, and writes a ZIP with a SHA-256 sidecar. Existing output is never deleted or overwritten automatically.
+
+Local diagnostics are under `%LOCALAPPDATA%\VSCodeCompanion\logs`: two files capped at 256 KiB each. They record lifecycle events and application notices, which may include local paths, but do not dump manifests or environment variables. Log failures never block application work.
+
+See [release notes](RELEASE-NOTES.md) for validation and remaining checks.
+
+

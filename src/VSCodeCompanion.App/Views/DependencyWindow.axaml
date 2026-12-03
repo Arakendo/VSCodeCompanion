@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:core="using:VSCodeCompanion.Core"
+        xmlns:icons="using:VSCodeCompanion.App.Controls"
+        x:Class="VSCodeCompanion.App.Views.DependencyWindow" x:DataType="vm:DependencyHealthViewModel"
+        Title="Dependency health · VSCodeCompanion" Width="900" Height="650" MinWidth="650" MinHeight="450" WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="20">
+    <StackPanel Spacing="8">
+      <TextBlock Text="{Binding ProjectName}" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="NuGet dependency health" FontSize="17" />
+      <TextBlock Text="Manual online check: downloads NuGet.org advisories and sends direct package IDs to NuGet.org for stable-version lookups. No project files are uploaded or changed." Classes="muted" TextWrapping="Wrap" />
+      <TextBlock Text="Coverage: discovered .NET projects and their existing resolved snapshots. Imported inputs may make snapshots stale. Updates are latest stable releases, not compatibility or safe-upgrade guarantees." Classes="muted" TextWrapping="Wrap" FontSize="12" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Check dependencies" Command="{Binding CheckCommand}" IsEnabled="{Binding !IsChecking}" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsChecking}" />
+      </StackPanel>
+    </StackPanel>
+    <StackPanel Grid.Row="1" Spacing="5" Margin="0,12">
+      <Grid ColumnDefinitions="Auto,*">
+        <icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource WarningBrush}" IsVisible="{Binding LastCheckFailed}" Width="22" Height="22" Margin="0,0,8,0" />
+        <icons:LucideIcon Kind="refresh-cw" Stroke="{DynamicResource UpdateBrush}" IsVisible="{Binding IsChecking}" Width="22" Height="22" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Text="{Binding Status}" Classes.checkIssue="{Binding LastCheckFailed}" TextWrapping="Wrap" FontWeight="SemiBold" />
+      </Grid>
+      <ContentControl Content="{Binding Report}" HorizontalContentAlignment="Stretch" />
+      <TextBlock Text="{Binding Freshness}" Classes="muted" FontSize="12" />
+    </StackPanel>
+    <ScrollViewer Grid.Row="2" MaxHeight="90" Margin="0,0,0,10"><SelectableTextBlock Text="{Binding Warnings}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" /></ScrollViewer>
+    <ListBox Grid.Row="3" ItemsSource="{Binding Packages}" AutomationProperties.Name="Resolved NuGet packages" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="core:DependencyFinding">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <Grid ColumnDefinitions="Auto,*">
+                <icons:LucideIcon Kind="shield-alert" Stroke="{DynamicResource IssueBrush}" IsVisible="{Binding HasVulnerabilities}" Width="22" Height="22" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Id}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Grid>
+              <TextBlock Grid.Column="1" Text="{Binding Relation}" Classes="muted" Margin="12,0,0,0" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="Resolved:" Classes="muted" /><TextBlock Text="{Binding Version}" />
+            </StackPanel>
+            <Border Classes="health" Background="{DynamicResource UpdateBackgroundBrush}" IsVisible="{Binding HasUpdate}" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="circle-arrow-up" Stroke="{DynamicResource UpdateBrush}" /><TextBlock Text="Update available" Foreground="{DynamicResource UpdateBrush}" FontWeight="SemiBold" /><TextBlock Text="{Binding UpdateLabel}" Foreground="{DynamicResource UpdateBrush}" FontWeight="Bold" /></StackPanel>
+            </Border>
+            <TextBlock Text="{Binding Component}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Advisories}">
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="core:PackageAdvisory">
+                <Button Click="AdvisoryClick" Tag="{Binding Url}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,3,0,0" Background="{DynamicResource IssueBackgroundBrush}" BorderBrush="{DynamicResource IssueBrush}" BorderThickness="1">
+                  <Grid ColumnDefinitions="Auto,*"><icons:LucideIcon Kind="shield-alert" Stroke="{DynamicResource IssueBrush}" Width="22" Height="22" Margin="0,0,10,0" /><StackPanel Grid.Column="1"><TextBlock Text="{Binding Severity}" Foreground="{DynamicResource IssueBrush}" FontWeight="Bold" /><TextBlock Text="{Binding Url}" Foreground="{DynamicResource IssueBrush}" TextWrapping="Wrap" FontSize="12" /></StackPanel></Grid>
+                </Button>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</Window>

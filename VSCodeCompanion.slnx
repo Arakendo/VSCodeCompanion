@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VSCodeCompanion.App/VSCodeCompanion.App.csproj" />
+    <Project Path="src/VSCodeCompanion.Core/VSCodeCompanion.Core.csproj" />
+    <Project Path="src/VSCodeCompanion.Infrastructure/VSCodeCompanion.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VSCodeCompanion.ProcessProbe/VSCodeCompanion.ProcessProbe.csproj" />
+    <Project Path="tests/VSCodeCompanion.Tests/VSCodeCompanion.Tests.csproj" />
+  </Folder>
+</Solution>

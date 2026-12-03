@@ -1,0 +1,220 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VSCodeCompanion.App.ViewModels"
+        xmlns:icons="using:VSCodeCompanion.App.Controls"
+        x:Class="VSCodeCompanion.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="VSCodeCompanion" Width="1140" Height="740" MinWidth="920" MinHeight="600">
+  <Grid RowDefinitions="Auto,*,36">
+    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="196,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <icons:LucideIcon Kind="folders" Stroke="{DynamicResource AccentBrush}" Width="20" Height="20" />
+          <TextBlock Text="VSCodeCompanion" FontWeight="SemiBold" FontSize="15" />
+        </StackPanel>
+        <TextBox Grid.Column="1" Margin="16,0" x:Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search projects..." AutomationProperties.Name="Search projects" ToolTip.Tip="Search by name, path, or technology (Ctrl+F)">
+          <TextBox.InnerRightContent>
+            <Grid Width="37" VerticalAlignment="Center">
+              <icons:LucideIcon Kind="search" IsVisible="{Binding !HasSearchText}" HorizontalAlignment="Center" />
+              <Button x:Name="ClearSearchButton" IsVisible="{Binding HasSearchText}" Click="ClearSearchClick" Background="Transparent" Padding="8" Margin="0,0,3,0" AutomationProperties.Name="Clear search" ToolTip.Tip="Clear search">
+                <icons:LucideIcon Kind="x" Stroke="{DynamicResource TextBrush}" />
+              </Button>
+            </Grid>
+          </TextBox.InnerRightContent>
+        </TextBox>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+          <Button IsEnabled="{Binding CanEdit}" Click="AddProjectClick">
+            <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="plus" /><TextBlock Text="Add Project" /></StackPanel>
+          </Button>
+          <Button IsEnabled="{Binding CanEdit}" Command="{Binding RefreshCommand}" AutomationProperties.Name="Refresh projects" ToolTip.Tip="Refresh projects">
+            <icons:LucideIcon Kind="refresh-cw" />
+          </Button>
+          <Button Content="Cancel" Command="{Binding CancelScanCommand}" IsVisible="{Binding IsScanning}" />
+          <Button x:Name="LogsButton" Click="LogsClick" AutomationProperties.Name="Open logs" ToolTip.Tip="View notices and local diagnostic logs">
+            <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="info" /><TextBlock Text="Logs" /><TextBlock Text="!" FontWeight="Bold" Foreground="{DynamicResource GitChangedBrush}" IsVisible="{Binding HasNotice}" /></StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="16,10,0,0" IsVisible="{Binding IsLibraryOpen}">
+          <ComboBox ItemsSource="{Binding TechnologyOptions}" SelectedItem="{Binding TechnologyFilter}" AutomationProperties.Name="Technology filter" MinWidth="160" />
+          <ComboBox ItemsSource="{Binding GitFilters}" SelectedItem="{Binding GitFilter}" AutomationProperties.Name="Git state filter" MinWidth="150" />
+          <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortBy}" AutomationProperties.Name="Sort projects" MinWidth="110" />
+          <Button Content="Restore backup" Command="{Binding RecoverBackupCommand}" IsVisible="{Binding CanRecover}" IsEnabled="{Binding !IsBusy}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" Margin="12,14">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="204*" MinWidth="170" MaxWidth="320" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="568*" MinWidth="240" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="304*" MinWidth="280" MaxWidth="560" />
+      </Grid.ColumnDefinitions>
+      <Border Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="10,18">
+        <Grid RowDefinitions="Auto,Auto,Auto,28,Auto,Auto,*,Auto">
+          <TextBlock Text="LIBRARY" Classes="label" Margin="12,0,0,14" />
+          <Button Grid.Row="1" Classes="nav" Classes.selected="{Binding IsAllProjectsSelected}" Command="{Binding ShowAllProjectsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="10"><icons:LucideIcon Kind="folders" /><TextBlock Text="All Projects" /></StackPanel>
+          </Button>
+          <Button Grid.Row="2" Classes="nav" Classes.selected="{Binding IsFavoritesSelected}" Command="{Binding ShowFavoritesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="10"><icons:LucideIcon Kind="star" /><TextBlock Text="Favorites" /></StackPanel>
+          </Button>
+          <TextBlock Grid.Row="4" Text="SOURCE FOLDERS" Classes="label" Margin="12,0,0,14" />
+          <ScrollViewer Grid.Row="5" MaxHeight="180">
+            <ItemsControl ItemsSource="{Binding SourceRoots}">
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String">
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0,0,10">
+                  <icons:LucideIcon Kind="folder" /><TextBlock Text="{Binding}" MaxWidth="140" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+                </StackPanel>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button Grid.Row="7" Classes="nav" Classes.selected="{Binding IsSettingsOpen}" Command="{Binding ShowSettingsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="10"><icons:LucideIcon Kind="settings" /><TextBlock Text="Settings" /></StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="Resize navigation panel" ToolTip.Tip="Drag to resize navigation" />
+      <Grid Grid.Column="2" Margin="8,4" RowDefinitions="Auto,Auto,*" IsVisible="{Binding IsLibraryOpen}">
+        <TextBlock Text="{Binding LibraryTitle}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,16" />
+        <Border Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="12,0,12,10" Margin="0,0,0,10">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="NAME" Classes="label" /><TextBlock Grid.Column="1" Text="TECHNOLOGY" Classes="label" /></Grid>
+        </Border>
+        <ListBox x:Name="ProjectList" Grid.Row="2" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject, Mode=TwoWay}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Projects" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem" x:DataType="vm:ProjectViewModel">
+              <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ProjectViewModel">
+              <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <icons:LucideIcon Kind="star" IsVisible="{Binding IsFavorite}" Stroke="#C8A64C" Width="13" Height="13" />
+                </StackPanel>
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Technologies}" MaxWidth="180">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Right" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Border Classes="badge"><TextBlock Text="{Binding}" FontSize="11" /></Border></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto" Margin="0,9,0,0">
+                  <icons:LucideIcon Kind="git-branch" Width="14" Height="14" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Branch}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Branch}" />
+                  <TextBlock Grid.Column="2" Text="{Binding GitSummary}" Classes="git" Classes.clean="{Binding GitClean}" Classes.changed="{Binding GitChanged}" Classes.unavailable="{Binding GitUnavailable}" FontSize="12" MaxWidth="200" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GitSummary}" />
+                </Grid>
+                <ContentControl Grid.Row="2" Grid.ColumnSpan="2" Content="{Binding Dependencies}" IsVisible="{Binding HasDependencyReport}" FontSize="12" Margin="0,8,0,0" HorizontalContentAlignment="Stretch" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" IsVisible="{Binding HasNoResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+          <icons:LucideIcon Kind="search" Width="28" Height="28" />
+          <TextBlock Text="No matching projects" FontWeight="SemiBold" />
+          <TextBlock Text="Try another search or view All Projects." Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+      <GridSplitter Grid.Column="3" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsVisible="{Binding IsLibraryOpen}" AutomationProperties.Name="Resize project details panel" ToolTip.Tip="Drag to resize project details" />
+      <Border Grid.Column="4" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="20" IsVisible="{Binding IsLibraryOpen}">
+        <Grid>
+          <TextBlock Text="Select a project to view its details." Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" />
+          <Grid RowDefinitions="*,Auto" IsVisible="{Binding HasSelection}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+              <StackPanel Spacing="16" Margin="0,0,10,0">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding SelectedProject.Name}" FontSize="25" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Command="{Binding ToggleFavoriteCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding SelectedProject.FavoriteAction}" ToolTip.Tip="{Binding SelectedProject.FavoriteAction}" Padding="7" Background="Transparent">
+                    <icons:LucideIcon Kind="star" Stroke="#C8A64C" />
+                  </Button>
+                </Grid>
+                <SelectableTextBlock Text="{Binding SelectedProject.DirectoryPath}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" />
+                <WrapPanel>
+                  <Button Content="Copy path" Click="CopyPathClick" Margin="0,0,6,6" />
+                  <Button Content="Locate folder" Click="LocateFolderClick" IsEnabled="{Binding CanEdit}" Margin="0,0,0,6" ToolTip.Tip="Update this entry to an existing folder without moving files." />
+                </WrapPanel>
+                <TextBlock Text="{Binding SelectedProject.AvailabilityLabel}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding SelectedProject.LastOpenedLabel}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding SelectedProject.Technologies}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Border Classes="badge"><TextBlock Text="{Binding}" FontSize="12" /></Border></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,4" />
+                <TextBlock Text="GIT STATUS" Classes="label" />
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{Binding SelectedProject.GitSummary}" Classes="git" Classes.clean="{Binding SelectedProject.GitClean}" Classes.changed="{Binding SelectedProject.GitChanged}" Classes.unavailable="{Binding SelectedProject.GitUnavailable}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SelectedProject.Branch}" Classes="muted" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SelectedProject.GitFreshness}" Classes="muted" FontSize="11" />
+                  <SelectableTextBlock Text="{Binding SelectedProject.GitDetail}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                  <WrapPanel>
+                    <Button Content="Refresh Git" Command="{Binding RefreshGitNowCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,6,0" />
+                    <Button Content="Cancel Git" Command="{Binding CancelGitCommand}" IsVisible="{Binding IsGitRefreshing}" />
+                  </WrapPanel>
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding SelectedProject.HasNuGet}">
+                  <TextBlock Text="DEPENDENCY HEALTH" Classes="label" />
+                  <TextBlock Text="Dependencies not checked" IsVisible="{Binding !SelectedProject.HasDependencyReport}" Classes="muted" />
+                  <ContentControl Content="{Binding SelectedProject.Dependencies}" FontSize="12" HorizontalContentAlignment="Stretch" />
+                  <Button Content="Review dependencies" Click="DependenciesClick" />
+                </StackPanel>
+                <TextBlock Text="COMPONENTS" Classes="label" Margin="0,8,0,0" />
+                <ItemsControl ItemsSource="{Binding SelectedProject.Components}">
+                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,0,0,10" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding SelectedProject.ScanLabel}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                <TextBlock Text="DISPLAY NAME" Classes="label" />
+                <TextBox Text="{Binding DisplayNameText}" AutomationProperties.Name="Project display name" IsEnabled="{Binding CanEdit}" />
+                <Button Content="Save name" Command="{Binding RenameCommand}" IsEnabled="{Binding CanEdit}" />
+                <Button Content="Remove from library" Command="{Binding RemoveProjectCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Keeps files. Excludes this folder and automatic descendants from discovery. Explicitly added descendants remain." />
+              </StackPanel>
+            </ScrollViewer>
+            <StackPanel Grid.Row="1" Spacing="10" Margin="0,20,0,0">
+              <Button Classes="primary" Command="{Binding OpenEditorCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="code-xml" /><TextBlock Text="{Binding EditorActionLabel}" /></StackPanel>
+              </Button>
+              <Grid ColumnDefinitions="*,*" >
+                <Button Command="{Binding OpenTerminalCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch" Margin="0,0,5,0"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="terminal" /><TextBlock Text="Terminal" /></StackPanel></Button>
+                <Button Grid.Column="1" Command="{Binding OpenExplorerCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch" Margin="5,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="folder-open" /><TextBlock Text="Explorer" /></StackPanel></Button>
+              </Grid>
+              <Button Content="Launch settings" Command="{Binding ShowSettingsCommand}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Column="2" Grid.ColumnSpan="3" IsVisible="{Binding IsSettingsOpen}" Margin="16,8">
+      <StackPanel Spacing="16">
+        <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" />
+        <TextBlock Text="Appearance" FontSize="17" FontWeight="SemiBold" />
+        <TextBlock Text="Preview a theme, then save settings to keep it." Classes="muted" />
+        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Width="220" AutomationProperties.Name="Theme" />
+        <Border Height="1" Background="{DynamicResource LineBrush}" />
+        <TextBlock Text="Launch settings" FontSize="17" FontWeight="SemiBold" />
+        <TextBlock Text="Editor executable. Leave blank to find VS Code automatically." Classes="muted" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox Text="{Binding EditorExecutable}" AutomationProperties.Name="Editor executable" IsEnabled="{Binding CanEdit}" />
+          <Button Grid.Column="1" Content="Browse" Click="ChooseEditorClick" IsEnabled="{Binding CanEdit}" Margin="8,0,0,0" />
+        </Grid>
+        <TextBlock Text="Terminal" />
+        <ComboBox ItemsSource="{Binding TerminalOptions}" SelectedItem="{Binding SelectedTerminal}" AutomationProperties.Name="Terminal preference" IsEnabled="{Binding CanEdit}" MinWidth="220" />
+        <TextBlock Text="Source folders" FontSize="17" FontWeight="SemiBold" />
+        <TextBlock Text="One absolute path per line. Removing a source keeps existing library entries." Classes="muted" TextWrapping="Wrap" />
+        <TextBox Text="{Binding RootsText}" AcceptsReturn="True" MinHeight="75" AutomationProperties.Name="Source folders" IsEnabled="{Binding CanEdit}" />
+        <TextBlock Text="Excluded folders" FontSize="17" FontWeight="SemiBold" />
+        <TextBlock Text="One absolute path per line. Exclusions also skip automatic descendants; manually added projects remain." Classes="muted" TextWrapping="Wrap" />
+        <TextBox Text="{Binding ExclusionsText}" AcceptsReturn="True" MinHeight="75" AutomationProperties.Name="Excluded folders" IsEnabled="{Binding CanEdit}" />
+        <TextBlock Text="Discovery depth below each source folder (0–10)" />
+        <TextBox Text="{Binding DepthText}" Width="80" HorizontalAlignment="Left" AutomationProperties.Name="Discovery depth" IsEnabled="{Binding CanEdit}" />
+        <Button Content="Save settings and refresh" Command="{Binding SaveSettingsCommand}" IsEnabled="{Binding CanEdit}" />
+      </StackPanel>
+      </ScrollViewer>
+    </Grid>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center">
+        <icons:LucideIcon Kind="info" Width="14" Height="14" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="muted" FontSize="12" Margin="9,0" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="2" Text="{Binding GitProgress}" Classes="muted" FontSize="12" Margin="0,0,20,0" MaxWidth="260" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GitProgress}" />
+        <TextBlock Grid.Column="3" Text="{Binding ResultSummary}" Classes="muted" FontSize="12" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
+
+

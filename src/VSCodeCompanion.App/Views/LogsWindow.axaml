@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VSCodeCompanion.App.ViewModels"
+        x:Class="VSCodeCompanion.App.Views.LogsWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Logs · VSCodeCompanion" Width="760" Height="560" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="20">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Logs and notices" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Text="Local diagnostics · refresh to load the latest entries" Classes="muted" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Refresh logs" Click="RefreshClick" />
+    </Grid>
+    <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+      <StackPanel Spacing="8">
+        <TextBlock Text="CURRENT ACTIVITY" Classes="label" />
+        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding GitProgress}" Classes="muted" TextWrapping="Wrap" />
+        <ScrollViewer MaxHeight="130" IsVisible="{Binding HasNotice}">
+          <SelectableTextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
+        </ScrollViewer>
+        <Button Content="Restore backup" Command="{Binding RecoverBackupCommand}" IsVisible="{Binding CanRecover}" IsEnabled="{Binding !IsBusy}" />
+      </StackPanel>
+    </Border>
+    <TextBox Grid.Row="2" x:Name="LogText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+             FontFamily="Consolas" FontSize="12" AutomationProperties.Name="Diagnostic log entries"
+             ScrollViewer.VerticalScrollBarVisibility="Auto" Text="Loading logs..." />
+  </Grid>
+</Window>
