@@ -250,6 +250,15 @@ project browsing and details usable. Panel proportions are session-only. The
 details scroller reserves its scrollbar width and an additional content gutter
 so editable fields do not extend beneath the scrollbar.
 
+The details-pane audit consolidates Git state into nonzero change counts and puts
+branch/freshness on one row. Git actions use equal columns and identical margins;
+Cancel replaces Refresh while checking. Empty errors are hidden. Components and
+library editing use compact label/button rows opening separate resizable modeless
+windows. Management operations target a captured stable project ID rather than the
+current main-window selection. One window of each type is reused per project.
+Folder issues remain prominent.
+Launch settings is an accessible gear button beside the primary editor action.
+
 The first Windows artifact is an unsigned 0.1.0 preview: a self-contained x64 folder
 and ZIP, without trimming or single-file bundling. The publishing script includes
 dependency metadata, available license/notice files and a SHA-256 sidecar.
@@ -292,6 +301,26 @@ be presented as a complete clean result. Results and 30-minute feed caches are
 session-only. Node, Rust, Python, private feeds, automatic scheduling, applying
 updates, and dependency-graph evaluation remain outside this increment.
 
+## Git overview increment and future management scope
+
+The first expansion is read-only: background status adds staged/modified/untracked/
+conflicted entry counts. A per-project modeless overview performs a deliberate,
+longer local inspection with individual untracked paths, upstream comparison,
+latest commit and the last 30 commits. It retains earlier results on failure and
+labels history failures as partial. No fetch is performed; ahead/behind reflects
+locally known upstream history. Lazy fetching is disabled for partial clones.
+
+Manual overview commands have a 30-second timeout, output caps and process-tree
+cancellation. Manual requests are serialized separately from the four background
+status workers. A display cap of 5,000 changed paths does not silently alter counts.
+Submodule paths are summarized rather than recursively expanded.
+
+The intended future direction is a Git management interface. Deferred increments
+include branch browsing; a tree view (branch/commit graph versus file tree to be
+scoped); creating and switching branches; a branch-specific scratchpad/todo; and
+merge assistance. Fetch, stage/commit, pull/push and merge actions need their own
+concrete workflow design. None are enabled by this read-only increment.
+
 ## Decisions to revisit
 
 Use these defaults to begin implementation; they do not block the first milestone.
@@ -301,3 +330,28 @@ Use these defaults to begin implementation; they do not block the first mileston
 - Discovery: three directory levels, with explicit manual addition for deeper projects. Adjust against the actual library before release.
 - Storage: JSON. Consider SQLite if richer history, relationships, or concurrent access make it necessary.
 - Project creation: defer until the library is useful, then choose between `dotnet new`, repository templates, and user-defined templates.
+
+
+### Manual combined checks (0.3.3)
+The Components row offers a check action that inspects the selected project's components before checking supported dependencies. Check all projects checks the entire registered library regardless of filters, sequentially, with progress and cancellation. Only NuGet dependency checks are supported; other technologies are explicitly marked unsupported, and mixed projects report partial coverage. No network checks run automatically at startup.
+Discovery cache now includes dependency reports and their original timestamps. Reports survive restarts and ordinary discovery refreshes. Results are point-in-time snapshots and display “May be stale” alongside the check date, including after a successful check; no filesystem watcher or feed subscription guarantees ongoing freshness. Failed or cancelled checks retain earlier reports. Components retain the last successful inspection date when a folder becomes inaccessible.
+
+
+## Phase 2 onward: Git workspace plan
+
+Approved direction: a separate resizable Git workspace extends the existing compact status pane. It has draggable branch/history/notes columns. Selected branch, checked-out branch, and selected commit are separate state. Browsing never checks out a branch. Refresh reads local Git only; external changes appear on explicit refresh. Working changes always describe the current checkout.
+
+### Delivery sequence
+1. Workspace foundation: searchable local/remote branches, a topologically ordered commit graph aligned with history rows, bounded incremental history loading, commit metadata, and local branch scratchpad/tasks. Keep the existing working-changes overview available.
+2. Inspection: historical file tree, bounded text previews, commit/working-tree diffs and comparisons.
+3. Management: create, switch, rename and delete branches. Re-read state before actions, detect branches checked out in other worktrees, report unmerged commits, and never implicitly stash or discard changes.
+4. Advanced: merge assistance and SVG graph export.
+
+### Graph architecture and interactions
+Infrastructure supplies commits, ordered parent IDs and refs through bounded, cancellable Git processes. Core calculates graph rows, lanes and edge geometry independently of Avalonia. App draws native graph geometry next to selectable, keyboard-accessible commit rows. SVG is a future output from the same layout, not the source model. Lucide remains the only icon provider; graph primitives are geometry. Lane colors trace relationships, not permanent branch identities. Unloaded parents have continuation lines, not false root nodes. Initial loading uses fixed commit tips for a stable history snapshot; refresh explicitly captures new tips. History is bounded and loads in increments; the UI must state its limit.
+
+### Branch notes
+Store outside repositories under local Companion data, keyed by stable project ID and full local branch ref. Scratchpad and checklist autosave, showing save/failure state. Serialize writes and flush before changing branch or closing; failed saves keep the window open and retain edits. Notes survive branch deletion. Never attach notes to commit selection. Remote refs are inspectable but do not have editable notes in the initial increment. Renaming through future management carries notes over. External delete/recreate of the same ref cannot be reliably distinguished: document name association, retain data, and add archive/reattach UI in a later increment. Project/global/commit notes are deferred. Separate registered worktrees initially retain separate project-scoped notes; future repository identity may offer shared notes explicitly.
+
+### Acceptance and limits
+Test merge topology, continuation edges, branch inspection without checkout, unborn/detached states, stable history paging, note round trips and write failures. Existing overview remains available during rollout. Do not introduce fetch, branch writes, file checkout or SVG dependencies in the foundation. File trees, diffs, branch actions, archive/reattach UI and export remain planned, not implemented.

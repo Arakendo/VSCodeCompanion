@@ -11,6 +11,8 @@ using var child = Process.Start(new ProcessStartInfo
     FileName = Environment.ProcessPath!, UseShellExecute = false, CreateNoWindow = true,
     ArgumentList = { "child" }
 })!;
-File.WriteAllText(args[0], $"{Environment.ProcessId},{child.Id}");
+// Publish only after the writer closes, so the test never observes a locked/partial PID file.
+File.WriteAllText(args[0] + ".tmp", $"{Environment.ProcessId},{child.Id}");
+File.Move(args[0] + ".tmp", args[0]);
 await Task.Delay(Timeout.InfiniteTimeSpan);
 

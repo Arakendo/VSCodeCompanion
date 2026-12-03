@@ -2,7 +2,14 @@
 
 A local project library built with .NET 10, Avalonia, and CommunityToolkit.Mvvm. The [design document](DESIGN.md) defines scope and architectural decisions.
 
-## Preview 0.2.1
+## Preview 0.4.0
+
+Project details keep Git and dependency summaries compact. Git buttons share one
+aligned row; Cancel temporarily replaces Refresh during a check. Components — View
+and Manage project — Edit open separate resizable windows. Display name, Locate folder,
+removal and scan/launch timestamps live in Manage project. Edits stay attached to the
+original project even if the main selection changes. Launch settings is the gear
+beside Open in VS Code. Folder problems and Git errors remain visible when present.
 
 Search, project actions, filters and sorting live in the compact top toolbar.
 The search icon becomes a clear button when text is entered; clearing keeps the field focused.
@@ -17,6 +24,21 @@ Settings provide source folders, exclusions, depth, and Dark/Light/System appear
 Discovery only reads source folders. After discovery, separate background checks read local Git status. The app does not run repository scripts, restores, builds, fetches, or Git write operations.
 
 ## Git status
+
+**Git overview** in the details panel opens a read-only window with staged, modified,
+untracked and conflict counts; changed paths (including rename sources); upstream
+ahead/behind counts; the latest commit; and up to 30 recent commits. Refresh and Cancel
+apply only to that window. One overview window is reused per project.
+
+Upstream comparison uses locally known history; the app does not fetch. No upstream,
+detached HEAD, unborn branches, unavailable comparison and partial history are explicit.
+The overview permits 30 seconds per command and serializes manual reads separately
+from background checks. Output remains bounded and cancellation terminates processes.
+Up to 5,000 changed paths are displayed, with a warning if truncated. Individual
+untracked files are counted in the overview; background counts can group untracked
+directories and therefore say “entries.” Submodule status is summarized at its path.
+One file can be both staged and modified, so these counts should not be added together.
+Status and history are sequential snapshots; repositories may change between them.
 
 Project rows show the branch and working-tree summary. The details panel shows the check time and any error. Tracked changes, untracked files, conflicts, detached HEAD, and no-commit state can coexist; Git filters match those independent properties. Clean status uses muted green, changes use amber, and unavailable or unchecked status stays neutral.
 
@@ -71,7 +93,7 @@ Coverage is limited to discovered `.csproj`, `.fsproj`, and `.vbproj` components
 
 Manual checks download NuGet.org's public vulnerability feed for local matching. Direct-package IDs are sent to NuGet.org for version lookups, including IDs not hosted there. Private registries and credentials are not used. Stable versions may include major or incompatible upgrades; availability is not an upgrade recommendation. No source, lockfile, or project-path upload occurs.
 
-Checks are serialized, cancellable, and bounded by two minutes, 25-second HTTP requests, 16 MiB responses/snapshots, 200 components and 20,000 package records. Feed/version responses are cached in memory for 30 minutes; completed reports stay in memory until exit. The window shows the last successful check time, and failures retain previous results with an explicit error. Counts deduplicate vulnerable package/version pairs and direct package IDs with updates; component rows preserve their individual context.
+Checks are serialized, cancellable, and bounded by two minutes, 25-second HTTP requests, 16 MiB responses/snapshots, 200 components and 20,000 package records. Feed/version responses are cached in memory for 30 minutes; completed reports are saved in the local discovery cache between sessions. The window shows the last successful check time, and failures retain previous results with an explicit error. Counts deduplicate vulnerable package/version pairs and direct package IDs with updates; component rows preserve their individual context.
 
 ## Structure
 
@@ -95,3 +117,13 @@ Local diagnostics are under `%LOCALAPPDATA%\VSCodeCompanion\logs`: two files cap
 See [release notes](RELEASE-NOTES.md) for validation and remaining checks.
 
 
+
+Use the refresh icon beside **Components** to inspect that project and check its supported dependencies. **Check all projects** runs across the entire library, regardless of search/filter settings, with progress and cancellation. NuGet is currently supported; other technologies show **Not supported**, and mixed projects show incomplete coverage. Saved snapshots display the original check date and **May be stale**. No network checks run automatically on startup.
+
+
+### Git workspace preview (0.4.0)
+Open **Git workspace** from the project details. Select a local or remote branch and click **Inspect selected branch** to browse its ancestors without switching checkout. The header always names the checked-out branch. History includes a native commit graph, commit metadata, and 100-commit increments up to 2,000 commits. Loading more re-reads a bounded prefix from the captured tip; Refresh captures updated refs. The graph follows the inspected branch's ancestry, not every unmerged branch simultaneously. Bottom edges continue toward unloaded parents.
+
+Local branches have an autosaving scratchpad and editable checklist, stored outside the repository in `%LOCALAPPDATA%/VSCodeCompanion/branch-notes`. Notes are associated with project ID and branch name; externally deleting/recreating the same name will reuse its notes. Notes are retained after branch deletion, but archive/reattach UI is deferred. Save errors remain visible and prevent workspace closure or switching the notes editor. Remote refs and detached HEAD have no editable notes. Existing **Git overview** still provides working-tree changes.
+
+This first increment does not implement branch writes, historical files, diffs, comparisons, merge assistance or SVG export. These are documented in DESIGN.md. UI has been exercised in headless tests; native visual QA remains pending.

@@ -55,7 +55,7 @@
           <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up" Stroke="{DynamicResource UpdateBrush}" /><TextBlock Text="{Binding UpdateLabel}" Foreground="{DynamicResource UpdateBrush}" FontWeight="SemiBold" /></StackPanel>
         </Border>
         <Border Classes="health" Background="{DynamicResource WarningBackgroundBrush}" IsVisible="{Binding IsIncomplete}">
-          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource WarningBrush}" /><TextBlock Text="Incomplete" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource WarningBrush}" /><TextBlock Text="{Binding CoverageLabel}" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" /></StackPanel>
         </Border>
         <Border Classes="health" Background="{DynamicResource SuccessBackgroundBrush}" IsVisible="{Binding IsClear}">
           <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-check" Stroke="{DynamicResource GitCleanBrush}" /><TextBlock Text="No dependency findings" Foreground="{DynamicResource GitCleanBrush}" FontWeight="SemiBold" /></StackPanel>

@@ -5,15 +5,102 @@ using VSCodeCompanion.Core;
 
 namespace VSCodeCompanion.App.ViewModels;
 
-public partial class MainWindowViewModel(ProjectLibraryService library, IProjectLauncher launcher, GitStatusService gitService) : ObservableObject
+public partial class MainWindowViewModel(ProjectLibraryService library, IProjectLauncher launcher, GitStatusService gitService, IDependencyHealthReader? dependencyReader = null) : ObservableObject
 {
     private List<ProjectViewModel> allProjects = [];
-    private readonly Dictionary<string, DependencyReport> dependencyReports = new(ProjectPaths.Comparer);
-    public void SetDependencyReport(string path, DependencyReport report)
+    public ProjectViewModel? FindProject(Guid id) => allProjects.FirstOrDefault(p => p.Entry.Id == id);
+    public async Task<bool> RenameProjectByIdAsync(Guid id, string name)
     {
+        var saved = false;
+        await RunAsync(async () =>
+        {
+            if (!CanWrite) return;
+            await library.RenameAsync(id, name);
+            ReplaceEntries(library.Entries());
+            StatusMessage = "Display name saved";
+            saved = true;
+        });
+        return saved;
+    }
+    public async Task<bool> RemoveProjectByIdAsync(Guid id)
+    {
+        var removed = false;
+        await RunAsync(async () =>
+        {
+            if (!CanWrite) return;
+            await library.RemoveAsync(id);
+            SyncSettings();
+            ReplaceEntries(library.Entries());
+            StatusMessage = "Removed from library · files unchanged";
+            removed = true;
+        });
+        return removed;
+    }
+    private readonly Dictionary<string, DependencyReport> dependencyReports = new(ProjectPaths.Comparer);
+    public async Task SetDependencyReportAsync(string path, DependencyReport report)
+    {
+        await library.SaveDependencyReportAsync(path, report);
         dependencyReports[path] = report;
         foreach (var project in allProjects.Where(p => ProjectPaths.Comparer.Equals(p.DirectoryPath, path))) project.Dependencies = report;
     }
+    [ObservableProperty] private bool isCheckingProjects;
+    [ObservableProperty] private string checkProgress = "";
+    private CancellationTokenSource? checkCancellation;
+    [RelayCommand] private void CancelProjectChecks() => checkCancellation?.Cancel();
+    [RelayCommand] private Task CheckSelectedProjectAsync() => CheckProjectsAsync(SelectedProject is { } p ? [p.Entry.Id] : []);
+    [RelayCommand] private Task CheckAllProjectsAsync() => CheckProjectsAsync(allProjects.Select(p => p.Entry.Id).ToArray());
+    private Task CheckProjectsAsync(Guid[] ids) => RunAsync(async () =>
+    {
+        if (!CanWrite || ids.Length == 0) return;
+        using var cancellation = new CancellationTokenSource();
+        checkCancellation = cancellation;
+        IsCheckingProjects = true;
+        var failed = 0;
+        var done = 0;
+        try
+        {
+            foreach (var id in ids)
+            {
+                cancellation.Token.ThrowIfCancellationRequested();
+                var original = FindProject(id);
+                if (original is null) continue;
+                CheckProgress = $"Checking {done + 1}/{ids.Length} · {original.Name}";
+                try
+                {
+                    await library.InspectProjectAsync(id, cancellation.Token);
+                    ReplaceEntries(library.Entries());
+                    var project = FindProject(id)!;
+                    if (project.HasFolderIssue) throw new IOException(project.AvailabilityLabel);
+                    DependencyReport report;
+                    if (!project.HasNuGet)
+                        report = new(DateTimeOffset.UtcNow, [], ["Dependency checks not supported for this project's technologies."], Supported: false);
+                    else
+                    {
+                        if (dependencyReader is null) throw new InvalidOperationException("Dependency checker unavailable.");
+                        report = await Task.Run(() => dependencyReader.CheckAsync(project.Entry, cancellation.Token), cancellation.Token);
+                        if (project.Technologies.Any(t => t != ".NET"))
+                            report = report with { Warnings = [..report.Warnings, "Only NuGet dependencies checked; other technologies are not supported."] };
+                    }
+                    cancellation.Token.ThrowIfCancellationRequested();
+                    await SetDependencyReportAsync(project.DirectoryPath, report);
+                }
+                catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+                {
+                    failed++;
+                    Notice = $"{original.Name}: dependency check timed out. Previous results retained and may be stale.";
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or System.Text.Json.JsonException or InvalidOperationException or FormatException or KeyNotFoundException or ArgumentException)
+                {
+                    failed++;
+                    Notice = $"{original.Name}: {ex.Message}. Previous results retained and may be stale.";
+                }
+                done++;
+            }
+            CheckProgress = $"Checked {done}/{ids.Length} projects" + (failed > 0 ? $" · {failed} failed (see Logs)" : "");
+        }
+        catch (OperationCanceledException) { CheckProgress = $"Checks cancelled · {done}/{ids.Length} completed · previous results retained"; }
+        finally { checkCancellation = null; IsCheckingProjects = false; }
+    });
     private CancellationTokenSource? scanCancellation;
     private bool initialized;
     private bool shuttingDown;
@@ -368,7 +455,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         if (CanWrite) await RefreshAsync();
     }
 
-    public void RequestCancellation() { scanCancellation?.Cancel(); gitCancellation?.Cancel(); }
+    public void RequestCancellation() { scanCancellation?.Cancel(); gitCancellation?.Cancel(); checkCancellation?.Cancel(); }
 
     public async Task ShutdownAsync()
     {
@@ -408,7 +495,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         allProjects = entries.Select(entry => new ProjectViewModel(entry with
         {
             Git = previousGit.GetValueOrDefault(entry.DirectoryPath) ?? gitService.Cached(entry.DirectoryPath) ?? entry.Git
-        }) { Dependencies = dependencyReports.GetValueOrDefault(entry.DirectoryPath) }).ToList();
+        }) { Dependencies = dependencyReports.GetValueOrDefault(entry.DirectoryPath) ?? library.Cache.FirstOrDefault(p => ProjectPaths.Comparer.Equals(p.Path, entry.DirectoryPath))?.Dependencies }).ToList();
         var technologies = allProjects.SelectMany(p => p.Technologies).Distinct().Order().ToArray();
         foreach (var technology in technologies)
             if (!TechnologyOptions.Contains(technology)) TechnologyOptions.Add(technology);

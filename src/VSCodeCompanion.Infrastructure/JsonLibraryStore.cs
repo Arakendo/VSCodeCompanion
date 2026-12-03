@@ -38,7 +38,9 @@ public sealed class JsonLibraryStore(string directory) : ILibraryStore
             {
                 cache = JsonSerializer.Deserialize<DiscoveredProject[]>(await File.ReadAllTextAsync(Path.Combine(directory, "discovery-cache.json")), Options) ?? [];
                 if (cache.Any(p => p is null || !Path.IsPathFullyQualified(p.Path) || p.Technologies is null || p.Components is null ||
-                    p.Technologies.Any(string.IsNullOrWhiteSpace) || p.Components.Any(string.IsNullOrWhiteSpace) || !Enum.IsDefined(p.Availability)))
+                    p.Technologies.Any(string.IsNullOrWhiteSpace) || p.Components.Any(string.IsNullOrWhiteSpace) || !Enum.IsDefined(p.Availability) || (p.Dependencies is { } report &&
+                    (report.Packages is null || report.Warnings is null || report.Warnings.Any(w => w is null) ||
+                     report.Packages.Any(f => f is null || string.IsNullOrWhiteSpace(f.Id) || string.IsNullOrWhiteSpace(f.Version) || f.Advisories is null || f.Advisories.Any(a => a is null))))))
                     throw new JsonException("Invalid discovery cache.");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)

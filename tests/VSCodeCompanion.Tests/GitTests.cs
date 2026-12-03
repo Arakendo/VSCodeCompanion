@@ -9,6 +9,75 @@ namespace VSCodeCompanion.Tests;
 
 public class GitTests
 {
+    [Fact]
+    public void DetailedParserCountsBothSidesAndPreservesRenameAndConflictPaths()
+    {
+        var parsed = GitPorcelainParser.ParseDetails("# branch.oid abc\0# branch.head main\0# branch.upstream origin/main\0# branch.ab +2 -3\0" +
+            "1 MM N... 100644 100644 100644 abc abc both.txt\0" +
+            "2 R. N... 100644 100644 100644 abc abc R100 new name\0? old name\0" +
+            "? untracked.txt\0u UU N... 100644 100644 100644 100644 abc abc abc conflict.txt\0");
+        Assert.Equal(2, parsed.Status.StagedCount);
+        Assert.Equal(1, parsed.Status.ModifiedCount);
+        Assert.Equal(1, parsed.Status.UntrackedCount);
+        Assert.Equal(1, parsed.Status.ConflictCount);
+        Assert.Equal("origin/main", parsed.Status.Upstream);
+        Assert.Equal(2, parsed.Status.Ahead);
+        Assert.Equal(3, parsed.Status.Behind);
+        Assert.Equal("? old name", parsed.Changes.Single(c => c.OriginalPath is not null).OriginalPath);
+        Assert.Equal(4, parsed.Changes.Length);
+        var unknown = GitPorcelainParser.Parse("# branch.oid abc\0# branch.head main\0# branch.ab +? -?\0");
+        Assert.Null(unknown.Ahead);
+        Assert.Null(unknown.Behind);
+    }
+
+    [Fact]
+    public async Task OverviewReadsDivergenceHistoryAndIndividualUntrackedFiles()
+    {
+        using var temp = new TestDirectory();
+        var repo = temp.Folder("overview repo");
+        await Git(repo, "init", "-b", "main");
+        var tracked = Path.Combine(repo, "tracked.txt");
+        await File.WriteAllTextAsync(tracked, "initial", Token);
+        await Git(repo, "add", "."); await Git(repo, "commit", "-m", "Initial ü subject");
+        await Git(repo, "branch", "upstream");
+        await Git(repo, "branch", "--set-upstream-to=upstream", "main");
+        await File.WriteAllTextAsync(tracked, "main", Token);
+        await Git(repo, "commit", "-am", "Main change");
+        await Git(repo, "checkout", "upstream");
+        await File.WriteAllTextAsync(Path.Combine(repo, "upstream.txt"), "upstream", Token);
+        await Git(repo, "add", "."); await Git(repo, "commit", "-m", "Upstream change");
+        await Git(repo, "checkout", "main");
+        await File.WriteAllTextAsync(tracked, "staged", Token); await Git(repo, "add", "tracked.txt");
+        await File.WriteAllTextAsync(tracked, "unstaged", Token);
+        Directory.CreateDirectory(Path.Combine(repo, "new folder"));
+        await File.WriteAllTextAsync(Path.Combine(repo, "new folder", "one.txt"), "one", Token);
+        await File.WriteAllTextAsync(Path.Combine(repo, "new folder", "two.txt"), "two", Token);
+        var report = await new GitOverviewReader().ReadAsync(repo, Token);
+        Assert.Empty(report.Warnings);
+        Assert.Equal(1, report.Status.Ahead);
+        Assert.Equal(1, report.Status.Behind);
+        Assert.Equal(1, report.Status.StagedCount);
+        Assert.Equal(1, report.Status.ModifiedCount);
+        Assert.Equal(2, report.Status.UntrackedCount);
+        Assert.Equal(3, report.Changes.Length);
+        Assert.Equal("Main change", report.Commits[0].Subject);
+        Assert.Equal("Initial ü subject", report.Commits[1].Subject);
+        Assert.Equal("Companion Tests", report.Commits[0].Author);
+        await Git(repo, "checkout", "--detach");
+        Assert.True((await new GitOverviewReader().ReadAsync(repo, Token)).Status.IsDetached);
+    }
+
+    [Fact]
+    public async Task UnbornOverviewHasNoHistoryAndNoUpstream()
+    {
+        using var temp = new TestDirectory();
+        await Git(temp.Root, "init", "-b", "main");
+        var report = await new GitOverviewReader().ReadAsync(temp.Root, Token);
+        Assert.False(report.Status.HasCommits);
+        Assert.Empty(report.Commits);
+        Assert.Equal("No upstream configured", report.SyncLabel);
+        Assert.Equal("No commits yet", report.LatestCommit);
+    }
     [AvaloniaFact]
     public async Task ReplacementRefreshCannotPublishAnOlderResult()
     {
@@ -179,6 +248,7 @@ public class GitTests
         Assert.Contains("-z", request.ArgumentList);
         Assert.Equal("0", request.Environment["GIT_TERMINAL_PROMPT"]);
         Assert.Equal("0", request.Environment["GIT_OPTIONAL_LOCKS"]);
+        Assert.Equal("1", request.Environment["GIT_NO_LAZY_FETCH"]);
         Assert.Equal(@"K:\Source\repo", request.WorkingDirectory);
     }
 

@@ -117,6 +117,37 @@ public sealed class ProjectLibraryService(ILibraryStore store, IProjectDiscovery
         Cache = Cache.Where(p => !ProjectPaths.Comparer.Equals(p.Path, path)).Append(detected).ToArray();
     }
 
+    public async Task InspectProjectAsync(Guid id, CancellationToken token)
+    {
+        var project = State.Projects.Single(p => p.Id == id);
+        var detected = await discovery.InspectAsync(project.Path, token);
+        await gate.WaitAsync(token);
+        try
+        {
+            if (!CanWrite) throw new InvalidOperationException("Library is read-only.");
+            var previous = Cache.FirstOrDefault(p => ProjectPaths.Comparer.Equals(p.Path, project.Path));
+            if (previous is not null)
+                detected = detected.Availability == FolderAvailability.Available
+                    ? detected with { Dependencies = previous.Dependencies }
+                    : previous with { Availability = detected.Availability };
+            Cache = Cache.Where(p => !ProjectPaths.Comparer.Equals(p.Path, project.Path)).Append(detected).ToArray();
+            await store.SaveCacheAsync(Cache);
+        }
+        finally { gate.Release(); }
+    }
+
+    public async Task SaveDependencyReportAsync(string path, DependencyReport report)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            if (!CanWrite) throw new InvalidOperationException("Library is read-only.");
+            Cache = Cache.Select(p => ProjectPaths.Comparer.Equals(p.Path, path) ? p with { Dependencies = report } : p).ToArray();
+            await store.SaveCacheAsync(Cache);
+        }
+        finally { gate.Release(); }
+    }
+
     public async Task<ScanResult> RefreshAsync(IProgress<ScanProgress>? progress, CancellationToken token)
     {
         var result = await discovery.ScanAsync(State, progress, token);
@@ -137,8 +168,8 @@ public sealed class ProjectLibraryService(ILibraryStore store, IProjectDiscovery
         {
             cache.TryGetValue(resultProject.Path, out var previous);
             cache[resultProject.Path] = previous is not null && resultProject.Availability != FolderAvailability.Available
-                ? previous with { Availability = resultProject.Availability, ScannedUtc = resultProject.ScannedUtc }
-                : resultProject;
+                ? previous with { Availability = resultProject.Availability }
+                : resultProject with { Dependencies = previous?.Dependencies };
         }
         Cache = cache.Values.ToArray();
         try { await store.SaveCacheAsync(Cache); }

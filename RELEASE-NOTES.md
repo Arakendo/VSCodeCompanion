@@ -1,4 +1,37 @@
-# VSCodeCompanion 0.2.1 preview
+## 0.4.0 — Git workspace foundation
+
+- Added local/remote branch browser and read-only inspection.
+- Native commit graph with bounded incremental history and commit metadata.
+- Autosaved branch scratchpad and editable checklist, stored locally outside repositories.
+- Draggable workspace panels; existing Git overview retained for working changes.
+- 76 tests pass, including real repository inspection, graph layout, notes persistence and failed-save protection.
+- Branch actions, files/diffs, SVG export and native visual QA remain pending.
+
+## 0.3.3
+
+- Added per-project component/dependency checks and Check all projects, with progress and cancellation.
+- Saved dependency reports between sessions; show last-checked timestamps and May be stale labels.
+- Explicit unsupported dependency coverage for non-NuGet projects.
+
+# VSCodeCompanion 0.3.2 preview
+
+Replaces Components and Manage project expanders with compact text/button rows.
+Components opens a selectable path list; Manage project opens an editor for the
+specific project, independent of main-window selection. Windows are reused per
+project. Validation: 70 tests pass, including editing/removing the original entry
+after selecting another project. Build has zero warnings/errors.
+
+Compacts project details: aligned Git action buttons, nonzero change counts,
+conditional error rows, collapsed Components/Manage project sections, inline
+dependency Review and a launch-settings gear. Default-size .NET details fit without
+scrolling while the collapsed sections remain closed. 69 tests pass.
+
+Adds a read-only Git overview with change counts, changed files, local upstream
+ahead/behind counts, latest commit and 30-entry history. Manual checks allow 30
+seconds per command and retain cancellation/output limits. Branch creation,
+scratchpads/todos, tree browsing and merge assistance are recorded as future scope.
+Validation: 69 tests pass, including real divergent local branches and staged/
+unstaged overlap; build has zero warnings/errors.
 
 Adds contrasting icon-and-text dependency badges to project rows, project details,
 report summaries and individual package findings. Uses only pinned Lucide icons,

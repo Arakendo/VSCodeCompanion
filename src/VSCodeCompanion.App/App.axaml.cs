@@ -25,6 +25,9 @@ public partial class App : Application
                 .AddSingleton<ProjectLibraryService>()
                 .AddSingleton<IGitStatusReader>(_ => new GitStatusReader())
                 .AddSingleton<GitStatusService>()
+                .AddSingleton<IGitOverviewReader, GitOverviewReader>()
+                .AddSingleton<IGitRepositoryReader, GitRepositoryReader>()
+                .AddSingleton<IBranchNotesStore>(_ => new BranchNotesStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VSCodeCompanion", "branch-notes")))
                 .AddSingleton<IToolLocator, WindowsToolLocator>()
                 .AddSingleton<IProcessStarter, ProcessStarter>()
                 .AddSingleton<IProjectLauncher, WindowsProjectLauncher>()
@@ -57,6 +60,8 @@ public partial class App : Application
                 args.Cancel = true;
                 if (closing) return;
                 closing = true;
+                if (desktop.MainWindow is MainWindow main && !await main.SaveWorkspaceNotesAsync())
+                { closing = false; return; }
                 await vm.ShutdownAsync();
                 readyToClose = true;
                 desktop.MainWindow.Close();

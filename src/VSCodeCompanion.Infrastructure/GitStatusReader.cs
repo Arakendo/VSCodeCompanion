@@ -45,6 +45,7 @@ public sealed class GitStatusReader(string? executable = null, TimeSpan? timeout
             key is not "GIT_CONFIG_GLOBAL" and not "GIT_CONFIG_SYSTEM" and not "GIT_CONFIG_NOSYSTEM").ToArray())
             request.Environment.Remove(key);
         request.Environment["GIT_OPTIONAL_LOCKS"] = "0";
+        request.Environment["GIT_NO_LAZY_FETCH"] = "1";
         request.Environment["GIT_TERMINAL_PROMPT"] = "0";
         request.Environment["GCM_INTERACTIVE"] = "Never";
         request.Environment["LC_ALL"] = "C";
@@ -52,7 +53,7 @@ public sealed class GitStatusReader(string? executable = null, TimeSpan? timeout
     }
 
     private static GitStatus Unavailable(string message) => new(GitAvailability.Unavailable, Error: message);
-    private static string? FindGit() =>
+    internal static string? FindGit() =>
         (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
             .Select(part => part.Trim().Trim('"')).Where(Path.IsPathFullyQualified)
             .Select(part => Path.Combine(part, OperatingSystem.IsWindows() ? "git.exe" : "git"))

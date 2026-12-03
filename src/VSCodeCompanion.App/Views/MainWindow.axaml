@@ -5,7 +5,7 @@
         x:Class="VSCodeCompanion.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="VSCodeCompanion" Width="1140" Height="740" MinWidth="920" MinHeight="600">
-  <Grid RowDefinitions="Auto,*,36">
+  <Grid RowDefinitions="Auto,*,Auto">
     <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,12">
       <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="196,*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -38,6 +38,10 @@
           <ComboBox ItemsSource="{Binding TechnologyOptions}" SelectedItem="{Binding TechnologyFilter}" AutomationProperties.Name="Technology filter" MinWidth="160" />
           <ComboBox ItemsSource="{Binding GitFilters}" SelectedItem="{Binding GitFilter}" AutomationProperties.Name="Git state filter" MinWidth="150" />
           <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortBy}" AutomationProperties.Name="Sort projects" MinWidth="110" />
+          <Button Command="{Binding CheckAllProjectsCommand}" IsEnabled="{Binding CanEdit}" IsVisible="{Binding !IsCheckingProjects}" ToolTip.Tip="Refresh components and check supported dependencies for the entire library (uses NuGet.org)">
+            <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw" /><TextBlock Text="Check all projects" /></StackPanel>
+          </Button>
+          <Button Content="Cancel checks" Command="{Binding CancelProjectChecksCommand}" IsVisible="{Binding IsCheckingProjects}" />
           <Button Content="Restore backup" Command="{Binding RecoverBackupCommand}" IsVisible="{Binding CanRecover}" IsEnabled="{Binding !IsBusy}" />
         </StackPanel>
       </Grid>
@@ -119,62 +123,72 @@
           <TextBlock Text="Select a project to view its details." Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" />
           <Grid RowDefinitions="*,Auto" IsVisible="{Binding HasSelection}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
-              <StackPanel Spacing="16" Margin="0,0,10,0">
+              <StackPanel Spacing="10" Margin="0,0,10,0">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding SelectedProject.Name}" FontSize="25" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding SelectedProject.Name}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                   <Button Grid.Column="1" Command="{Binding ToggleFavoriteCommand}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding SelectedProject.FavoriteAction}" ToolTip.Tip="{Binding SelectedProject.FavoriteAction}" Padding="7" Background="Transparent">
                     <icons:LucideIcon Kind="star" Stroke="#C8A64C" />
                   </Button>
                 </Grid>
-                <SelectableTextBlock Text="{Binding SelectedProject.DirectoryPath}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" />
-                <WrapPanel>
-                  <Button Content="Copy path" Click="CopyPathClick" Margin="0,0,6,6" />
-                  <Button Content="Locate folder" Click="LocateFolderClick" IsEnabled="{Binding CanEdit}" Margin="0,0,0,6" ToolTip.Tip="Update this entry to an existing folder without moving files." />
-                </WrapPanel>
-                <TextBlock Text="{Binding SelectedProject.AvailabilityLabel}" Classes="muted" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding SelectedProject.LastOpenedLabel}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <SelectableTextBlock Text="{Binding SelectedProject.DirectoryPath}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <Button Grid.Column="1" Content="Copy" Click="CopyPathClick" Padding="8,5" AutomationProperties.Name="Copy project path" ToolTip.Tip="Copy project path" />
+                </Grid>
+                <TextBlock Text="{Binding SelectedProject.AvailabilityLabel}" IsVisible="{Binding SelectedProject.HasFolderIssue}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding SelectedProject.Technologies}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Border Classes="badge"><TextBlock Text="{Binding}" FontSize="12" /></Border></DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,4" />
-                <TextBlock Text="GIT STATUS" Classes="label" />
-                <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding SelectedProject.GitSummary}" Classes="git" Classes.clean="{Binding SelectedProject.GitClean}" Classes.changed="{Binding SelectedProject.GitChanged}" Classes.unavailable="{Binding SelectedProject.GitUnavailable}" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding SelectedProject.Branch}" Classes="muted" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding SelectedProject.GitFreshness}" Classes="muted" FontSize="11" />
-                  <SelectableTextBlock Text="{Binding SelectedProject.GitDetail}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
-                  <WrapPanel>
-                    <Button Content="Refresh Git" Command="{Binding RefreshGitNowCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,6,0" />
-                    <Button Content="Cancel Git" Command="{Binding CancelGitCommand}" IsVisible="{Binding IsGitRefreshing}" />
-                  </WrapPanel>
+                <StackPanel Spacing="7">
+                  <TextBlock Text="GIT STATUS" Classes="label" ToolTip.Tip="{Binding SelectedProject.GitFreshness}" />
+                  <TextBlock Text="{Binding SelectedProject.GitCompactSummary}" Classes="git" Classes.clean="{Binding SelectedProject.GitClean}" Classes.changed="{Binding SelectedProject.GitChanged}" Classes.unavailable="{Binding SelectedProject.GitUnavailable}" TextWrapping="Wrap" ToolTip.Tip="{Binding SelectedProject.GitFreshness}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding SelectedProject.Branch}" IsVisible="{Binding SelectedProject.HasBranch}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedProject.Branch}" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding SelectedProject.GitFreshness}" Classes="muted" FontSize="10" VerticalAlignment="Center" />
+                  </Grid>
+                  <SelectableTextBlock Text="{Binding SelectedProject.GitDetail}" IsVisible="{Binding SelectedProject.HasGitDetail}" Foreground="{DynamicResource WarningBrush}" FontSize="12" TextWrapping="Wrap" />
+                  <Button Content="Git workspace" Click="GitWorkspaceClick" HorizontalAlignment="Stretch" Padding="8,7" />
+                  <Grid ColumnDefinitions="*,*">
+                    <Button Content="Git overview" Click="GitOverviewClick" HorizontalAlignment="Stretch" Padding="8,7" Margin="0,0,4,0" />
+                    <Button Grid.Column="1" Content="Refresh Git" Command="{Binding RefreshGitNowCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding !IsGitRefreshing}" HorizontalAlignment="Stretch" Padding="8,7" Margin="4,0,0,0" />
+                    <Button Grid.Column="1" Content="Cancel Git" Command="{Binding CancelGitCommand}" IsVisible="{Binding IsGitRefreshing}" HorizontalAlignment="Stretch" Padding="8,7" Margin="4,0,0,0" />
+                  </Grid>
                 </StackPanel>
-                <StackPanel Spacing="8" IsVisible="{Binding SelectedProject.HasNuGet}">
-                  <TextBlock Text="DEPENDENCY HEALTH" Classes="label" />
-                  <TextBlock Text="Dependencies not checked" IsVisible="{Binding !SelectedProject.HasDependencyReport}" Classes="muted" />
-                  <ContentControl Content="{Binding SelectedProject.Dependencies}" FontSize="12" HorizontalContentAlignment="Stretch" />
-                  <Button Content="Review dependencies" Click="DependenciesClick" />
+                <StackPanel Spacing="6" Margin="0,6,0,0">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="DEPENDENCIES" Classes="label" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="Review" IsEnabled="{Binding SelectedProject.HasNuGet}" Click="DependenciesClick" Padding="8,5" AutomationProperties.Name="Review dependencies" />
+                  </Grid>
+                  <TextBlock Text="Not checked" IsVisible="{Binding !SelectedProject.HasDependencyReport}" Classes="muted" FontSize="12" />
+                  <TextBlock Text="{Binding SelectedProject.DependencyFreshness}" IsVisible="{Binding SelectedProject.HasDependencyReport}" Foreground="{DynamicResource WarningBrush}" FontSize="11" TextWrapping="Wrap" />
+                  <ContentControl Content="{Binding SelectedProject.Dependencies}" IsVisible="{Binding SelectedProject.HasDependencyReport}" FontSize="12" HorizontalContentAlignment="Stretch" />
                 </StackPanel>
-                <TextBlock Text="COMPONENTS" Classes="label" Margin="0,8,0,0" />
-                <ItemsControl ItemsSource="{Binding SelectedProject.Components}">
-                  <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Margin="0,0,0,10" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{Binding SelectedProject.ScanLabel}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
-                <TextBlock Text="DISPLAY NAME" Classes="label" />
-                <TextBox Text="{Binding DisplayNameText}" AutomationProperties.Name="Project display name" IsEnabled="{Binding CanEdit}" />
-                <Button Content="Save name" Command="{Binding RenameCommand}" IsEnabled="{Binding CanEdit}" />
-                <Button Content="Remove from library" Command="{Binding RemoveProjectCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Keeps files. Excludes this folder and automatic descendants from discovery. Explicitly added descendants remain." />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding SelectedProject.ComponentsLabel}" Classes="label" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                    <Button Command="{Binding CheckSelectedProjectCommand}" IsEnabled="{Binding CanEdit}" Padding="8,5" AutomationProperties.Name="Check project components and dependencies" ToolTip.Tip="Refresh components and check supported dependencies (uses NuGet.org)"><icons:LucideIcon Kind="refresh-cw" Width="14" Height="14" /></Button>
+                    <Button Content="View" Click="ComponentsClick" Padding="8,5" AutomationProperties.Name="View project components" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding SelectedProject.ScanLabel}" Foreground="{DynamicResource WarningBrush}" FontSize="11" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="MANAGE PROJECT" Classes="label" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="Edit" Click="ManageProjectClick" Padding="8,5" AutomationProperties.Name="Edit project details" />
+                </Grid>
               </StackPanel>
             </ScrollViewer>
-            <StackPanel Grid.Row="1" Spacing="10" Margin="0,20,0,0">
-              <Button Classes="primary" Command="{Binding OpenEditorCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch">
+            <StackPanel Grid.Row="1" Spacing="6" Margin="0,12,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+              <Button Classes="primary" Command="{Binding OpenEditorCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch" Margin="0,0,6,0">
                 <StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="code-xml" /><TextBlock Text="{Binding EditorActionLabel}" /></StackPanel>
               </Button>
+                <Button Grid.Column="1" Command="{Binding ShowSettingsCommand}" Padding="9" AutomationProperties.Name="Launch settings" ToolTip.Tip="Launch settings"><icons:LucideIcon Kind="settings" /></Button>
+              </Grid>
               <Grid ColumnDefinitions="*,*" >
                 <Button Command="{Binding OpenTerminalCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch" Margin="0,0,5,0"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="terminal" /><TextBlock Text="Terminal" /></StackPanel></Button>
                 <Button Grid.Column="1" Command="{Binding OpenExplorerCommand}" IsEnabled="{Binding CanLaunch}" HorizontalAlignment="Stretch" Margin="5,0,0,0"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="folder-open" /><TextBlock Text="Explorer" /></StackPanel></Button>
               </Grid>
-              <Button Content="Launch settings" Command="{Binding ShowSettingsCommand}" HorizontalAlignment="Stretch" />
             </StackPanel>
           </Grid>
         </Grid>
@@ -207,7 +221,8 @@
       </ScrollViewer>
     </Grid>
     <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,0">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" VerticalAlignment="Center" Margin="0,8">
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Text="{Binding CheckProgress}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
         <icons:LucideIcon Kind="info" Width="14" Height="14" />
         <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="muted" FontSize="12" Margin="9,0" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="2" Text="{Binding GitProgress}" Classes="muted" FontSize="12" Margin="0,0,20,0" MaxWidth="260" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GitProgress}" />

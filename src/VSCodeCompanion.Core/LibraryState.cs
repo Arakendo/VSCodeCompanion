@@ -4,7 +4,7 @@ public enum FolderAvailability { Unknown, Available, Missing, Inaccessible }
 public sealed record ProjectMetadata(Guid Id, string Path, string? DisplayName = null,
     bool IsFavorite = false, bool IsManual = false, DateTimeOffset? LastOpenedUtc = null);
 public sealed record DiscoveredProject(string Path, string[] Technologies, string[] Components,
-    bool HasGit, FolderAvailability Availability = FolderAvailability.Available, DateTimeOffset? ScannedUtc = null);
+    bool HasGit, FolderAvailability Availability = FolderAvailability.Available, DateTimeOffset? ScannedUtc = null, DependencyReport? Dependencies = null);
 public sealed record LibraryState
 {
     public int SchemaVersion { get; init; } = 1;

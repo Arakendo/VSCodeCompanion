@@ -24,5 +24,7 @@ public sealed record GitStatus(
     bool HasUntrackedFiles = false,
     bool HasConflicts = false,
     DateTimeOffset? CheckedUtc = null,
-    string? Error = null);
+    string? Error = null, int StagedCount = 0, int ModifiedCount = 0,
+    int UntrackedCount = 0, int ConflictCount = 0, string? Upstream = null,
+    int? Ahead = null, int? Behind = null);
 

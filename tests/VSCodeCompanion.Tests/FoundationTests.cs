@@ -21,6 +21,22 @@ public static class TestApp
 
 public class FoundationTests
 {
+    [AvaloniaFact]
+    public async Task ManagementWindowEditsItsOriginalProjectAfterSelectionChanges()
+    {
+        var vm = await CreateViewModelAsync();
+        var original = vm.SelectedProject!;
+        var other = vm.Projects.First(p => p.Entry.Id != original.Entry.Id);
+        using var editor = new ManageProjectViewModel(vm, original);
+        vm.SelectedProject = other;
+        editor.DisplayName = "Renamed original";
+        await editor.SaveCommand.ExecuteAsync(null);
+        Assert.Equal("Renamed original", vm.FindProject(original.Entry.Id)!.Name);
+        Assert.Equal(other.Name, vm.FindProject(other.Entry.Id)!.Name);
+        await editor.RemoveCommand.ExecuteAsync(null);
+        Assert.Null(vm.FindProject(original.Entry.Id));
+        Assert.NotNull(vm.FindProject(other.Entry.Id));
+    }
     private static async Task<MainWindowViewModel> CreateViewModelAsync()
     {
         var vm = new MainWindowViewModel(new ProjectLibraryService(MemoryStore.Samples(), new FixedDiscovery(new([], [], false))), new FakeLauncher(), new GitStatusService(new FakeGitReader()));

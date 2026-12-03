@@ -1,0 +1,166 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using VSCodeCompanion.Core;
+namespace VSCodeCompanion.App.ViewModels;
+
+public partial class BranchTaskViewModel : ObservableObject
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    [ObservableProperty] private string text = "";
+    [ObservableProperty] private bool done;
+}
+public partial class GitWorkspaceViewModel(Guid projectId, string projectName, string path, IGitRepositoryReader reader, IBranchNotesStore store) : ObservableObject
+{
+    public string ProjectName => projectName;
+    public string DirectoryPath => path;
+    [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private string status = "Loading repository...";
+    [ObservableProperty] private string current = "";
+    [ObservableProperty] private string search = "";
+    [ObservableProperty] private RepositoryBranch? selectedBranch;
+    [ObservableProperty] private GraphRow? selectedCommit;
+    [ObservableProperty] private string scratchpad = "";
+    [ObservableProperty] private string newTaskText = "";
+    [ObservableProperty] private string notesStatus = "";
+    [ObservableProperty] private bool canEditNotes;
+    [ObservableProperty] private string inspectedBranch = "";
+    public ObservableCollection<RepositoryBranch> Branches { get; } = [];
+    public ObservableCollection<GraphRow> History { get; } = [];
+    public ObservableCollection<BranchTaskViewModel> Tasks { get; } = [];
+    private RepositoryBranch[] allBranches = [];
+    private string? notesBranch;
+    private string? tip;
+    private int limit = 100;
+    private bool loadingNotes;
+    private bool dirty;
+    private CancellationTokenSource? pendingSave;
+    private readonly SemaphoreSlim saveGate = new(1, 1);
+    private readonly CancellationTokenSource lifetime = new();
+    public bool CanLoadMore => !IsBusy && History.Count == limit && limit < 2000;
+    public string HistorySummary => $"{History.Count} commits loaded · limit 2,000 · lines at bottom continue into unloaded history";
+    partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanLoadMore));
+    partial void OnSearchChanged(string value) => Filter();
+    private void Filter()
+    {
+        var selected = SelectedBranch;
+        Branches.Clear();
+        foreach (var branch in allBranches.Where(b => b.Name.Contains(Search, StringComparison.OrdinalIgnoreCase))) Branches.Add(branch);
+        SelectedBranch = Branches.FirstOrDefault(b => b.Ref == selected?.Ref);
+    }
+    partial void OnScratchpadChanged(string value) => Changed();
+    private void Changed()
+    {
+        if (loadingNotes || !CanEditNotes) return;
+        dirty = true; NotesStatus = "Unsaved changes";
+        pendingSave?.Cancel();
+        var cancellation = new CancellationTokenSource();
+        pendingSave = cancellation;
+        _ = AutoSaveAsync(cancellation);
+    }
+    private async Task AutoSaveAsync(CancellationTokenSource cancellation)
+    {
+        try { await Task.Delay(650, cancellation.Token); await SaveAsync(); }
+        catch (OperationCanceledException) { }
+        finally { if (ReferenceEquals(pendingSave, cancellation)) pendingSave = null; cancellation.Dispose(); }
+    }
+    public async Task<bool> SaveAsync()
+    {
+        await saveGate.WaitAsync();
+        try
+        {
+            if (!dirty || notesBranch is null) return true;
+            var branch = notesBranch;
+            var snapshot = new BranchNotes(Scratchpad, Tasks.Select(t => new BranchTask(t.Id, t.Text, t.Done)).ToArray());
+            dirty = false; NotesStatus = "Saving...";
+            try { await store.SaveAsync(projectId, branch, snapshot); NotesStatus = dirty ? "Unsaved changes" : "Saved locally"; return true; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+            { dirty = true; NotesStatus = "Save failed: " + ex.Message; return false; }
+        }
+        finally { saveGate.Release(); }
+    }
+    [RelayCommand] private async Task SaveNotesAsync() => await SaveAsync();
+    [RelayCommand] private void AddTask()
+    {
+        if (!CanEditNotes || string.IsNullOrWhiteSpace(NewTaskText)) return;
+        AddTaskModel(new(Guid.NewGuid(), NewTaskText.Trim(), false)); NewTaskText = ""; Changed();
+    }
+    [RelayCommand] private void RemoveTask(BranchTaskViewModel task) { if (CanEditNotes) { Tasks.Remove(task); Changed(); } }
+    private void AddTaskModel(BranchTask task)
+    {
+        var vm = new BranchTaskViewModel { Id = task.Id, Text = task.Text, Done = task.Done };
+        vm.PropertyChanged += (_, _) => Changed(); Tasks.Add(vm);
+    }
+    [RelayCommand] public async Task RefreshAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            if (!await SaveAsync()) return;
+            var snapshot = await reader.ReadAsync(path, lifetime.Token);
+            Current = "Checked out: " + snapshot.Current;
+            allBranches = snapshot.Branches;
+            Filter();
+            SelectedBranch = allBranches.FirstOrDefault(b => b.Ref == notesBranch) ?? allBranches.FirstOrDefault(b => b.IsCurrent);
+            await InspectCoreAsync(SelectedBranch, snapshot.Head);
+        }
+        catch (Exception ex) when (IsExpected(ex)) { Status = ex.Message; }
+        finally { IsBusy = false; }
+    }
+    [RelayCommand] private async Task InspectAsync()
+    {
+        if (IsBusy || SelectedBranch is null) return;
+        IsBusy = true;
+        try { if (await SaveAsync()) await InspectCoreAsync(SelectedBranch, null); }
+        catch (Exception ex) when (IsExpected(ex)) { Status = ex.Message; }
+        finally { IsBusy = false; }
+    }
+    private async Task InspectCoreAsync(RepositoryBranch? branch, string? head)
+    {
+        CanEditNotes = false; loadingNotes = true;
+        try
+        {
+            // Clear the editor before loading so failed reads cannot overwrite existing notes.
+            notesBranch = null; Scratchpad = ""; Tasks.Clear(); History.Clear(); SelectedCommit = null;
+            InspectedBranch = branch?.Label ?? "Detached HEAD";
+            tip = string.IsNullOrEmpty(branch?.Tip) ? head : branch.Tip;
+            if (branch?.IsLocal == true)
+            {
+                var notes = await store.LoadAsync(projectId, branch.Ref);
+                Scratchpad = notes.Scratchpad;
+                foreach (var task in notes.Tasks) AddTaskModel(task);
+                notesBranch = branch.Ref; CanEditNotes = true; NotesStatus = "Saved locally · associated by branch name";
+            }
+            else NotesStatus = "Notes are available for local branches.";
+            limit = 100;
+            await LoadHistoryAsync();
+        }
+        finally { loadingNotes = false; }
+    }
+    private async Task LoadHistoryAsync()
+    {
+        var commits = tip is null ? [] : await reader.HistoryAsync(path, tip, limit, lifetime.Token);
+        var selected = SelectedCommit?.Commit.Id;
+        History.Clear();
+        foreach (var row in GitGraphLayout.Build(commits)) History.Add(row);
+        SelectedCommit = History.FirstOrDefault(r => r.Commit.Id == selected) ?? History.FirstOrDefault();
+        Status = commits.Length == 0 ? "No commits yet" : "Local snapshot · select a branch and Inspect to browse; checkout is unchanged";
+        OnPropertyChanged(nameof(HistorySummary)); OnPropertyChanged(nameof(CanLoadMore));
+    }
+    [RelayCommand] private async Task LoadMoreAsync()
+    {
+        if (!CanLoadMore) return;
+        IsBusy = true;
+        try { limit = Math.Min(2000, limit + 100); await LoadHistoryAsync(); }
+        catch (Exception ex) when (IsExpected(ex)) { Status = ex.Message; }
+        finally { IsBusy = false; }
+    }
+    public async Task<bool> CloseAsync()
+    {
+        pendingSave?.Cancel();
+        if (!await SaveAsync()) return false;
+        lifetime.Cancel(); return true;
+    }
+    private static bool IsExpected(Exception ex) => ex is IOException or UnauthorizedAccessException or FormatException or InvalidOperationException or OperationCanceledException or TimeoutException or System.Text.Json.JsonException or System.ComponentModel.Win32Exception;
+}

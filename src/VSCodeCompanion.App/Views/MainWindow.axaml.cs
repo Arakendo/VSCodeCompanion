@@ -10,6 +10,47 @@ namespace VSCodeCompanion.App.Views;
 
 public partial class MainWindow : Window
 {
+    public async Task<bool> SaveWorkspaceNotesAsync()
+    {
+        foreach (var window in workspaceWindows.Values.ToArray())
+        {
+            if (window.DataContext is GitWorkspaceViewModel workspace && !await workspace.SaveAsync())
+            { window.Activate(); return false; }
+        }
+        return true;
+    }
+    private IGitRepositoryReader? repositoryReader;
+    private IBranchNotesStore? notesStore;
+    private readonly Dictionary<Guid, GitWorkspaceWindow> workspaceWindows = [];
+    private void GitWorkspaceClick(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } project || repositoryReader is null || notesStore is null) return;
+        if (workspaceWindows.TryGetValue(project.Entry.Id, out var existing)) { existing.Activate(); return; }
+        var window = new GitWorkspaceWindow(new GitWorkspaceViewModel(project.Entry.Id, project.Name, project.DirectoryPath, repositoryReader, notesStore));
+        workspaceWindows[project.Entry.Id] = window;
+        window.Closed += (_, _) => workspaceWindows.Remove(project.Entry.Id);
+        window.Show(this);
+    }
+    private readonly Dictionary<Guid, ComponentsWindow> componentWindows = [];
+    private readonly Dictionary<Guid, ManageProjectWindow> manageWindows = [];
+    private void ComponentsClick(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } project) return;
+        if (componentWindows.TryGetValue(project.Entry.Id, out var existing)) { existing.DataContext = project; existing.Activate(); return; }
+        var window = new ComponentsWindow { DataContext = project };
+        componentWindows[project.Entry.Id] = window;
+        window.Closed += (_, _) => componentWindows.Remove(project.Entry.Id);
+        window.Show(this);
+    }
+    private void ManageProjectClick(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } project) return;
+        if (manageWindows.TryGetValue(project.Entry.Id, out var existing)) { existing.Activate(); return; }
+        var window = new ManageProjectWindow(new ManageProjectViewModel(vm, project));
+        manageWindows[project.Entry.Id] = window;
+        window.Closed += (_, _) => manageWindows.Remove(project.Entry.Id);
+        window.Show(this);
+    }
     private void ClearSearchClick(object? sender, RoutedEventArgs args)
     {
         if (DataContext is not MainWindowViewModel vm) return;
@@ -17,6 +58,17 @@ public partial class MainWindow : Window
         SearchBox.Focus();
     }
     private LogsWindow? logsWindow;
+    private IGitOverviewReader? gitOverviewReader;
+    private readonly Dictionary<string, GitOverviewWindow> gitWindows = new(ProjectPaths.Comparer);
+    private void GitOverviewClick(object? sender, RoutedEventArgs args)
+    {
+        if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } project || gitOverviewReader is null) return;
+        if (gitWindows.TryGetValue(project.DirectoryPath, out var existing)) { existing.Activate(); return; }
+        var window = new GitOverviewWindow(new GitOverviewViewModel(project.Name, project.DirectoryPath, gitOverviewReader));
+        gitWindows[project.DirectoryPath] = window;
+        window.Closed += (_, _) => gitWindows.Remove(project.DirectoryPath);
+        window.Show(this);
+    }
     private IDependencyHealthReader? dependencyReader;
     private readonly Dictionary<string, DependencyWindow> dependencyWindows = new(ProjectPaths.Comparer);
     private void DependenciesClick(object? sender, RoutedEventArgs args)
@@ -24,7 +76,7 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } project || dependencyReader is null) return;
         if (dependencyWindows.TryGetValue(project.DirectoryPath, out var existing)) { existing.Activate(); return; }
         var window = new DependencyWindow(new DependencyHealthViewModel(project.Entry, dependencyReader, project.Dependencies,
-            report => vm.SetDependencyReport(project.DirectoryPath, report)));
+            report => vm.SetDependencyReportAsync(project.DirectoryPath, report)));
         dependencyWindows[project.DirectoryPath] = window;
         window.Closed += (_, _) => dependencyWindows.Remove(project.DirectoryPath);
         window.Show(this);
@@ -104,10 +156,13 @@ public partial class MainWindow : Window
         }
     }
 
-    public MainWindow(MainWindowViewModel viewModel, IDependencyHealthReader? dependencies = null) : this()
+    public MainWindow(MainWindowViewModel viewModel, IDependencyHealthReader? dependencies = null, IGitOverviewReader? overviewReader = null, IGitRepositoryReader? repositories = null, IBranchNotesStore? notes = null) : this()
     {
         DataContext = viewModel;
         dependencyReader = dependencies;
+        gitOverviewReader = overviewReader;
+        repositoryReader = repositories;
+        notesStore = notes;
     }
 
     public MainWindow()

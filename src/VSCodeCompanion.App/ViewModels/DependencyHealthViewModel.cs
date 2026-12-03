@@ -5,7 +5,7 @@ using VSCodeCompanion.Core;
 namespace VSCodeCompanion.App.ViewModels;
 
 public partial class DependencyHealthViewModel(ProjectEntry project, IDependencyHealthReader reader,
-    DependencyReport? cached, Action<DependencyReport> completed) : ObservableObject
+    DependencyReport? cached, Func<DependencyReport, Task> completed) : ObservableObject
 {
     public string ProjectName => project.Name;
     private CancellationTokenSource? cancellation;
@@ -34,7 +34,7 @@ public partial class DependencyHealthViewModel(ProjectEntry project, IDependency
             var result = await Task.Run(() => reader.CheckAsync(project, source.Token), source.Token);
             source.Token.ThrowIfCancellationRequested();
             Report = result;
-            completed(result);
+            await completed(result);
             Status = result.Summary + (result.Packages.Length == 0 ? " · No resolved packages found" : "");
         }
         catch (OperationCanceledException) { LastCheckFailed = true; Status = source.IsCancellationRequested ? "Check cancelled · previous results retained" : "Check timed out · previous results retained"; }

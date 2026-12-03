@@ -1,4 +1,4 @@
-param([string]$Version = '0.2.1', [switch]$PackageExisting)
+param([string]$Version = '0.4.0', [switch]$PackageExisting)
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[a-zA-Z0-9.-]+)?$') { throw 'Invalid release version.' }
 $repo = Split-Path $PSScriptRoot -Parent

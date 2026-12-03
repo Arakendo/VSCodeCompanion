@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VSCodeCompanion.App.ViewModels" x:Class="VSCodeCompanion.App.Views.ManageProjectWindow"
+        x:DataType="vm:ManageProjectViewModel" Title="Manage project · VSCodeCompanion" Width="540" Height="520" MinWidth="420" MinHeight="360" WindowStartupLocation="CenterOwner">
+  <ScrollViewer Margin="20" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+    <StackPanel Spacing="14" Margin="0,0,12,0">
+      <TextBlock Text="{Binding Project.Name}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="{Binding Project.DirectoryPath}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Project.LastOpenedLabel}" Classes="muted" FontSize="12" />
+      <TextBlock Text="{Binding Project.ScanLabel}" Classes="muted" FontSize="12" />
+      <TextBlock Text="DISPLAY NAME" Classes="label" />
+      <TextBox Text="{Binding DisplayName}" AutomationProperties.Name="Project display name" IsEnabled="{Binding CanEdit}" />
+      <Button Content="Save name" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" />
+      <Button Content="Locate folder" Click="LocateClick" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Update this entry to an existing folder without moving files." />
+      <Button Content="Remove from library" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanEdit}" ToolTip.Tip="Keeps files. Excludes automatic descendants; manually added descendants remain." />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="muted" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>
