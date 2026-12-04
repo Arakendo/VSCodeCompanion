@@ -12,6 +12,7 @@ public sealed record LibraryState
     public string[] Exclusions { get; init; } = [];
     public int DiscoveryDepth { get; init; } = 3;
     public string Theme { get; init; } = "Dark";
+    public string UiLanguage { get; init; } = "system";
     public LaunchPreferences Launch { get; init; } = new();
     public Guid[] FavoriteOrder { get; init; } = [];
     public ProjectMetadata[] Projects { get; init; } = [];

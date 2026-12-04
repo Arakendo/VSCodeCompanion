@@ -3,9 +3,22 @@ using System.Text;
 using VSCodeCompanion.Core;
 namespace VSCodeCompanion.Infrastructure;
 
-public sealed class NotesPublicationService : INotesPublicationService
+public sealed class NotesPublicationService : INotesPublicationService, INotesImportService
 {
     private readonly SemaphoreSlim gate = new(1, 1);
+    public async Task<NotesImportPreview> PreviewImportAsync(string repository, string branchRef, CancellationToken token)
+    {
+        var source = await PreviewAsync(repository, branchRef, new("", []), token);
+        if (source.PreviousText is null) throw new IOException("No published notes exist for this branch in the current working tree.");
+        return new(source, NotesMarkdownCodec.Decode(source.PreviousText).Notes);
+    }
+    public async Task<BranchNotes> ValidateImportAsync(NotesImportPreview preview, CancellationToken token)
+    {
+        var current = await PreviewImportAsync(preview.Source.RepositoryRoot, preview.Source.BranchRef, token);
+        if (current.Source.Head != preview.Source.Head || current.Source.PreviousHash != preview.Source.PreviousHash)
+            throw new IOException("Repository notes or checkout changed after preview. Refresh the preview; local notes were preserved.");
+        return current.Notes;
+    }
     private static async Task<string> Git(string path, CancellationToken token, params string[] args)
     {
         var request = GitStatusReader.BuildRequest(GitStatusReader.FindGit() ?? throw new IOException("Git not found."), path);
@@ -49,9 +62,9 @@ public sealed class NotesPublicationService : INotesPublicationService
     {
         var status = await new GitStatusReader().ReadAsync(root, token);
         if (status.Availability != GitAvailability.Available || status.IsDetached || "refs/heads/" + status.Branch != branchRef)
-            throw new IOException("Publish only while this notes branch is checked out. Switch branches explicitly, then prepare a new preview.");
+            throw new IOException("This notes branch must be checked out to publish or import. Switch branches explicitly, then prepare a new preview.");
         var conflicts = await Git(root, token, "ls-files", "--unmerged", "-z", "--", Path.GetRelativePath(root, destination).Replace('\\', '/'));
-        if (conflicts.Length != 0) throw new IOException("The repository notes file has a merge conflict. Resolve it before publishing.");
+        if (conflicts.Length != 0) throw new IOException("The repository notes file has a merge conflict. Resolve it before publishing or importing.");
         return status.HasCommits ? await Git(root, token, "rev-parse", "--verify", "HEAD") : null;
     }
     public async Task<NotesPublicationPreview> PreviewAsync(string repository, string branchRef, BranchNotes notes, CancellationToken token)

@@ -1,16 +1,17 @@
+using VSCodeCompanion.App.Localization;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace VSCodeCompanion.App.ViewModels;
 
-public partial class ManageProjectViewModel : ObservableObject, IDisposable
+public partial class ManageProjectViewModel : LocalizedViewModel, IDisposable
 {
     private readonly MainWindowViewModel host;
     public Guid ProjectId { get; }
     [ObservableProperty] private ProjectViewModel project;
     [ObservableProperty] private string displayName;
-    [ObservableProperty] private string status = "Changes affect this library entry. Project files are not renamed or deleted.";
+    [ObservableProperty] private string status = Loc.Get("Project.EditHelp");
     [ObservableProperty] private bool isWorking;
     public bool CanEdit => host.CanEdit && !IsWorking && host.FindProject(ProjectId) is not null;
     public event Action? Removed;
@@ -30,7 +31,7 @@ public partial class ManageProjectViewModel : ObservableObject, IDisposable
         {
             var saved = await host.RenameProjectByIdAsync(ProjectId, DisplayName);
             Project = host.FindProject(ProjectId) ?? Project;
-            Status = saved ? "Display name saved" : host.Notice;
+            Status = saved ? Loc.Get("Project.NameSaved") : host.Notice;
         }
         finally { IsWorking = false; }
     }

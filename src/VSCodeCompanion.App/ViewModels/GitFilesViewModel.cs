@@ -1,9 +1,10 @@
+using VSCodeCompanion.App.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VSCodeCompanion.Core;
 namespace VSCodeCompanion.App.ViewModels;
-public partial class GitFilesViewModel(string repository, HistoryCommit commit, IGitFilesReader reader) : ObservableObject
+public partial class GitFilesViewModel(string repository, HistoryCommit commit, IGitFilesReader reader) : LocalizedViewModel
 {
     public string Title => commit.Subject;
     public string CommitLabel => commit.Id;
@@ -11,23 +12,24 @@ public partial class GitFilesViewModel(string repository, HistoryCommit commit, 
     [ObservableProperty] private GitTreeEntry? selectedEntry;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string folder = "/";
-    [ObservableProperty] private string preview = "Select a file and Open to preview its saved contents.";
-    [ObservableProperty] private string status = "Read-only commit snapshot";
-    [ObservableProperty] private string previewTitle = "Preview";
+    [ObservableProperty] private string preview = Loc.Get("Files.Help");
+    [ObservableProperty] private string status = Loc.Get("Files.Snapshot");
+    [ObservableProperty] private string previewTitle = Loc.Get("Files.Preview");
     [ObservableProperty] private bool isPatch;
     private readonly List<(string Id, string Name)> parents = [];
     private string currentId = commit.Id;
     private readonly CancellationTokenSource lifetime = new();
+    private bool previewLoading;
     public bool CanGoUp => parents.Count > 0 && !IsBusy;
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanGoUp));
     private async Task RunAsync(Func<Task> operation)
     {
         if (IsBusy) return;
         IsBusy = true;
-        try { await operation(); Status = "Read-only snapshot · UTF-8 preview · no checkout performed"; }
+        try { await operation(); Status = Loc.Get("Files.ReadOnly"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or ArgumentException or OperationCanceledException or TimeoutException or System.ComponentModel.Win32Exception)
-        { Status = ex is OperationCanceledException ? "Cancelled" : ex.Message; if (Preview.StartsWith("Loading", StringComparison.Ordinal)) Preview = "Preview unavailable. " + Status; }
-        finally { IsBusy = false; }
+        { Status = ex is OperationCanceledException ? Loc.Get("Compare.Cancelled") : ex.Message; if (previewLoading) Preview = Loc.Format("Files.Unavailable", Status); }
+        finally { previewLoading = false; IsBusy = false; }
     }
     public Task InitializeAsync() => RunAsync(async () => Apply(await reader.TreeAsync(repository, currentId, lifetime.Token)));
     private void Apply(GitTreeEntry[] entries)
@@ -47,7 +49,7 @@ public partial class GitFilesViewModel(string repository, HistoryCommit commit, 
         }
         else
         {
-            IsPatch = false; PreviewTitle = Folder + entry.Name; Preview = "Loading...";
+            IsPatch = false; PreviewTitle = Folder + entry.Name; previewLoading = true; Preview = Loc.Get("Files.Loading");
             Preview = await reader.PreviewAsync(repository, entry, lifetime.Token);
         }
     });
@@ -60,7 +62,7 @@ public partial class GitFilesViewModel(string repository, HistoryCommit commit, 
     });
     [RelayCommand] private Task ShowPatchAsync() => RunAsync(async () =>
     {
-        IsPatch = true; PreviewTitle = "Commit patch · compared with first parent (root: empty tree)"; Preview = "Loading patch...";
+        IsPatch = true; PreviewTitle = Loc.Get("Files.PatchTitle"); previewLoading = true; Preview = Loc.Get("Files.LoadingPatch");
         Preview = await reader.PatchAsync(repository, commit, lifetime.Token);
     });
     public void Cancel() => lifetime.Cancel();

@@ -2,7 +2,7 @@
   "name": "vscodecompanion-viewer",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs", "test": "node --test patch.test.mjs" },
+  "scripts": { "build": "node build.mjs", "test": "node --test patch.test.mjs labels.test.mjs" },
   "dependencies": { "monaco-editor": "0.58.0" },
   "devDependencies": { "esbuild": "0.27.3" }
 }

@@ -7,7 +7,7 @@ public partial class GitFilesWindow : Window
     public GitFilesWindow()
     {
         InitializeComponent();
-        Title = AppVersion.WindowTitle(Title);
+
         Opened += async (_, _) => { if (DataContext is GitFilesViewModel vm) { await vm.InitializeAsync(); if (initialPatch) await vm.ShowPatchCommand.ExecuteAsync(null); } };
         Closed += (_, _) => (DataContext as GitFilesViewModel)?.Cancel();
     }

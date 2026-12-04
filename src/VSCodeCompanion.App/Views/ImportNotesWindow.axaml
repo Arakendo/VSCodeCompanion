@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:icons="using:VSCodeCompanion.App.Controls"
+ x:Class="VSCodeCompanion.App.Views.ImportNotesWindow" x:DataType="vm:ImportNotesViewModel" Title="{l:Text Key=Import.Title, IncludeVersion=True}" Width="1000" Height="720" MinWidth="650" MinHeight="450" FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
+ <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" Margin="20">
+  <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Import.Heading}" FontSize="24" FontWeight="SemiBold"/>
+  <StackPanel Grid.Row="1" Spacing="5" Margin="0,10"><TextBlock Text="{Binding Branch}"/><SelectableTextBlock Text="{Binding Destination}" TextWrapping="Wrap" FontSize="12"/></StackPanel>
+  <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Row="2" Text="{l:Text Key=Import.Help}" TextWrapping="Wrap" Classes="muted" Margin="0,0,0,10"/>
+  <icons:CodeViewer Grid.Row="3" Diff="{Binding Diff}" Text="{Binding Status}" IsPatch="False"/>
+  <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Row="4" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10"/>
+  <SelectableTextBlock Grid.Row="5" Text="{Binding RecoveryPath}" TextWrapping="Wrap" FontSize="11" Margin="0,0,0,8"/>
+  <WrapPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button Margin="4,2" ToolTip.Tip="{l:Text Key=Dialog.Refresh}" AutomationProperties.Name="{l:Text Key=Dialog.Refresh}" Command="{Binding PreviewCommand}" IsEnabled="{Binding CanRefresh}"><icons:LucideIcon Kind="refresh-cw"/></Button>
+   <Button Margin="4,2" Classes="primary" Content="{l:Text Key=Import.Action}" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}"/>
+   <Button Margin="4,2" Content="{l:Text Key=Dialog.Close}" Click="CloseClick" IsEnabled="{Binding !IsBusy}"/>
+  </WrapPanel>
+ </Grid>
+</Window>

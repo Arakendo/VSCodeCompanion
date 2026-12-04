@@ -1,0 +1,1181 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data xml:space="preserve" name="Action.Editor">
+    <value>فتح في المحرر</value>
+  </data>
+  <data xml:space="preserve" name="Action.VSCode">
+    <value>فتح في VS Code</value>
+  </data>
+  <data xml:space="preserve" name="Language.Preview">
+    <value>معاينة العربية: تُرجمت تسميات النوافذ ومسارات العمل الرئيسية. لا تزال بعض رسائل التقدم والتحقق وتشخيصات المزوّد وواجهة Monaco الداخلية غير مكتملة. مراجعة الترجمة والواجهة العربية لم تكتمل بعد.</value>
+  </data>
+  <data xml:space="preserve" name="Language.Live">
+    <value>تتغير اللغة فورًا. احفظ الإعدادات للاحتفاظ بها.</value>
+  </data>
+  <data xml:space="preserve" name="Language.System">
+    <value>لغة النظام</value>
+  </data>
+  <data xml:space="preserve" name="Language.Title">
+    <value>اللغة</value>
+  </data>
+  <data xml:space="preserve" name="Library.Loaded">
+    <value>تم تحميل المكتبة</value>
+  </data>
+  <data xml:space="preserve" name="Library.Loading">
+    <value>جارٍ تحميل المكتبة...</value>
+  </data>
+  <data xml:space="preserve" name="Library.Results">
+    <value>المشاريع المعروضة: {0} / {1}</value>
+    <comment>{0}: visible count; {1}: total count. Arabic uses a count label to avoid inflecting the noun by number.</comment>
+  </data>
+  <data xml:space="preserve" name="Main.AddProject">
+    <value>إضافة مشروع</value>
+  </data>
+  <data xml:space="preserve" name="Main.AllProjects">
+    <value>كل المشاريع</value>
+  </data>
+  <data xml:space="preserve" name="Main.Appearance">
+    <value>المظهر</value>
+  </data>
+  <data xml:space="preserve" name="Main.Browse">
+    <value>استعراض</value>
+  </data>
+  <data xml:space="preserve" name="Main.Cancel">
+    <value>إلغاء</value>
+  </data>
+  <data xml:space="preserve" name="Main.CancelChecks">
+    <value>إلغاء الفحوصات</value>
+  </data>
+  <data xml:space="preserve" name="Main.CancelGit">
+    <value>إلغاء تحديث Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.CheckAllProjects">
+    <value>فحص كل المشاريع</value>
+  </data>
+  <data xml:space="preserve" name="Main.CheckProjectComponentsAndDependencies">
+    <value>فحص مكونات المشروع وتبعياته</value>
+  </data>
+  <data xml:space="preserve" name="Main.ClearSearch">
+    <value>مسح البحث</value>
+  </data>
+  <data xml:space="preserve" name="Main.Copy">
+    <value>نسخ</value>
+  </data>
+  <data xml:space="preserve" name="Main.CopyProjectPath">
+    <value>نسخ مسار المشروع</value>
+  </data>
+  <data xml:space="preserve" name="Main.CustomOrder">
+    <value>ترتيب مخصص</value>
+  </data>
+  <data xml:space="preserve" name="Main.Dependencies">
+    <value>التبعيات</value>
+  </data>
+  <data xml:space="preserve" name="Main.DiscoveryDepth">
+    <value>عمق الاكتشاف</value>
+  </data>
+  <data xml:space="preserve" name="Main.DiscoveryDepthBelowEachSourceFolder010">
+    <value>عمق الاكتشاف داخل كل مجلد مصدر (0–10)</value>
+  </data>
+  <data xml:space="preserve" name="Main.DragFavoritesToReorderOrUseTheArrowButtonsForTheSelectedProject">
+    <value>اسحب المفضلة لإعادة ترتيبها، أو استخدم أزرار الأسهم للمشروع المحدد.</value>
+  </data>
+  <data xml:space="preserve" name="Main.DragToResizeNavigation">
+    <value>اسحب لتغيير حجم لوحة التنقل</value>
+  </data>
+  <data xml:space="preserve" name="Main.DragToResizeProjectDetails">
+    <value>اسحب لتغيير حجم تفاصيل المشروع</value>
+  </data>
+  <data xml:space="preserve" name="Main.Edit">
+    <value>تحرير</value>
+  </data>
+  <data xml:space="preserve" name="Main.EditProjectDetails">
+    <value>تحرير تفاصيل المشروع</value>
+  </data>
+  <data xml:space="preserve" name="Main.EditorExecutable">
+    <value>ملف المحرر التنفيذي</value>
+  </data>
+  <data xml:space="preserve" name="Main.EditorExecutableLeaveBlankToFindVsCodeAutomatically">
+    <value>ملف المحرر التنفيذي. اتركه فارغًا للعثور على VS Code تلقائيًا.</value>
+  </data>
+  <data xml:space="preserve" name="Main.ExcludedFolders">
+    <value>المجلدات المستبعدة</value>
+  </data>
+  <data xml:space="preserve" name="Main.Explorer">
+    <value>مستكشف الملفات</value>
+  </data>
+  <data xml:space="preserve" name="Main.Favorites">
+    <value>المفضلة</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitOverview">
+    <value>نظرة عامة على Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitStateFilter">
+    <value>تصفية حسب حالة Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitStatus">
+    <value>حالة Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitWorkspace">
+    <value>مساحة عمل Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.LaunchSettings">
+    <value>إعدادات التشغيل</value>
+  </data>
+  <data xml:space="preserve" name="Main.Library">
+    <value>المكتبة</value>
+  </data>
+  <data xml:space="preserve" name="Main.Logs">
+    <value>السجلات</value>
+  </data>
+  <data xml:space="preserve" name="Main.ManageProject">
+    <value>إدارة المشروع</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveFavoriteDown">
+    <value>نقل المفضل لأسفل</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveFavoriteUp">
+    <value>نقل المفضل لأعلى</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveSelectedFavoriteDown">
+    <value>نقل المشروع المفضل المحدد لأسفل</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveSelectedFavoriteUp">
+    <value>نقل المشروع المفضل المحدد لأعلى</value>
+  </data>
+  <data xml:space="preserve" name="Main.Name">
+    <value>الاسم</value>
+  </data>
+  <data xml:space="preserve" name="Main.NoMatchingProjects">
+    <value>لا توجد مشاريع مطابقة</value>
+  </data>
+  <data xml:space="preserve" name="Main.NotChecked">
+    <value>لم يُفحص</value>
+  </data>
+  <data xml:space="preserve" name="Main.OneAbsolutePathPerLineExclusionsAlsoSkipAutomaticDescendantsManuallyAddedProjectsRemain">
+    <value>مسار مطلق واحد في كل سطر. يشمل الاستبعاد المجلدات الفرعية المكتشفة تلقائيًا؛ وتبقى المشاريع المضافة يدويًا.</value>
+  </data>
+  <data xml:space="preserve" name="Main.OneAbsolutePathPerLineRemovingASourceKeepsExistingLibraryEntries">
+    <value>مسار مطلق واحد في كل سطر. إزالة مصدر لا تحذف المشاريع الموجودة في المكتبة.</value>
+  </data>
+  <data xml:space="preserve" name="Main.OpenLogs">
+    <value>فتح السجلات</value>
+  </data>
+  <data xml:space="preserve" name="Main.PreviewAThemeThenSaveSettingsToKeepIt">
+    <value>عاين المظهر ثم احفظ الإعدادات للاحتفاظ به.</value>
+  </data>
+  <data xml:space="preserve" name="Main.Projects">
+    <value>المشاريع</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshComponentsAndCheckSupportedDependenciesForTheEntireLibraryUsesNugetOrg">
+    <value>تحديث المكونات وفحص التبعيات المدعومة لكل المكتبة (يستخدم NuGet.org)</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshComponentsAndCheckSupportedDependenciesUsesNugetOrg">
+    <value>تحديث المكونات وفحص التبعيات المدعومة (يستخدم NuGet.org)</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshGit">
+    <value>تحديث Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshProjects">
+    <value>تحديث المشاريع</value>
+  </data>
+  <data xml:space="preserve" name="Main.ResizeNavigationPanel">
+    <value>تغيير حجم لوحة التنقل</value>
+  </data>
+  <data xml:space="preserve" name="Main.ResizeProjectDetailsPanel">
+    <value>تغيير حجم لوحة تفاصيل المشروع</value>
+  </data>
+  <data xml:space="preserve" name="Main.RestoreBackup">
+    <value>استعادة النسخة الاحتياطية</value>
+  </data>
+  <data xml:space="preserve" name="Main.Review">
+    <value>مراجعة</value>
+  </data>
+  <data xml:space="preserve" name="Main.ReviewDependencies">
+    <value>مراجعة التبعيات</value>
+  </data>
+  <data xml:space="preserve" name="Main.SaveSettingsAndRefresh">
+    <value>حفظ الإعدادات والتحديث</value>
+  </data>
+  <data xml:space="preserve" name="Main.SearchByNamePathOrTechnologyCtrlF">
+    <value>البحث بالاسم أو المسار أو التقنية (Ctrl+F)</value>
+  </data>
+  <data xml:space="preserve" name="Main.SearchProjects">
+    <value>البحث عن المشاريع</value>
+  </data>
+  <data xml:space="preserve" name="Main.SelectAProjectToViewItsDetails">
+    <value>حدد مشروعًا لعرض تفاصيله.</value>
+  </data>
+  <data xml:space="preserve" name="Main.Settings">
+    <value>الإعدادات</value>
+  </data>
+  <data xml:space="preserve" name="Main.SortProjects">
+    <value>ترتيب المشاريع</value>
+  </data>
+  <data xml:space="preserve" name="Main.SourceFolders">
+    <value>مجلدات المصدر</value>
+  </data>
+  <data xml:space="preserve" name="Main.Technology">
+    <value>التقنية</value>
+  </data>
+  <data xml:space="preserve" name="Main.TechnologyFilter">
+    <value>تصفية حسب التقنية</value>
+  </data>
+  <data xml:space="preserve" name="Main.Terminal">
+    <value>الطرفية</value>
+  </data>
+  <data xml:space="preserve" name="Main.TerminalPreference">
+    <value>الطرفية المفضلة</value>
+  </data>
+  <data xml:space="preserve" name="Main.Theme">
+    <value>المظهر</value>
+  </data>
+  <data xml:space="preserve" name="Main.TryAnotherSearchOrViewAllProjects">
+    <value>جرّب بحثًا آخر أو اعرض كل المشاريع.</value>
+  </data>
+  <data xml:space="preserve" name="Main.View">
+    <value>عرض</value>
+  </data>
+  <data xml:space="preserve" name="Main.ViewNoticesAndLocalDiagnosticLogs">
+    <value>عرض التنبيهات وسجلات التشخيص المحلية</value>
+  </data>
+  <data xml:space="preserve" name="Main.ViewProjectComponents">
+    <value>عرض مكونات المشروع</value>
+  </data>
+  <data xml:space="preserve" name="Option.AllGitStates">
+    <value>كل حالات Git</value>
+  </data>
+  <data xml:space="preserve" name="Option.AllTechnologies">
+    <value>كل التقنيات</value>
+  </data>
+  <data xml:space="preserve" name="Option.Automatic">
+    <value>تلقائي</value>
+  </data>
+  <data xml:space="preserve" name="Option.Clean">
+    <value>بلا تغييرات</value>
+  </data>
+  <data xml:space="preserve" name="Option.Conflicts">
+    <value>تعارضات</value>
+  </data>
+  <data xml:space="preserve" name="Option.Dark">
+    <value>داكن</value>
+  </data>
+  <data xml:space="preserve" name="Option.DetachedHead">
+    <value>HEAD منفصل</value>
+  </data>
+  <data xml:space="preserve" name="Option.LastOpened">
+    <value>آخر فتح</value>
+  </data>
+  <data xml:space="preserve" name="Option.Light">
+    <value>فاتح</value>
+  </data>
+  <data xml:space="preserve" name="Option.Modified">
+    <value>معدّل</value>
+  </data>
+  <data xml:space="preserve" name="Option.Name">
+    <value>الاسم</value>
+  </data>
+  <data xml:space="preserve" name="Option.NoCommits">
+    <value>لا توجد إيداعات</value>
+  </data>
+  <data xml:space="preserve" name="Option.NotRepository">
+    <value>ليس مستودعًا</value>
+  </data>
+  <data xml:space="preserve" name="Option.System">
+    <value>النظام</value>
+  </data>
+  <data xml:space="preserve" name="Option.Unavailable">
+    <value>غير متاح</value>
+  </data>
+  <data xml:space="preserve" name="Option.Untracked">
+    <value>غير متتبع</value>
+  </data>
+  <data xml:space="preserve" name="Settings.Saved">
+    <value>تم حفظ الإعدادات</value>
+  </data>
+  <data name="Project.ComponentsTitle" xml:space="preserve">
+    <value>المكونات · VSCodeCompanion</value>
+  </data>
+  <data name="Project.ManageTitle" xml:space="preserve">
+    <value>إدارة المشروع · VSCodeCompanion</value>
+  </data>
+  <data name="Project.DisplayName" xml:space="preserve">
+    <value>اسم العرض</value>
+  </data>
+  <data name="Project.DisplayNameAccessible" xml:space="preserve">
+    <value>اسم عرض المشروع</value>
+  </data>
+  <data name="Project.SaveName" xml:space="preserve">
+    <value>حفظ الاسم</value>
+  </data>
+  <data name="Project.LocateFolder" xml:space="preserve">
+    <value>تحديد المجلد</value>
+  </data>
+  <data name="Project.LocateHelp" xml:space="preserve">
+    <value>ربط هذا المشروع بمجلد موجود دون نقل الملفات.</value>
+  </data>
+  <data name="Project.Remove" xml:space="preserve">
+    <value>إزالة من المكتبة</value>
+  </data>
+  <data name="Project.RemoveHelp" xml:space="preserve">
+    <value>تبقى الملفات. تُستبعد المجلدات الفرعية المكتشفة تلقائيًا، وتبقى المشاريع المضافة يدويًا.</value>
+  </data>
+  <data name="Project.EditHelp" xml:space="preserve">
+    <value>تؤثر التغييرات في إدخال المكتبة فقط. لا تُحذف ملفات المشروع ولا تُغيّر أسماؤها.</value>
+  </data>
+  <data name="Project.NameSaved" xml:space="preserve">
+    <value>تم حفظ اسم العرض</value>
+  </data>
+  <data name="Project.Removed" xml:space="preserve">
+    <value>تمت الإزالة من المكتبة · الملفات دون تغيير</value>
+  </data>
+  <data name="Project.Missing" xml:space="preserve">
+    <value>المجلد غير موجود</value>
+  </data>
+  <data name="Project.Inaccessible" xml:space="preserve">
+    <value>يتعذر الوصول إلى المجلد</value>
+  </data>
+  <data name="Project.Unchecked" xml:space="preserve">
+    <value>لم يُفحص بعد</value>
+  </data>
+  <data name="Project.Available" xml:space="preserve">
+    <value>المجلد متاح</value>
+  </data>
+  <data name="Project.Uninspected" xml:space="preserve">
+    <value>لم تُفحص المكونات بعد</value>
+  </data>
+  <data name="Project.Unopened" xml:space="preserve">
+    <value>لم يُفتح من Companion بعد</value>
+  </data>
+  <data name="Project.Mixed" xml:space="preserve">
+    <value>متعدد التقنيات</value>
+  </data>
+  <data name="Project.Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="Project.FavoriteRemove" xml:space="preserve">
+    <value>إزالة من المفضلة</value>
+  </data>
+  <data name="Project.FavoriteAdd" xml:space="preserve">
+    <value>إضافة إلى المفضلة</value>
+  </data>
+  <data name="Project.DependenciesUnchecked" xml:space="preserve">
+    <value>لم تُفحص التبعيات</value>
+  </data>
+  <data name="Project.ComponentsCount" xml:space="preserve">
+    <value>المكونات ({0})</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Project.DependencyChecked" xml:space="preserve">
+    <value>آخر فحص: {0:g} · قد تكون النتائج قديمة</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Project.ComponentsChecked" xml:space="preserve">
+    <value>آخر فحص للمكونات: {0:g} · قد تكون النتائج قديمة</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Project.OpenedDate" xml:space="preserve">
+    <value>آخر فتح: {0:g}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.CheckedTime" xml:space="preserve">
+    <value>آخر فحص: {0:T}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.Checking" xml:space="preserve">
+    <value>جارٍ الفحص</value>
+  </data>
+  <data name="Git.UntrackedFiles" xml:space="preserve">
+    <value>ملفات غير متتبعة</value>
+  </data>
+  <data name="Git.StagedCount" xml:space="preserve">
+    <value>التغييرات المجهزة: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.ModifiedCount" xml:space="preserve">
+    <value>التغييرات المعدّلة: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.UntrackedCount" xml:space="preserve">
+    <value>العناصر غير المتتبعة: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.ConflictCount" xml:space="preserve">
+    <value>التعارضات: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.Counts" xml:space="preserve">
+    <value>المجهزة: {0} · المعدّلة: {1} · غير المتتبعة: {2} · التعارضات: {3}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Logs.Title" xml:space="preserve">
+    <value>السجلات · VSCodeCompanion</value>
+  </data>
+  <data name="Logs.Heading" xml:space="preserve">
+    <value>السجلات والتنبيهات</value>
+  </data>
+  <data name="Logs.Help" xml:space="preserve">
+    <value>التشخيص المحلي · حدّث لتحميل أحدث السجلات</value>
+  </data>
+  <data name="Logs.Refresh" xml:space="preserve">
+    <value>تحديث السجلات</value>
+  </data>
+  <data name="Logs.Activity" xml:space="preserve">
+    <value>النشاط الحالي</value>
+  </data>
+  <data name="Logs.Entries" xml:space="preserve">
+    <value>سجلات التشخيص</value>
+  </data>
+  <data name="Logs.Loading" xml:space="preserve">
+    <value>جارٍ تحميل السجلات...</value>
+  </data>
+  <data name="Logs.ReadFailed" xml:space="preserve">
+    <value>تعذرت قراءة السجلات المحلية: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.Locate" xml:space="preserve">
+    <value>تحديد موقع {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.FolderFailed" xml:space="preserve">
+    <value>تعذر إكمال اختيار المجلد: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.FileFailed" xml:space="preserve">
+    <value>تعذر إكمال اختيار الملف: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.Editor" xml:space="preserve">
+    <value>اختيار ملف المحرر التنفيذي</value>
+  </data>
+  <data name="Picker.Executable" xml:space="preserve">
+    <value>ملف Windows تنفيذي</value>
+  </data>
+  <data name="Picker.AddProject" xml:space="preserve">
+    <value>إضافة مجلد مشروع</value>
+  </data>
+  <data name="Clipboard.Unavailable" xml:space="preserve">
+    <value>الحافظة غير متاحة.</value>
+  </data>
+  <data name="Clipboard.Copied" xml:space="preserve">
+    <value>تم نسخ مسار المشروع</value>
+  </data>
+  <data name="Clipboard.Failed" xml:space="preserve">
+    <value>تعذر نسخ المسار: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Library.Opened" xml:space="preserve">
+    <value>تم الفتح في {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Library.OpenFailed" xml:space="preserve">
+    <value>تعذر فتح المشروع</value>
+  </data>
+  <data name="Library.Relocated" xml:space="preserve">
+    <value>تم تحديث موقع المشروع · حُفظت الهوية والمفضلة</value>
+  </data>
+  <data name="Library.Scanning" xml:space="preserve">
+    <value>جارٍ الفحص · المشاريع المكتشفة: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Library.ScanCancelled" xml:space="preserve">
+    <value>أُلغي الفحص · حُفظت النتائج الجزئية</value>
+  </data>
+  <data name="Library.ScanComplete" xml:space="preserve">
+    <value>اكتمل الفحص</value>
+  </data>
+  <data name="Library.Added" xml:space="preserve">
+    <value>تمت إضافة المشروع</value>
+  </data>
+  <data name="Library.FavoriteSaved" xml:space="preserve">
+    <value>تم حفظ المفضلة</value>
+  </data>
+  <data name="Library.Recovered" xml:space="preserve">
+    <value>استُعيدت النسخة الاحتياطية · حُفظ الملف الأصلي</value>
+  </data>
+  <data name="Library.Closing" xml:space="preserve">
+    <value>جارٍ الإغلاق · بانتظار المهام الخلفية</value>
+  </data>
+  <data name="Library.OperationFailed" xml:space="preserve">
+    <value>تعذر إكمال العملية</value>
+  </data>
+  <data name="Library.OrderSaved" xml:space="preserve">
+    <value>تم حفظ ترتيب المفضلة</value>
+  </data>
+  <data name="Workspace.Title" xml:space="preserve">
+    <value>مساحة عمل Git · VSCodeCompanion</value>
+  </data>
+  <data name="Workspace.CurrentBranch" xml:space="preserve">
+    <value>الفرع المستخدم حاليًا</value>
+  </data>
+  <data name="Workspace.ToggleHelp" xml:space="preserve">
+    <value>إظهار ملاحظات الفرع أو إخفاؤها</value>
+  </data>
+  <data name="Workspace.Toggle" xml:space="preserve">
+    <value>إظهار أو إخفاء ملاحظات الفرع</value>
+  </data>
+  <data name="Workspace.RefreshRepository" xml:space="preserve">
+    <value>تحديث المستودع</value>
+  </data>
+  <data name="Workspace.Refresh" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Workspace.Branches" xml:space="preserve">
+    <value>الفروع</value>
+  </data>
+  <data name="Workspace.SearchPlaceholder" xml:space="preserve">
+    <value>ابحث عن الفروع...</value>
+  </data>
+  <data name="Workspace.Search" xml:space="preserve">
+    <value>البحث عن الفروع</value>
+  </data>
+  <data name="Workspace.CheckedOut" xml:space="preserve">
+    <value>مستخدم حاليًا</value>
+  </data>
+  <data name="Workspace.History" xml:space="preserve">
+    <value>السجل</value>
+  </data>
+  <data name="Workspace.InspectorHelp" xml:space="preserve">
+    <value>إظهار تفاصيل الإيداع أو إخفاؤها</value>
+  </data>
+  <data name="Workspace.Inspector" xml:space="preserve">
+    <value>إظهار أو إخفاء تفاصيل الإيداع</value>
+  </data>
+  <data name="Workspace.Graph" xml:space="preserve">
+    <value>رسم الإيداعات وسجلها</value>
+  </data>
+  <data name="Workspace.More" xml:space="preserve">
+    <value>تحميل المزيد</value>
+  </data>
+  <data name="Workspace.MoreHelp" xml:space="preserve">
+    <value>تحميل 100 إيداع إضافي</value>
+  </data>
+  <data name="Workspace.Resize" xml:space="preserve">
+    <value>تغيير حجم تفاصيل الإيداع</value>
+  </data>
+  <data name="Workspace.Selected" xml:space="preserve">
+    <value>الإيداع المحدد</value>
+  </data>
+  <data name="Workspace.Copy" xml:space="preserve">
+    <value>نسخ المعرّف</value>
+  </data>
+  <data name="Workspace.CopyHelp" xml:space="preserve">
+    <value>نسخ معرّف الإيداع الكامل</value>
+  </data>
+  <data name="Workspace.BrowseHelp" xml:space="preserve">
+    <value>استعراض ملفات الإيداع المحدد ورقعته</value>
+  </data>
+  <data name="Workspace.Browse" xml:space="preserve">
+    <value>استعراض الملفات</value>
+  </data>
+  <data name="Workspace.DiffHelp" xml:space="preserve">
+    <value>عرض تغييرات الإيداع المحدد مقارنةً بالأصل الأول</value>
+  </data>
+  <data name="Workspace.Diff" xml:space="preserve">
+    <value>عرض الفروق</value>
+  </data>
+  <data name="Workspace.Compare" xml:space="preserve">
+    <value>مقارنة</value>
+  </data>
+  <data name="Workspace.CompareHelp" xml:space="preserve">
+    <value>مقارنة الفروع أو الإيداعات</value>
+  </data>
+  <data name="Workspace.Changes" xml:space="preserve">
+    <value>التغييرات</value>
+  </data>
+  <data name="Workspace.Mode" xml:space="preserve">
+    <value>وضع تغييرات العمل</value>
+  </data>
+  <data name="Workspace.File" xml:space="preserve">
+    <value>الملف المتغيّر</value>
+  </data>
+  <data name="Workspace.Patch" xml:space="preserve">
+    <value>الرقعة الكاملة</value>
+  </data>
+  <data name="Workspace.PatchHelp" xml:space="preserve">
+    <value>عرض الرقعة الموحدة الكاملة بدلًا من الملف المحدد</value>
+  </data>
+  <data name="Workspace.Notes" xml:space="preserve">
+    <value>ملاحظات الفرع</value>
+  </data>
+  <data name="Workspace.Tasks" xml:space="preserve">
+    <value>المهام</value>
+  </data>
+  <data name="Workspace.EmptyTasks" xml:space="preserve">
+    <value>لا توجد مهام بعد</value>
+  </data>
+  <data name="Workspace.TaskDone" xml:space="preserve">
+    <value>المهمة مكتملة</value>
+  </data>
+  <data name="Workspace.TaskText" xml:space="preserve">
+    <value>وصف المهمة</value>
+  </data>
+  <data name="Workspace.RemoveTask" xml:space="preserve">
+    <value>إزالة المهمة</value>
+  </data>
+  <data name="Workspace.NewTask" xml:space="preserve">
+    <value>مهمة جديدة...</value>
+  </data>
+  <data name="Workspace.NewTaskAccessible" xml:space="preserve">
+    <value>مهمة جديدة للفرع</value>
+  </data>
+  <data name="Workspace.AddTask" xml:space="preserve">
+    <value>إضافة مهمة</value>
+  </data>
+  <data name="Workspace.Scratchpad" xml:space="preserve">
+    <value>المفكرة</value>
+  </data>
+  <data name="Workspace.Ideas" xml:space="preserve">
+    <value>أفكار وقرارات وتذكيرات...</value>
+  </data>
+  <data name="Workspace.ScratchpadAccessible" xml:space="preserve">
+    <value>مفكرة الفرع</value>
+  </data>
+  <data name="Workspace.SaveHelp" xml:space="preserve">
+    <value>حفظ الملاحظات الآن (تُحفظ التغييرات تلقائيًا أيضًا)</value>
+  </data>
+  <data name="Workspace.Save" xml:space="preserve">
+    <value>حفظ الملاحظات</value>
+  </data>
+  <data name="Workspace.PublishHelp" xml:space="preserve">
+    <value>معاينة الملاحظات ونشرها إلى الفرع المستخدم</value>
+  </data>
+  <data name="Workspace.Publish" xml:space="preserve">
+    <value>نشر</value>
+  </data>
+  <data name="Workspace.ImportHelp" xml:space="preserve">
+    <value>معاينة ملاحظات المستودع قبل استبدال الملاحظات المحلية</value>
+  </data>
+  <data name="Workspace.Import" xml:space="preserve">
+    <value>استيراد</value>
+  </data>
+  <data name="Workspace.Snapshot" xml:space="preserve">
+    <value>لقطة محلية</value>
+  </data>
+  <data name="Notes.Unchecked" xml:space="preserve">
+    <value>لم يُفحص النشر</value>
+  </data>
+  <data name="Notes.Imported" xml:space="preserve">
+    <value>تم الاستيراد والحفظ محليًا · حُفظت نسخة للاستعادة</value>
+  </data>
+  <data name="Notes.ImportedPublication" xml:space="preserve">
+    <value>استُوردت نسخة المستودع · لم تُفحص حالة الإيداع</value>
+  </data>
+  <data name="Workspace.Loading" xml:space="preserve">
+    <value>جارٍ تحميل المستودع...</value>
+  </data>
+  <data name="Workspace.Local" xml:space="preserve">
+    <value>محلية · {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.Remote" xml:space="preserve">
+    <value>بعيدة · {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.BranchCount" xml:space="preserve">
+    <value>الفروع المحلية: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.Commits" xml:space="preserve">
+    <value>الإيداعات: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.Continuation" xml:space="preserve">
+    <value>يمتد السجل إلى ما بعد الإيداعات المحمّلة</value>
+  </data>
+  <data name="Workspace.Beginning" xml:space="preserve">
+    <value>بداية السجل</value>
+  </data>
+  <data name="Notes.Unsaved" xml:space="preserve">
+    <value>تغييرات غير محفوظة</value>
+  </data>
+  <data name="Notes.Changed" xml:space="preserve">
+    <value>تغيّرت الملاحظات المحلية · راجعها قبل النشر</value>
+  </data>
+  <data name="Notes.Saving" xml:space="preserve">
+    <value>جارٍ الحفظ...</value>
+  </data>
+  <data name="Notes.Saved" xml:space="preserve">
+    <value>تم الحفظ محليًا</value>
+  </data>
+  <data name="Notes.SaveFailed" xml:space="preserve">
+    <value>فشل الحفظ: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Notes.Associated" xml:space="preserve">
+    <value>محفوظة محليًا · مرتبطة باسم الفرع</value>
+  </data>
+  <data name="Notes.LocalOnly" xml:space="preserve">
+    <value>الملاحظات متاحة للفروع المحلية.</value>
+  </data>
+  <data name="Workspace.NoCommitsYet" xml:space="preserve">
+    <value>لا توجد إيداعات بعد</value>
+  </data>
+  <data name="Workspace.ReadOnly" xml:space="preserve">
+    <value>استعراض للقراءة فقط · اختيار فرع لا يغيّر الفرع المستخدم</value>
+  </data>
+  <data name="Workspace.HashCopied" xml:space="preserve">
+    <value>تم نسخ معرّف الإيداع</value>
+  </data>
+  <data name="Dependency.Title" xml:space="preserve">
+    <value>حالة التبعيات · VSCodeCompanion</value>
+  </data>
+  <data name="Dependency.Heading" xml:space="preserve">
+    <value>حالة تبعيات NuGet</value>
+  </data>
+  <data name="Dependency.OnlineHelp" xml:space="preserve">
+    <value>فحص يدوي عبر الإنترنت: ينزّل تنبيهات NuGet.org ويرسل إليه معرّفات الحزم المباشرة للبحث عن الإصدارات المستقرة. لا تُرفع ملفات المشروع ولا تُعدّل.</value>
+  </data>
+  <data name="Dependency.CoverageHelp" xml:space="preserve">
+    <value>يشمل الفحص مشاريع .NET المكتشفة ولقطات التبعيات المحلولة الموجودة. قد تجعل المدخلات المستوردة اللقطات قديمة. التحديثات هي أحدث الإصدارات المستقرة، وليست ضمانًا للتوافق أو لأمان الترقية.</value>
+  </data>
+  <data name="Dependency.Check" xml:space="preserve">
+    <value>فحص التبعيات</value>
+  </data>
+  <data name="Dependency.Packages" xml:space="preserve">
+    <value>حزم NuGet المحلولة</value>
+  </data>
+  <data name="Dependency.Resolved" xml:space="preserve">
+    <value>الإصدار المحلول:</value>
+  </data>
+  <data name="Dependency.UpdateAvailable" xml:space="preserve">
+    <value>تحديث متاح</value>
+  </data>
+  <data name="Dependency.Direct" xml:space="preserve">
+    <value>مباشرة</value>
+  </data>
+  <data name="Dependency.Transitive" xml:space="preserve">
+    <value>غير مباشرة</value>
+  </data>
+  <data name="Dependency.Critical" xml:space="preserve">
+    <value>حرجة</value>
+  </data>
+  <data name="Dependency.High" xml:space="preserve">
+    <value>عالية</value>
+  </data>
+  <data name="Dependency.Moderate" xml:space="preserve">
+    <value>متوسطة</value>
+  </data>
+  <data name="Dependency.Low" xml:space="preserve">
+    <value>منخفضة</value>
+  </data>
+  <data name="Dependency.Unknown" xml:space="preserve">
+    <value>غير معروفة</value>
+  </data>
+  <data name="Dependency.Clear" xml:space="preserve">
+    <value>لا توجد نتائج تستدعي الانتباه</value>
+  </data>
+  <data name="Dependency.Vulnerable" xml:space="preserve">
+    <value>الحزم ذات الثغرات: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.Updates" xml:space="preserve">
+    <value>التحديثات: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.Incomplete" xml:space="preserve">
+    <value>غير مكتمل</value>
+  </data>
+  <data name="Dependency.Unsupported" xml:space="preserve">
+    <value>غير مدعوم</value>
+  </data>
+  <data name="Dependency.Freshness" xml:space="preserve">
+    <value>آخر فحص: {0:g} · قد يصل عمر ذاكرة التنبيهات المؤقتة إلى 30 دقيقة</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.Checking" xml:space="preserve">
+    <value>جارٍ فحص الحزم المحلولة باستخدام NuGet.org...</value>
+  </data>
+  <data name="Dependency.Empty" xml:space="preserve">
+    <value>لم يُعثر على حزم محلولة</value>
+  </data>
+  <data name="Dependency.Cancelled" xml:space="preserve">
+    <value>أُلغي الفحص · حُفظت النتائج السابقة</value>
+  </data>
+  <data name="Dependency.Timeout" xml:space="preserve">
+    <value>انتهت مهلة الفحص · حُفظت النتائج السابقة</value>
+  </data>
+  <data name="Dependency.Failed" xml:space="preserve">
+    <value>الفحص غير متاح: {0}. حُفظت النتائج السابقة.</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.OpenFailed" xml:space="preserve">
+    <value>تعذر فتح التنبيه: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Publish.Title" xml:space="preserve">
+    <value>نشر ملاحظات الفرع · VSCodeCompanion</value>
+  </data>
+  <data name="Publish.Heading" xml:space="preserve">
+    <value>نشر ملاحظات الفرع</value>
+  </data>
+  <data name="Publish.Help" xml:space="preserve">
+    <value>راجع النسختين قبل الكتابة. تصبح الملاحظات المنشورة ملفًا في شجرة العمل ويمكن مشاركتها عند إيداعها. تُحفظ الملاحظات المحلية الخاصة.</value>
+  </data>
+  <data name="Publish.Markdown" xml:space="preserve">
+    <value>Markdown المراد نشره</value>
+  </data>
+  <data name="Publish.Existing" xml:space="preserve">
+    <value>نسخة المستودع الحالية</value>
+  </data>
+  <data name="Publish.Accessible" xml:space="preserve">
+    <value>معاينة نشر Markdown</value>
+  </data>
+  <data name="Dialog.Refresh" xml:space="preserve">
+    <value>تحديث المعاينة</value>
+  </data>
+  <data name="Publish.Action" xml:space="preserve">
+    <value>نشر إلى المستودع</value>
+  </data>
+  <data name="Dialog.Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Import.Title" xml:space="preserve">
+    <value>استيراد ملاحظات الفرع · VSCodeCompanion</value>
+  </data>
+  <data name="Import.Heading" xml:space="preserve">
+    <value>استيراد ملاحظات الفرع</value>
+  </data>
+  <data name="Import.Help" xml:space="preserve">
+    <value>قبل: ملاحظاتك المحلية الخاصة. بعد: ملاحظات شجرة العمل الحالية. يستبدل الاستيراد المفكرة المحلية وقائمة المهام مع الحفاظ على معرّفات المهام. لا يدمج النسختين ولا يكتب إلى Git.</value>
+  </data>
+  <data name="Import.Action" xml:space="preserve">
+    <value>استبدال الملاحظات المحلية</value>
+  </data>
+  <data name="Compare.Title" xml:space="preserve">
+    <value>مقارنة Git · VSCodeCompanion</value>
+  </data>
+  <data name="Compare.Mode" xml:space="preserve">
+    <value>وضع المقارنة</value>
+  </data>
+  <data name="Compare.Refresh" xml:space="preserve">
+    <value>مقارنة / تحديث</value>
+  </data>
+  <data name="Compare.FromHelp" xml:space="preserve">
+    <value>من · اسم الفرع أو معرّف الإيداع</value>
+  </data>
+  <data name="Compare.ToHelp" xml:space="preserve">
+    <value>إلى · اسم الفرع أو معرّف الإيداع</value>
+  </data>
+  <data name="Compare.From" xml:space="preserve">
+    <value>المقارنة من</value>
+  </data>
+  <data name="Compare.To" xml:space="preserve">
+    <value>المقارنة إلى</value>
+  </data>
+  <data name="Compare.Commits" xml:space="preserve">
+    <value>الإيداعات / الفروع</value>
+  </data>
+  <data name="Compare.Staged" xml:space="preserve">
+    <value>التغييرات المجهزة</value>
+  </data>
+  <data name="Compare.Unstaged" xml:space="preserve">
+    <value>التغييرات غير المجهزة</value>
+  </data>
+  <data name="Compare.Help" xml:space="preserve">
+    <value>اختر مقارنة. لا تغيّر هذه النافذة ملفات المستودع.</value>
+  </data>
+  <data name="Compare.Loading" xml:space="preserve">
+    <value>جارٍ تحميل مقارنة الملف…</value>
+  </data>
+  <data name="Compare.Reading" xml:space="preserve">
+    <value>جارٍ قراءة الفروق...</value>
+  </data>
+  <data name="Compare.Checked" xml:space="preserve">
+    <value>آخر فحص: {0:g} · لقطة للقراءة فقط</value>
+  </data>
+  <data name="Compare.Cancelled" xml:space="preserve">
+    <value>أُلغي</value>
+  </data>
+  <data name="Publish.NoCopy" xml:space="preserve">
+    <value>لا توجد نسخة في المستودع</value>
+  </data>
+  <data name="Publish.Preparing" xml:space="preserve">
+    <value>جارٍ إعداد المعاينة...</value>
+  </data>
+  <data name="Publish.Success" xml:space="preserve">
+    <value>نُشرت إلى شجرة العمل · لم تُجهز ولم تُودع</value>
+  </data>
+  <data name="Publish.Private" xml:space="preserve">
+    <value>خاصة · لا توجد نسخة في المستودع</value>
+  </data>
+  <data name="Publish.Matches" xml:space="preserve">
+    <value>النسخة المنشورة مطابقة · لم تُفحص حالة الإيداع</value>
+  </data>
+  <data name="Publish.Differs" xml:space="preserve">
+    <value>تختلف الملاحظات المحلية عن نسخة المستودع</value>
+  </data>
+  <data name="Import.Preparing" xml:space="preserve">
+    <value>جارٍ إعداد معاينة الاستيراد…</value>
+  </data>
+  <data name="Import.Direction" xml:space="preserve">
+    <value>الملاحظات المحلية ← ملاحظات المستودع</value>
+  </data>
+  <data name="Import.Ready" xml:space="preserve">
+    <value>نسخة المستودع — عدد المهام: {0}. يستبدل الاستيراد المفكرة المحلية وقائمة المهام؛ وتُحفظ نسخة للاستعادة.</value>
+  </data>
+  <data name="Import.Matches" xml:space="preserve">
+    <value>الملاحظات المحلية مطابقة بالفعل لنسخة المستودع هذه.</value>
+  </data>
+  <data name="Import.Success" xml:space="preserve">
+    <value>تم الاستيراد والحفظ محليًا. حُفظت نسخة للاستعادة؛ ولم تتغيّر ملفات المستودع.</value>
+  </data>
+  <data name="Viewer.Fallback" xml:space="preserve">
+    <value>عرض المصدر البديل للقراءة فقط</value>
+  </data>
+  <data name="Viewer.Previous" xml:space="preserve">
+    <value>التغيير السابق</value>
+  </data>
+  <data name="Viewer.Next" xml:space="preserve">
+    <value>التغيير التالي</value>
+  </data>
+  <data name="Viewer.Toggle" xml:space="preserve">
+    <value>تبديل عرض النص العادي</value>
+  </data>
+  <data name="Viewer.AssetsMissing" xml:space="preserve">
+    <value>ملفات المحرر غير موجودة · نص عادي</value>
+  </data>
+  <data name="Viewer.WebViewMissing" xml:space="preserve">
+    <value>Monaco غير متاح · نص عادي (يلزم WebView2)</value>
+  </data>
+  <data name="Viewer.Unavailable" xml:space="preserve">
+    <value>المحرر غير متاح · نص عادي</value>
+  </data>
+  <data name="Viewer.Plain" xml:space="preserve">
+    <value>نص عادي</value>
+  </data>
+  <data name="Viewer.Loading" xml:space="preserve">
+    <value>جارٍ تحميل Monaco…</value>
+  </data>
+  <data name="Viewer.Inline" xml:space="preserve">
+    <value> · عرض موحد: − قبل / + بعد</value>
+  </data>
+  <data name="Viewer.Sides" xml:space="preserve">
+    <value> · قبل ← → بعد</value>
+  </data>
+  <data name="Viewer.NoPreview" xml:space="preserve">
+    <value> · المعاينة غير متاحة</value>
+  </data>
+  <data name="Viewer.Patch" xml:space="preserve">
+    <value> · سياق الرقعة · + مضاف / − محذوف</value>
+  </data>
+  <data name="Viewer.File" xml:space="preserve">
+    <value> · ملف للقراءة فقط</value>
+  </data>
+  <data name="Viewer.BeforeAfter" xml:space="preserve">
+    <value>قبل
+{0}
+
+بعد
+{1}</value>
+  </data>
+  <data name="Overview.Title" xml:space="preserve">
+    <value>نظرة عامة على Git · VSCodeCompanion</value>
+  </data>
+  <data name="Overview.Refresh" xml:space="preserve">
+    <value>تحديث النظرة العامة</value>
+  </data>
+  <data name="Overview.Help" xml:space="preserve">
+    <value>تستخدم مقارنة الفرع المتتبع السجل المحلي. لا يُجرى جلب أو تغيير للمستودع.</value>
+  </data>
+  <data name="Overview.Staged" xml:space="preserve">
+    <value>مجهزة</value>
+  </data>
+  <data name="Overview.Modified" xml:space="preserve">
+    <value>معدلة</value>
+  </data>
+  <data name="Overview.Untracked" xml:space="preserve">
+    <value>غير متتبعة</value>
+  </data>
+  <data name="Overview.Conflicts" xml:space="preserve">
+    <value>تعارضات</value>
+  </data>
+  <data name="Overview.Files" xml:space="preserve">
+    <value>الملفات المتغيرة</value>
+  </data>
+  <data name="Overview.NoChanges" xml:space="preserve">
+    <value>لا توجد ملفات متغيرة</value>
+  </data>
+  <data name="Overview.FilesAccessible" xml:space="preserve">
+    <value>ملفات Git المتغيرة</value>
+  </data>
+  <data name="Overview.Commits" xml:space="preserve">
+    <value>الإيداعات الأخيرة (30)</value>
+  </data>
+  <data name="Overview.CommitsAccessible" xml:space="preserve">
+    <value>إيداعات Git الأخيرة</value>
+  </data>
+  <data name="Overview.Reading" xml:space="preserve">
+    <value>جارٍ قراءة حالة Git المحلية وسجلها...</value>
+  </data>
+  <data name="Overview.Updated" xml:space="preserve">
+    <value>تم تحديث النظرة العامة</value>
+  </data>
+  <data name="Overview.Partial" xml:space="preserve">
+    <value>تم تحديث النظرة العامة · نتائج جزئية</value>
+  </data>
+  <data name="Overview.Cancelled" xml:space="preserve">
+    <value>أُلغي · حُفظت النتائج السابقة</value>
+  </data>
+  <data name="Overview.Failed" xml:space="preserve">
+    <value>{0} حُفظت النتائج السابقة إن وجدت.</value>
+  </data>
+  <data name="Overview.Checked" xml:space="preserve">
+    <value>آخر فحص: {0:g}</value>
+  </data>
+  <data name="Overview.UnknownBranch" xml:space="preserve">
+    <value>فرع غير معروف</value>
+  </data>
+  <data name="Overview.Detached" xml:space="preserve">
+    <value>HEAD منفصل · لا يوجد فرع متتبع</value>
+  </data>
+  <data name="Overview.NoUpstream" xml:space="preserve">
+    <value>لم يُحدد فرع متتبع</value>
+  </data>
+  <data name="Overview.Sync" xml:space="preserve">
+    <value>{0} · متقدم: {1} · متأخر: {2}</value>
+  </data>
+  <data name="Overview.SyncUnavailable" xml:space="preserve">
+    <value>{0} · المقارنة غير متاحة</value>
+  </data>
+  <data name="Overview.NoLatest" xml:space="preserve">
+    <value>الإيداع الأخير غير متاح</value>
+  </data>
+  <data name="Change.Conflict" xml:space="preserve">
+    <value>تعارض</value>
+  </data>
+  <data name="Change.States" xml:space="preserve">
+    <value>الفهرس: {0} · شجرة العمل: {1}</value>
+  </data>
+  <data name="Change.Unchanged" xml:space="preserve">
+    <value>دون تغيير</value>
+  </data>
+  <data name="Change.Modified" xml:space="preserve">
+    <value>معدّل</value>
+  </data>
+  <data name="Change.Added" xml:space="preserve">
+    <value>مضاف</value>
+  </data>
+  <data name="Change.Deleted" xml:space="preserve">
+    <value>محذوف</value>
+  </data>
+  <data name="Change.Renamed" xml:space="preserve">
+    <value>أُعيدت تسميته</value>
+  </data>
+  <data name="Change.Copied" xml:space="preserve">
+    <value>منسوخ</value>
+  </data>
+  <data name="Change.Type" xml:space="preserve">
+    <value>تغيّر النوع</value>
+  </data>
+  <data name="Files.Title" xml:space="preserve">
+    <value>ملفات الإيداع · VSCodeCompanion</value>
+  </data>
+  <data name="Files.Up" xml:space="preserve">
+    <value>المجلد الأعلى</value>
+  </data>
+  <data name="Files.Patch" xml:space="preserve">
+    <value>عرض رقعة الإيداع</value>
+  </data>
+  <data name="Files.Accessible" xml:space="preserve">
+    <value>ملفات الإيداع المحدد</value>
+  </data>
+  <data name="Files.Open" xml:space="preserve">
+    <value>فتح المحدد</value>
+  </data>
+  <data name="Files.Help" xml:space="preserve">
+    <value>حدد ملفًا ثم اختر فتح لمعاينة محتواه المحفوظ.</value>
+  </data>
+  <data name="Files.Snapshot" xml:space="preserve">
+    <value>لقطة الإيداع للقراءة فقط</value>
+  </data>
+  <data name="Files.Preview" xml:space="preserve">
+    <value>معاينة</value>
+  </data>
+  <data name="Files.ReadOnly" xml:space="preserve">
+    <value>لقطة للقراءة فقط · معاينة UTF-8 · لم يُغيّر الفرع المستخدم</value>
+  </data>
+  <data name="Files.Unavailable" xml:space="preserve">
+    <value>المعاينة غير متاحة. {0}</value>
+  </data>
+  <data name="Files.Loading" xml:space="preserve">
+    <value>جارٍ التحميل...</value>
+  </data>
+  <data name="Files.LoadingPatch" xml:space="preserve">
+    <value>جارٍ تحميل الرقعة...</value>
+  </data>
+  <data name="Files.PatchTitle" xml:space="preserve">
+    <value>رقعة الإيداع · مقارنة بالأصل الأول (الجذر: شجرة فارغة)</value>
+  </data>
+  <data name="Files.Submodule" xml:space="preserve">
+    <value>{0} (وحدة فرعية)</value>
+  </data>
+  <data name="Files.Symlink" xml:space="preserve">
+    <value>{0} (رابط رمزي)</value>
+  </data>
+  <data name="Progress.Checking" xml:space="preserve">
+    <value>جارٍ الفحص {0}/{1} · {2}</value>
+  </data>
+  <data name="Progress.CheckTimeout" xml:space="preserve">
+    <value>{0}: انتهت مهلة فحص التبعيات. حُفظت النتائج السابقة وقد تكون قديمة.</value>
+  </data>
+  <data name="Progress.CheckFailed" xml:space="preserve">
+    <value>{0}: {1}. حُفظت النتائج السابقة وقد تكون قديمة.</value>
+  </data>
+  <data name="Progress.Checked" xml:space="preserve">
+    <value>المشاريع المفحوصة: {0}/{1}</value>
+  </data>
+  <data name="Progress.Failures" xml:space="preserve">
+    <value> · عدد الفحوصات الفاشلة: {0} (راجع السجلات)</value>
+  </data>
+  <data name="Progress.Cancelled" xml:space="preserve">
+    <value>أُلغيت الفحوصات · اكتمل {0}/{1} · حُفظت النتائج السابقة</value>
+  </data>
+  <data name="Progress.GitCurrent" xml:space="preserve">
+    <value>حالة Git محدثة</value>
+  </data>
+  <data name="Progress.GitChecking" xml:space="preserve">
+    <value>جارٍ فحص Git · {0}/{1}</value>
+  </data>
+  <data name="Progress.GitUpdated" xml:space="preserve">
+    <value>تم تحديث حالة Git</value>
+  </data>
+  <data name="Progress.GitCancelled" xml:space="preserve">
+    <value>أُلغي تحديث Git</value>
+  </data>
+  <data name="Progress.GitFailed" xml:space="preserve">
+    <value>فشل تحديث Git: {0}</value>
+  </data>
+  <data name="Progress.OpenedNotSaved" xml:space="preserve">
+    <value>تم الفتح في {0}، لكن تعذر حفظ وقت آخر فتح: {1}</value>
+  </data>
+  <data name="Validation.DepthInteger" xml:space="preserve">
+    <value>يجب أن يكون عمق الاكتشاف عددًا صحيحًا.</value>
+  </data>
+  <data name="Validation.DepthRange" xml:space="preserve">
+    <value>يجب أن يكون عمق الاكتشاف بين 0 و10.</value>
+  </data>
+  <data name="Validation.DependencyReader" xml:space="preserve">
+    <value>فاحص التبعيات غير متاح.</value>
+  </data>
+  <data name="Validation.ImportStore" xml:space="preserve">
+    <value>لا يدعم مخزن الملاحظات هذا الاستيراد مع نسخة للاستعادة.</value>
+  </data>
+  <data name="Validation.ImportChanged" xml:space="preserve">
+    <value>تغيّرت ملاحظات الفرع المحلية بعد المعاينة. أعد فتح الاستيراد.</value>
+  </data>
+  <data name="Viewer.SourceAccessible" xml:space="preserve">
+    <value>عارض المصدر للقراءة فقط</value>
+  </data>
+  <data name="Viewer.BeforeAccessible" xml:space="preserve">
+    <value>قبل · ملف للقراءة فقط</value>
+  </data>
+  <data name="Viewer.AfterAccessible" xml:space="preserve">
+    <value>بعد · ملف للقراءة فقط</value>
+  </data>
+</root>

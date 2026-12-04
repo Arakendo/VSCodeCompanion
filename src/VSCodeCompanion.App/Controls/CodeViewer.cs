@@ -1,3 +1,4 @@
+using VSCodeCompanion.App.Localization;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
@@ -26,19 +27,22 @@ public sealed class CodeViewer : UserControl
     private NativeWebView? web;
     private bool ready, attached, plain;
     private int generation;
-    private readonly Button previous, next;
+    private readonly Button previous, next, toggle;
 
     public CodeViewer()
     {
-        AutomationProperties.SetName(fallback, "Read-only source fallback");
+        FlowDirection = FlowDirection.LeftToRight;
+        status.FlowDirection = Loc.Direction;
+        AutomationProperties.SetName(fallback, Loc.Get("Viewer.Fallback"));
         ScrollViewer.SetHorizontalScrollBarVisibility(fallback, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
         surface.Children.Add(fallback);
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 0, 0, 5) };
-        previous = ActionButton("circle-arrow-up", "Previous change", () => Move(-1));
-        next = ActionButton("circle-arrow-up", "Next change", () => Move(1));
+        previous = ActionButton("circle-arrow-up", Loc.Get("Viewer.Previous"), () => Move(-1));
+        next = ActionButton("circle-arrow-up", Loc.Get("Viewer.Next"), () => Move(1));
         ((LucideIcon)next.Content!).RenderTransform = new RotateTransform(180);
         toolbar.Children.Add(previous); toolbar.Children.Add(next);
-        toolbar.Children.Add(ActionButton("code-xml", "Toggle plain text fallback", () => { plain = !plain; UpdateVisibility(); }));
+        toggle = ActionButton("code-xml", Loc.Get("Viewer.Toggle"), () => { plain = !plain; UpdateVisibility(); });
+        toolbar.Children.Add(toggle);
         toolbar.Children.Add(status);
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         grid.Children.Add(toolbar); Grid.SetRow(surface, 1); grid.Children.Add(surface); Content = grid;
@@ -57,18 +61,20 @@ public sealed class CodeViewer : UserControl
     {
         base.OnPropertyChanged(change);
         if (change.Property == TextProperty || change.Property == FileNameProperty || change.Property == IsPatchProperty || change.Property == DiffProperty)
-        { fallback.Text = Diff is { } diff ? diff.Available ? $"BEFORE\n{diff.Before}\n\nAFTER\n{diff.After}" : diff.Description : Text; _ = SendDocumentAsync(); UpdateVisibility(); }
+        { fallback.Text = Diff is { } diff ? diff.Available ? Loc.Format("Viewer.BeforeAfter", diff.Before!, diff.After!) : diff.Description : Text; _ = SendDocumentAsync(); UpdateVisibility(); }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e); attached = true;
+        Loc.Source.PropertyChanged += LanguageChanged;
+        LanguageChanged(null, new(null));
         var version = ++generation;
         if (!OperatingSystem.IsWindows()) return;
         try
         {
             var page = new Uri(Path.Combine(AppContext.BaseDirectory, "WebAssets", "index.html"));
-            if (!File.Exists(page.LocalPath)) { status.Text = "Editor assets missing · plain text"; return; }
+            if (!File.Exists(page.LocalPath)) { status.Text = Loc.Get("Viewer.AssetsMissing"); return; }
             web = new NativeWebView();
             web.EnvironmentRequested += (_, args) =>
             {
@@ -97,15 +103,33 @@ public sealed class CodeViewer : UserControl
     {
         await Task.Delay(TimeSpan.FromSeconds(12));
         if (attached && generation == version && !ready)
-        { plain = true; UpdateVisibility(); status.Text = "Monaco unavailable · plain text (WebView2 required)"; }
+        { plain = true; UpdateVisibility(); status.Text = Loc.Get("Viewer.WebViewMissing"); }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        Loc.Source.PropertyChanged -= LanguageChanged;
         attached = ready = false; generation++;
         if (web is not null) surface.Children.Remove(web);
         web = null;
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private async void LanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is not null && args.PropertyName != nameof(LanguageSource.Revision)) return;
+        status.FlowDirection = Loc.Direction;
+        AutomationProperties.SetName(fallback, Loc.Get("Viewer.Fallback"));
+        foreach (var (button, key) in new[] { (previous, "Viewer.Previous"), (next, "Viewer.Next"), (toggle, "Viewer.Toggle") })
+        { ToolTip.SetTip(button, Loc.Get(key)); AutomationProperties.SetName(button, Loc.Get(key)); }
+        UpdateVisibility();
+        if (!ready || web is null) return;
+        try
+        {
+            var payload = JsonSerializer.Serialize(new { language = Loc.Language, labels = new { viewer = Loc.Get("Viewer.SourceAccessible"), before = Loc.Get("Viewer.BeforeAccessible"), after = Loc.Get("Viewer.AfterAccessible") } });
+            await web.InvokeScript("window.companion.setLabels(" + payload + ");");
+        }
+        catch (Exception ex) { Fail(ex); }
     }
 
     private async Task SendDocumentAsync()
@@ -113,7 +137,8 @@ public sealed class CodeViewer : UserControl
         if (!ready || web is null) return;
         try
         {
-            var payload = JsonSerializer.Serialize(new { text = Diff is { Available: false } ? Diff.Description : Text, name = Diff?.Name ?? FileName, patch = Diff is null && IsPatch, diff = Diff?.Available == true, before = Diff?.Before, after = Diff?.After });
+            var payload = JsonSerializer.Serialize(new { text = Diff is { Available: false } ? Diff.Description : Text, name = Diff?.Name ?? FileName, patch = Diff is null && IsPatch, diff = Diff?.Available == true, before = Diff?.Before, after = Diff?.After,
+                language = Loc.Language, labels = new { viewer = Loc.Get("Viewer.SourceAccessible"), before = Loc.Get("Viewer.BeforeAccessible"), after = Loc.Get("Viewer.AfterAccessible") } });
             await web.InvokeScript("window.companion.setDocument(" + payload + ");");
         }
         catch (Exception ex) { Fail(ex); }
@@ -128,7 +153,7 @@ public sealed class CodeViewer : UserControl
 
     private void Fail(Exception ex)
     {
-        ready = false; plain = true; UpdateVisibility(); status.Text = "Editor unavailable · plain text";
+        ready = false; plain = true; UpdateVisibility(); status.Text = Loc.Get("Viewer.Unavailable");
         Program.Log.Write("editor", ex.GetType().Name + ": " + ex.Message);
     }
 
@@ -137,7 +162,7 @@ public sealed class CodeViewer : UserControl
         fallback.IsVisible = plain || !ready;
         // Keep the host visible while initializing; native controls need attachment to create the browser.
         if (web is not null) web.IsVisible = !plain;
-        previous.IsEnabled = next.IsEnabled = ready && !plain && IsPatch;
-        status.Text = (plain ? "Plain text" : ready ? "Monaco" : "Loading Monaco…") + (Diff?.Available == true ? Bounds.Width < 700 ? " · inline: − before / + after" : " · Before ← → After" : Diff is not null ? " · preview unavailable" : IsPatch ? " · patch context · + added / − removed" : " · read-only file");
+        previous.IsEnabled = next.IsEnabled = ready && !plain && (IsPatch || Diff?.Available == true);
+        status.Text = (plain ? Loc.Get("Viewer.Plain") : ready ? "Monaco" : Loc.Get("Viewer.Loading")) + (Diff?.Available == true ? Bounds.Width < 700 ? Loc.Get("Viewer.Inline") : Loc.Get("Viewer.Sides") : Diff is not null ? Loc.Get("Viewer.NoPreview") : IsPatch ? Loc.Get("Viewer.Patch") : Loc.Get("Viewer.File"));
     }
 }

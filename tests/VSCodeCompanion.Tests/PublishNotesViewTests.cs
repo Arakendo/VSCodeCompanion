@@ -7,6 +7,33 @@ namespace VSCodeCompanion.Tests;
 public class PublishNotesViewTests
 {
     [AvaloniaFact]
+    public async Task ArabicPublicationKeepsMarkdownInvariantAndLabelsTheReview()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentUICulture;
+        PublishNotesWindow? window = null;
+        try
+        {
+            var notes = new BranchNotes("Private / ملاحظات", [new(Guid.NewGuid(), "Review", false)]);
+            var expected = NotesMarkdownCodec.Encode("refs/heads/main", notes);
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("ar");
+            var service = new FakePublication();
+            var vm = new PublishNotesViewModel("repo", "refs/heads/main", notes, service, _ => { });
+            window = new PublishNotesWindow(vm); window.Show();
+            await vm.PreviewAsync();
+            Assert.Equal(expected, vm.Markdown);
+            Assert.Equal("refs/heads/main", vm.Branch);
+            Assert.Equal("خاصة · لا توجد نسخة في المستودع", vm.Status);
+            Assert.Equal(0, service.Writes);
+            Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
+            var converter = new VSCodeCompanion.App.Localization.OptionConverter();
+            Assert.Equal("التغييرات المجهزة", converter.Convert("Staged changes", typeof(string), null, System.Globalization.CultureInfo.CurrentCulture));
+            await vm.PublishCommand.ExecuteAsync(null);
+            Assert.Equal(1, service.Writes);
+            Assert.Equal(expected, vm.Previous);
+        }
+        finally { window?.Close(); System.Globalization.CultureInfo.CurrentUICulture = previous; }
+    }
+    [AvaloniaFact]
     public async Task PreviewDoesNotPublishAndFailedWriteRequiresNewPreview()
     {
         var service = new FakePublication();

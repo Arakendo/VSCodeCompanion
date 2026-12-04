@@ -7,6 +7,7 @@ using VSCodeCompanion.Core;
 using VSCodeCompanion.Infrastructure;
 using VSCodeCompanion.App.ViewModels;
 using VSCodeCompanion.App.Views;
+using VSCodeCompanion.App.Localization;
 
 namespace VSCodeCompanion.App;
 
@@ -38,11 +39,18 @@ public partial class App : Application
                 .AddSingleton<MainWindowViewModel>()
                 .AddTransient<MainWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+            // Read once before constructing localized views; no UI synchronization context
+            // is captured by the background startup load. Discovery remains asynchronous.
+            var library = services.GetRequiredService<ProjectLibraryService>();
+            Task.Run(() => library.InitializeAsync()).GetAwaiter().GetResult();
+            Loc.Configure(library.State.UiLanguage);
             var vm = services.GetRequiredService<MainWindowViewModel>();
             vm.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(vm.Notice) && vm.HasNotice)
                     Program.Log.Write("notice", vm.Notice);
+                if (args.PropertyName == nameof(vm.SelectedLanguage))
+                    Loc.Configure(vm.SelectedLanguage?.Code);
                 if (args.PropertyName == nameof(vm.SelectedTheme))
                     RequestedThemeVariant = vm.SelectedTheme switch
                     {
@@ -52,7 +60,7 @@ public partial class App : Application
                     };
             };
             desktop.MainWindow = services.GetRequiredService<MainWindow>();
-            desktop.MainWindow.Opened += async (_, _) => await vm.InitializeAsync();
+            desktop.MainWindow.Opened += async (_, _) => await vm.InitializeAsync(loadLibrary: false);
             desktop.MainWindow.Activated += async (_, _) => await vm.RefreshGitAsync();
             var readyToClose = false;
             var closing = false;

@@ -2,10 +2,11 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VSCodeCompanion.Core;
+using VSCodeCompanion.App.Localization;
 
 namespace VSCodeCompanion.App.ViewModels;
 
-public partial class MainWindowViewModel(ProjectLibraryService library, IProjectLauncher launcher, GitStatusService gitService, IDependencyHealthReader? dependencyReader = null) : ObservableObject
+public partial class MainWindowViewModel(ProjectLibraryService library, IProjectLauncher launcher, GitStatusService gitService, IDependencyHealthReader? dependencyReader = null) : LocalizedViewModel
 {
     private List<ProjectViewModel> allProjects = [];
     public ProjectViewModel? FindProject(Guid id) => allProjects.FirstOrDefault(p => p.Entry.Id == id);
@@ -17,7 +18,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             if (!CanWrite) return;
             await library.RenameAsync(id, name);
             ReplaceEntries(library.Entries());
-            StatusMessage = "Display name saved";
+            StatusMessage = Loc.Get("Project.NameSaved");
             saved = true;
         });
         return saved;
@@ -31,7 +32,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             await library.RemoveAsync(id);
             SyncSettings();
             ReplaceEntries(library.Entries());
-            StatusMessage = "Removed from library · files unchanged";
+            StatusMessage = Loc.Get("Project.Removed");
             removed = true;
         });
         return removed;
@@ -64,7 +65,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
                 cancellation.Token.ThrowIfCancellationRequested();
                 var original = FindProject(id);
                 if (original is null) continue;
-                CheckProgress = $"Checking {done + 1}/{ids.Length} · {original.Name}";
+                CheckProgress = Loc.Format("Progress.Checking", done + 1, ids.Length, original.Name);
                 try
                 {
                     await library.InspectProjectAsync(id, cancellation.Token);
@@ -76,7 +77,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
                         report = new(DateTimeOffset.UtcNow, [], ["Dependency checks not supported for this project's technologies."], Supported: false);
                     else
                     {
-                        if (dependencyReader is null) throw new InvalidOperationException("Dependency checker unavailable.");
+                        if (dependencyReader is null) throw new InvalidOperationException(Loc.Get("Validation.DependencyReader"));
                         report = await Task.Run(() => dependencyReader.CheckAsync(project.Entry, cancellation.Token), cancellation.Token);
                         if (project.Technologies.Any(t => t != ".NET"))
                             report = report with { Warnings = [..report.Warnings, "Only NuGet dependencies checked; other technologies are not supported."] };
@@ -87,18 +88,18 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
                 catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
                 {
                     failed++;
-                    Notice = $"{original.Name}: dependency check timed out. Previous results retained and may be stale.";
+                    Notice = Loc.Format("Progress.CheckTimeout", original.Name);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or System.Text.Json.JsonException or InvalidOperationException or FormatException or KeyNotFoundException or ArgumentException)
                 {
                     failed++;
-                    Notice = $"{original.Name}: {ex.Message}. Previous results retained and may be stale.";
+                    Notice = Loc.Format("Progress.CheckFailed", original.Name, ex.Message);
                 }
                 done++;
             }
-            CheckProgress = $"Checked {done}/{ids.Length} projects" + (failed > 0 ? $" · {failed} failed (see Logs)" : "");
+            CheckProgress = Loc.Format("Progress.Checked", done, ids.Length) + (failed > 0 ? Loc.Format("Progress.Failures", failed) : "");
         }
-        catch (OperationCanceledException) { CheckProgress = $"Checks cancelled · {done}/{ids.Length} completed · previous results retained"; }
+        catch (OperationCanceledException) { CheckProgress = Loc.Format("Progress.Cancelled", done, ids.Length); }
         finally { checkCancellation = null; IsCheckingProjects = false; }
     });
     private CancellationTokenSource? scanCancellation;
@@ -149,7 +150,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
                 .Select(p => (p.Entry.Id, p.DirectoryPath)).ToArray();
             var next = -1;
             var completed = 0;
-            GitProgress = pending.Length == 0 ? "Git status up to date" : $"Checking Git · 0/{pending.Length}";
+            GitProgress = pending.Length == 0 ? Loc.Get("Progress.GitCurrent") : Loc.Format("Progress.GitChecking", 0, pending.Length);
             async Task Worker()
             {
                 int index;
@@ -161,19 +162,19 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
                     var status = await gitService.GetAsync(item.DirectoryPath, force, cancellation.Token);
                     ApplyGit(item.Id, item.DirectoryPath, status, generation);
                     var done = Interlocked.Increment(ref completed);
-                    if (generation == gitGeneration) GitProgress = $"Checking Git · {done}/{pending.Length}";
+                    if (generation == gitGeneration) GitProgress = Loc.Format("Progress.GitChecking", done, pending.Length);
                 }
             }
             await Task.WhenAll(Enumerable.Range(0, Math.Min(4, pending.Length)).Select(_ => Worker()));
-            if (generation == gitGeneration) GitProgress = "Git status updated";
+            if (generation == gitGeneration) GitProgress = Loc.Get("Progress.GitUpdated");
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
-            if (generation == gitGeneration) GitProgress = "Git refresh cancelled";
+            if (generation == gitGeneration) GitProgress = Loc.Get("Progress.GitCancelled");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            if (generation == gitGeneration) GitProgress = $"Git refresh failed: {ex.Message}";
+            if (generation == gitGeneration) GitProgress = Loc.Format("Progress.GitFailed", ex.Message);
         }
         finally
         {
@@ -205,7 +206,10 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
     [ObservableProperty] private bool isSettingsOpen;
     [ObservableProperty] private ProjectViewModel? selectedProject;
     [ObservableProperty] private string selectedTheme = "Dark";
-    [ObservableProperty] private string statusMessage = "Loading library...";
+    public IReadOnlyList<LanguageOption> Languages { get; } =
+        [new("system", Loc.Get("Language.System")), new("en", "English"), new("ar", "العربية")];
+    [ObservableProperty] private LanguageOption? selectedLanguage;
+    [ObservableProperty] private string statusMessage = Loc.Get("Library.Loading");
     [ObservableProperty] private string notice = "";
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool canWrite;
@@ -220,14 +224,14 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
     [ObservableProperty] private string selectedTerminal = "Automatic";
 
     public IReadOnlyList<string> TerminalOptions { get; } = ["Automatic", "Windows Terminal", "PowerShell"];
-    public string EditorActionLabel => string.IsNullOrEmpty(library.State.Launch.EditorExecutable) ? "Open in VS Code" : "Open in editor";
+    public string EditorActionLabel => string.IsNullOrEmpty(library.State.Launch.EditorExecutable) ? Loc.Get("Action.VSCode") : Loc.Get("Action.Editor");
     public bool CanLaunch => !shuttingDown && CanWrite && !IsLaunching && (!IsBusy || IsScanning) &&
         SelectedProject is { } selected && library.State.Projects.Any(p => p.Id == selected.Entry.Id);
 
     public IReadOnlyList<string> Themes { get; } = ["Dark", "Light", "System"];
     public IReadOnlyList<string> SortOptions { get; } = ["Name", "Last opened"];
-    public string LibraryTitle => FavoritesOnly ? "Favorites" : "All Projects";
-    public string ResultSummary => $"{Projects.Count} of {allProjects.Count} projects";
+    public string LibraryTitle => Loc.Get(FavoritesOnly ? "Main.Favorites" : "Main.AllProjects");
+    public string ResultSummary => Loc.Format("Library.Results", Projects.Count, allProjects.Count);
     public bool HasNoResults => Projects.Count == 0;
     public bool HasSelection => SelectedProject is not null;
     public bool IsLibraryOpen => !IsSettingsOpen;
@@ -237,16 +241,16 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
     public bool HasNotice => !string.IsNullOrEmpty(Notice);
     public bool IsScanning => scanCancellation is not null && IsBusy;
 
-    public async Task InitializeAsync(bool scan = true)
+    public async Task InitializeAsync(bool scan = true, bool loadLibrary = true)
     {
         if (initialized) return;
         initialized = true;
         await RunAsync(async () =>
         {
-            await library.InitializeAsync();
+            if (loadLibrary) await library.InitializeAsync();
             SyncSettings();
             ReplaceEntries(library.Entries());
-            StatusMessage = "Library loaded";
+            StatusMessage = Loc.Get("Library.Loaded");
         });
         if (scan && CanWrite) await RefreshAsync();
     }
@@ -260,6 +264,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         ExclusionsText = string.Join(Environment.NewLine, library.State.Exclusions);
         DepthText = library.State.DiscoveryDepth.ToString();
         SelectedTheme = library.State.Theme;
+        SelectedLanguage = Languages.FirstOrDefault(l => l.Code == library.State.UiLanguage) ?? Languages[0];
         EditorExecutable = library.State.Launch.EditorExecutable;
         SelectedTerminal = library.State.Launch.Terminal;
         OnPropertyChanged(nameof(EditorActionLabel));
@@ -313,18 +318,18 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         try
         {
             var tool = await launcher.LaunchAsync(selected.DirectoryPath, target, library.State.Launch);
-            StatusMessage = $"Opened in {tool}";
+            StatusMessage = Loc.Format("Library.Opened", tool);
             try { await library.RecordOpenedAsync(selected.Entry.Id); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
-                Notice = $"Opened in {tool}, but the last-opened time could not be saved: {ex.Message}";
+                Notice = Loc.Format("Progress.OpenedNotSaved", tool, ex.Message);
             }
             ReplaceEntries(library.Entries());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
             Notice = ex.Message;
-            StatusMessage = "Project could not be opened";
+            StatusMessage = Loc.Get("Library.OpenFailed");
         }
         finally { IsLaunching = false; finished.TrySetResult(); }
     }
@@ -338,7 +343,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             Notice = "";
             ReplaceEntries(library.Entries());
             SelectedProject = Projects.FirstOrDefault(p => p.Entry.Id == id) ?? SelectedProject;
-            StatusMessage = "Project location updated · identity and favorites preserved";
+            StatusMessage = Loc.Get("Library.Relocated");
         });
         await RefreshGitAsync();
     }
@@ -363,7 +368,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             {
                 if (scanCancellation != cancellation) return;
                 partial[update.Project.Path] = update.Project;
-                StatusMessage = $"Scanning · {update.Count} projects found";
+                StatusMessage = Loc.Format("Library.Scanning", update.Count);
                 if ((DateTime.UtcNow - lastUpdate).TotalMilliseconds < 100) return;
                 ReplaceEntries(library.Entries(partial.Values));
                 lastUpdate = DateTime.UtcNow;
@@ -373,7 +378,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
                 var result = await library.RefreshAsync(progress, cancellation.Token);
                 cancelled = result.Cancelled;
                 Notice = string.Join(Environment.NewLine, result.Warnings);
-                StatusMessage = result.Cancelled ? "Scan cancelled · saved partial results" : "Scan complete";
+                StatusMessage = result.Cancelled ? Loc.Get("Library.ScanCancelled") : Loc.Get("Library.ScanComplete");
             }
             finally
             {
@@ -392,7 +397,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             if (!CanWrite) return;
             await library.AddAsync(path);
             ReplaceEntries(library.Entries());
-            StatusMessage = "Project added";
+            StatusMessage = Loc.Get("Library.Added");
         });
         await RefreshGitAsync();
     }
@@ -403,7 +408,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         if (SelectedProject is not { } selected || !CanWrite) return;
         await library.SetFavoriteAsync(selected.Entry.Id, !selected.IsFavorite);
         ReplaceEntries(library.Entries());
-        StatusMessage = "Favorite saved";
+        StatusMessage = Loc.Get("Library.FavoriteSaved");
     });
 
     [RelayCommand]
@@ -412,7 +417,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         if (SelectedProject is not { } selected || !CanWrite) return;
         await library.RenameAsync(selected.Entry.Id, DisplayNameText);
         ReplaceEntries(library.Entries());
-        StatusMessage = "Display name saved";
+        StatusMessage = Loc.Get("Project.NameSaved");
     });
 
     [RelayCommand]
@@ -422,7 +427,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         await library.RemoveAsync(selected.Entry.Id);
         SyncSettings();
         ReplaceEntries(library.Entries());
-        StatusMessage = "Removed from library · files unchanged";
+        StatusMessage = Loc.Get("Project.Removed");
     });
 
     [RelayCommand]
@@ -432,11 +437,12 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         await RunAsync(async () =>
         {
             if (!CanWrite) return;
-            if (!int.TryParse(DepthText, out var depth)) throw new ArgumentException("Discovery depth must be a whole number.");
+            if (!int.TryParse(DepthText, out var depth)) throw new ArgumentException(Loc.Get("Validation.DepthInteger"));
+            if (depth is < 0 or > 10) throw new ArgumentException(Loc.Get("Validation.DepthRange"));
             await library.ConfigureAsync(Lines(RootsText), Lines(ExclusionsText), depth, SelectedTheme,
-                new LaunchPreferences { EditorExecutable = EditorExecutable.Trim(), Terminal = SelectedTerminal });
+                new LaunchPreferences { EditorExecutable = EditorExecutable.Trim(), Terminal = SelectedTerminal }, SelectedLanguage?.Code ?? "system");
             SyncSettings();
-            StatusMessage = "Settings saved";
+            StatusMessage = Loc.Get("Settings.Saved");
             saved = true;
         });
         if (saved) await RefreshAsync();
@@ -450,7 +456,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
             await library.RecoverAsync();
             SyncSettings();
             ReplaceEntries(library.Entries());
-            StatusMessage = "Backup restored · original file preserved";
+            StatusMessage = Loc.Get("Library.Recovered");
         });
         if (CanWrite) await RefreshAsync();
     }
@@ -462,7 +468,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         shuttingDown = true;
         OnPropertyChanged(nameof(CanEdit));
         OnPropertyChanged(nameof(CanLaunch));
-        StatusMessage = "Closing · waiting for background work";
+        StatusMessage = Loc.Get("Library.Closing");
         RequestCancellation();
         await Task.WhenAll(activeOperation?.Task ?? Task.CompletedTask, activeLaunch?.Task ?? Task.CompletedTask, gitTask);
     }
@@ -477,7 +483,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
             Notice = ex.Message;
-            StatusMessage = "Operation could not complete";
+            StatusMessage = Loc.Get("Library.OperationFailed");
         }
         finally { IsBusy = false; finished.TrySetResult(); }
     }
@@ -506,7 +512,7 @@ public partial class MainWindowViewModel(ProjectLibraryService library, IProject
         if (!FavoritesOnly || !CanWrite) return;
         await library.MoveFavoriteAsync(id, target, after);
         Refilter(id);
-        StatusMessage = "Favorite order saved";
+        StatusMessage = Loc.Get("Library.OrderSaved");
     });
     public async Task MoveSelectedFavoriteAsync(int direction)
     {

@@ -1,3 +1,4 @@
+using VSCodeCompanion.App.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -145,13 +146,13 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel vm || vm.SelectedProject is not { } selected) return;
         try
         {
-            if (Clipboard is null) throw new InvalidOperationException("The clipboard is unavailable.");
+            if (Clipboard is null) throw new InvalidOperationException(Loc.Get("Clipboard.Unavailable"));
             await Clipboard.SetTextAsync(selected.DirectoryPath);
-            vm.StatusMessage = "Project path copied";
+            vm.StatusMessage = Loc.Get("Clipboard.Copied");
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.ExternalException)
         {
-            vm.Notice = $"Could not copy the path: {ex.Message}";
+            vm.Notice = Loc.Format("Clipboard.Failed", ex.Message);
         }
     }
 
@@ -162,14 +163,14 @@ public partial class MainWindow : Window
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = $"Locate {selected.Name}", AllowMultiple = false
+                Title = Loc.Format("Picker.Locate", selected.Name), AllowMultiple = false
             });
             if (folders.FirstOrDefault()?.TryGetLocalPath() is { } path)
                 await vm.RelocateProjectAsync(selected.Entry.Id, path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            vm.Notice = $"Folder picker could not complete: {ex.Message}";
+            vm.Notice = Loc.Format("Picker.FolderFailed", ex.Message);
         }
     }
 
@@ -180,14 +181,14 @@ public partial class MainWindow : Window
         {
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Choose editor executable", AllowMultiple = false,
-                FileTypeFilter = [new FilePickerFileType("Windows executable") { Patterns = ["*.exe"] }]
+                Title = Loc.Get("Picker.Editor"), AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType(Loc.Get("Picker.Executable")) { Patterns = ["*.exe"] }]
             });
             if (files.FirstOrDefault()?.TryGetLocalPath() is { } path) vm.EditorExecutable = path;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            vm.Notice = $"File picker could not complete: {ex.Message}";
+            vm.Notice = Loc.Format("Picker.FileFailed", ex.Message);
         }
     }
 
@@ -198,13 +199,13 @@ public partial class MainWindow : Window
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                Title = "Add a project folder", AllowMultiple = false
+                Title = Loc.Get("Picker.AddProject"), AllowMultiple = false
             });
             if (folders.FirstOrDefault()?.TryGetLocalPath() is { } path) await vm.AddProjectAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            vm.Notice = $"Folder picker could not complete: {ex.Message}";
+            vm.Notice = Loc.Format("Picker.FolderFailed", ex.Message);
         }
     }
 

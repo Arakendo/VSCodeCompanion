@@ -1,52 +1,53 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:core="using:VSCodeCompanion.Core"
+        xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:core="using:VSCodeCompanion.Core"
         xmlns:icons="using:VSCodeCompanion.App.Controls"
         x:Class="VSCodeCompanion.App.Views.GitOverviewWindow" x:DataType="vm:GitOverviewViewModel"
-        Title="Git overview · VSCodeCompanion" Width="920" Height="700" MinWidth="660" MinHeight="520" WindowStartupLocation="CenterOwner">
+        Title="{l:Text Key=Overview.Title, IncludeVersion=True}" Width="920" Height="700" MinWidth="660" MinHeight="520" FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
+  <Window.Resources><l:GitLabelConverter x:Key="GitLabel" /></Window.Resources>
   <Grid RowDefinitions="Auto,Auto,*" Margin="20">
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{Binding ProjectName}" FontSize="24" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-          <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsChecking}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw" /><TextBlock Text="Refresh overview" /></StackPanel></Button>
-          <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsChecking}" />
+          <Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsChecking}" ToolTip.Tip="{l:Text Key=Overview.Refresh}" AutomationProperties.Name="{l:Text Key=Overview.Refresh}"><icons:LucideIcon Kind="refresh-cw" /></Button>
+          <Button Content="{l:Text Key=Main.Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsChecking}" />
         </StackPanel>
       </Grid>
       <SelectableTextBlock Text="{Binding DirectoryPath}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" />
       <StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="git-branch" Stroke="{DynamicResource AccentBrush}" /><TextBlock Text="{Binding Branch}" FontWeight="SemiBold" /></StackPanel>
-      <TextBlock Text="{Binding Sync}" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <TextBlock Text="Upstream comparison uses local history. No fetch or repository changes are performed." Classes="muted" FontSize="12" TextWrapping="Wrap" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Sync}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Overview.Help}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
       <WrapPanel IsVisible="{Binding HasOverview}">
-        <Border Classes="health" Background="{DynamicResource SuccessBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-check" Stroke="{DynamicResource GitCleanBrush}" /><TextBlock Text="{Binding Overview.Status.StagedCount}" Foreground="{DynamicResource GitCleanBrush}" FontWeight="Bold" /><TextBlock Text="staged" Foreground="{DynamicResource GitCleanBrush}" /></StackPanel></Border>
-        <Border Classes="health" Background="{DynamicResource WarningBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="info" Stroke="{DynamicResource WarningBrush}" /><TextBlock Text="{Binding Overview.Status.ModifiedCount}" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" /><TextBlock Text="modified" Foreground="{DynamicResource WarningBrush}" /></StackPanel></Border>
-        <Border Classes="health" Background="{DynamicResource UpdateBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="plus" Stroke="{DynamicResource UpdateBrush}" /><TextBlock Text="{Binding Overview.Status.UntrackedCount}" Foreground="{DynamicResource UpdateBrush}" FontWeight="Bold" /><TextBlock Text="untracked" Foreground="{DynamicResource UpdateBrush}" /></StackPanel></Border>
-        <Border Classes="health" Background="{DynamicResource IssueBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource IssueBrush}" /><TextBlock Text="{Binding Overview.Status.ConflictCount}" Foreground="{DynamicResource IssueBrush}" FontWeight="Bold" /><TextBlock Text="conflicts" Foreground="{DynamicResource IssueBrush}" /></StackPanel></Border>
+        <Border Classes="health" Background="{DynamicResource SuccessBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-check" Stroke="{DynamicResource GitCleanBrush}" /><TextBlock Text="{Binding Overview.Status.StagedCount}" Foreground="{DynamicResource GitCleanBrush}" FontWeight="Bold" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Overview.Staged}" Foreground="{DynamicResource GitCleanBrush}" /></StackPanel></Border>
+        <Border Classes="health" Background="{DynamicResource WarningBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="info" Stroke="{DynamicResource WarningBrush}" /><TextBlock Text="{Binding Overview.Status.ModifiedCount}" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Change.Modified}" Foreground="{DynamicResource WarningBrush}" /></StackPanel></Border>
+        <Border Classes="health" Background="{DynamicResource UpdateBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="plus" Stroke="{DynamicResource UpdateBrush}" /><TextBlock Text="{Binding Overview.Status.UntrackedCount}" Foreground="{DynamicResource UpdateBrush}" FontWeight="Bold" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Overview.Untracked}" Foreground="{DynamicResource UpdateBrush}" /></StackPanel></Border>
+        <Border Classes="health" Background="{DynamicResource IssueBackgroundBrush}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource IssueBrush}" /><TextBlock Text="{Binding Overview.Status.ConflictCount}" Foreground="{DynamicResource IssueBrush}" FontWeight="Bold" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Overview.Conflicts}" Foreground="{DynamicResource IssueBrush}" /></StackPanel></Border>
       </WrapPanel>
       <TextBlock Text="{Binding Latest}" TextWrapping="Wrap" MaxHeight="60" />
     </StackPanel>
     <StackPanel Grid.Row="1" Spacing="5" Margin="0,10">
-      <TextBlock Text="{Binding Status}" Classes.checkIssue="{Binding HasError}" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding Freshness}" Classes="muted" FontSize="12" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Status}" Classes.checkIssue="{Binding HasError}" TextWrapping="Wrap" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Freshness}" Classes="muted" FontSize="12" />
       <TextBlock Text="{Binding Warnings}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
     </StackPanel>
     <TabControl Grid.Row="2">
-      <TabItem Header="Changed files">
+      <TabItem Header="{l:Text Key=Overview.Files}">
         <Grid>
-          <TextBlock Text="No changed files" IsVisible="{Binding NoChanges}" Classes="muted" Margin="12" />
-          <ListBox ItemsSource="{Binding Changes}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Changed Git files" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Overview.NoChanges}" IsVisible="{Binding NoChanges}" Classes="muted" Margin="12" />
+          <ListBox ItemsSource="{Binding Changes}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:Text Key=Overview.FilesAccessible}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate><DataTemplate x:DataType="core:GitChange">
               <Grid ColumnDefinitions="Auto,*">
                 <icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource IssueBrush}" IsVisible="{Binding IsConflict}" Margin="0,0,8,0" />
-                <StackPanel Grid.Column="1" Spacing="5"><SelectableTextBlock Text="{Binding DisplayPath}" TextWrapping="Wrap" /><TextBlock Text="{Binding Label}" Classes="muted" TextWrapping="Wrap" /></StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5"><SelectableTextBlock Text="{Binding DisplayPath}" TextWrapping="Wrap" /><TextBlock Classes="muted" TextWrapping="Wrap" ><TextBlock.Text><MultiBinding Converter="{StaticResource GitLabel}"><Binding/><ReflectionBinding Source="{x:Static l:Loc.Source}" Path="Revision"/></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
               </Grid>
             </DataTemplate></ListBox.ItemTemplate>
           </ListBox>
         </Grid>
       </TabItem>
-      <TabItem Header="Recent commits (30)">
+      <TabItem Header="{l:Text Key=Overview.Commits}">
         <Grid>
-          <TextBlock Text="No commits yet" IsVisible="{Binding NoCommits}" Classes="muted" Margin="12" />
-          <ListBox ItemsSource="{Binding Commits}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Recent Git commits" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.NoCommitsYet}" IsVisible="{Binding NoCommits}" Classes="muted" Margin="12" />
+          <ListBox ItemsSource="{Binding Commits}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:Text Key=Overview.CommitsAccessible}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate><DataTemplate x:DataType="core:GitCommit">
               <StackPanel Spacing="6"><TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Text="{Binding Byline}" Classes="muted" FontSize="12" TextWrapping="Wrap" /><SelectableTextBlock Text="{Binding Id}" FontSize="11" Foreground="{DynamicResource MutedBrush}" /></StackPanel>
             </DataTemplate></ListBox.ItemTemplate>

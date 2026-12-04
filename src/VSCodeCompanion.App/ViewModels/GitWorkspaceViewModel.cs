@@ -1,3 +1,4 @@
+using VSCodeCompanion.App.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,15 +11,43 @@ public partial class BranchTaskViewModel : ObservableObject
     [ObservableProperty] private string text = "";
     [ObservableProperty] private bool done;
 }
-public partial class GitWorkspaceViewModel(Guid projectId, string projectName, string path, IGitRepositoryReader reader, IBranchNotesStore store) : ObservableObject
+public partial class GitWorkspaceViewModel(Guid projectId, string projectName, string path, IGitRepositoryReader reader, IBranchNotesStore store) : LocalizedViewModel
 {
     public (string BranchRef, BranchNotes Notes)? CaptureNotes() => CanEditNotes && notesBranch is not null
         ? (notesBranch, new BranchNotes(Scratchpad, Tasks.Select(t => new BranchTask(t.Id, t.Text, t.Done)).ToArray())) : null;
-    [ObservableProperty] private string publicationStatus = "Publication not checked";
+    [ObservableProperty] private string publicationStatus = Loc.Get("Notes.Unchecked");
+    public async Task<string> ImportNotesAsync(string branch, BranchNotes expected, BranchNotes imported)
+    {
+        pendingSave?.Cancel();
+        await saveGate.WaitAsync();
+        var importing = false;
+        try
+        {
+            if (store is not IBranchNotesImportStore imports) throw new IOException(Loc.Get("Validation.ImportStore"));
+            var snapshot = CaptureNotes();
+            if (IsBusy || lifetime.IsCancellationRequested || snapshot is null || snapshot.Value.BranchRef != branch ||
+                System.Text.Json.JsonSerializer.Serialize(snapshot.Value.Notes) != System.Text.Json.JsonSerializer.Serialize(expected))
+                throw new IOException(Loc.Get("Validation.ImportChanged"));
+            importing = true; IsBusy = true; CanEditNotes = false;
+            var recovery = await imports.ImportAsync(projectId, branch, expected, imported);
+            loadingNotes = true;
+            try
+            {
+                Scratchpad = imported.Scratchpad; Tasks.Clear();
+                foreach (var task in imported.Tasks) AddTaskModel(task);
+                NotifyTasks(); dirty = false; NewTaskText = "";
+                NotesStatus = Loc.Get("Notes.Imported");
+                PublicationStatus = Loc.Get("Notes.ImportedPublication");
+            }
+            finally { loadingNotes = false; }
+            return recovery;
+        }
+        finally { if (importing) { IsBusy = false; CanEditNotes = true; } saveGate.Release(); }
+    }
     public string ProjectName => projectName;
     public string DirectoryPath => path;
     [ObservableProperty] private bool isBusy;
-    [ObservableProperty] private string status = "Loading repository...";
+    [ObservableProperty] private string status = Loc.Get("Workspace.Loading");
     [ObservableProperty] private string current = "";
     [ObservableProperty] private string search = "";
     [ObservableProperty] private RepositoryBranch? selectedBranch;
@@ -31,9 +60,9 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
     public ObservableCollection<RepositoryBranch> Branches { get; } = [];
     public RepositoryBranch[] LocalBranches => Branches.Where(b => b.IsLocal).ToArray();
     public RepositoryBranch[] RemoteBranches => Branches.Where(b => !b.IsLocal).ToArray();
-    public string LocalHeading => $"LOCAL · {LocalBranches.Length}";
-    public string RemoteHeading => $"REMOTE · {RemoteBranches.Length}";
-    public string BranchSummary => allBranches.Count(b => b.IsLocal) == 1 ? "1 local branch" : $"{allBranches.Count(b => b.IsLocal)} local branches";
+    public string LocalHeading => Loc.Format("Workspace.Local", LocalBranches.Length);
+    public string RemoteHeading => Loc.Format("Workspace.Remote", RemoteBranches.Length);
+    public string BranchSummary => Loc.Format("Workspace.BranchCount", allBranches.Count(b => b.IsLocal));
     public ObservableCollection<GraphRow> History { get; } = [];
     public ObservableCollection<BranchTaskViewModel> Tasks { get; } = [];
     private RepositoryBranch[] allBranches = [];
@@ -49,9 +78,9 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
     public string TaskSummary => $"{Tasks.Count(t => t.Done)} / {Tasks.Count}";
     public bool NoTasks => Tasks.Count == 0;
     public bool HasUnloadedParents => History.SelectMany(r => r.Commit.Parents).Except(History.Select(r => r.Commit.Id)).Any();
-    public string HistoryBoundary => HasUnloadedParents ? "History continues beyond loaded commits" : History.Count == 0 ? "No commits" : "Beginning of history";
+    public string HistoryBoundary => HasUnloadedParents ? Loc.Get("Workspace.Continuation") : History.Count == 0 ? Loc.Get("Option.NoCommits") : Loc.Get("Workspace.Beginning");
     private void NotifyTasks() { OnPropertyChanged(nameof(TaskSummary)); OnPropertyChanged(nameof(NoTasks)); }
-    public string HistorySummary => $"{History.Count} commits";
+    public string HistorySummary => Loc.Format("Workspace.Commits", History.Count);
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanLoadMore));
     partial void OnSearchChanged(string value) => Filter();
     private void Filter()
@@ -66,7 +95,7 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
     private void Changed()
     {
         if (loadingNotes || !CanEditNotes) return;
-        dirty = true; NotesStatus = "Unsaved changes"; PublicationStatus = "Local notes changed · review before publishing";
+        dirty = true; NotesStatus = Loc.Get("Notes.Unsaved"); PublicationStatus = Loc.Get("Notes.Changed");
         pendingSave?.Cancel();
         var cancellation = new CancellationTokenSource();
         pendingSave = cancellation;
@@ -86,10 +115,10 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
             if (!dirty || notesBranch is null) return true;
             var branch = notesBranch;
             var snapshot = new BranchNotes(Scratchpad, Tasks.Select(t => new BranchTask(t.Id, t.Text, t.Done)).ToArray());
-            dirty = false; NotesStatus = "Saving...";
-            try { await store.SaveAsync(projectId, branch, snapshot); NotesStatus = dirty ? "Unsaved changes" : "Saved locally"; return true; }
+            dirty = false; NotesStatus = Loc.Get("Notes.Saving");
+            try { await store.SaveAsync(projectId, branch, snapshot); NotesStatus = dirty ? Loc.Get("Notes.Unsaved") : Loc.Get("Notes.Saved"); return true; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-            { dirty = true; NotesStatus = "Save failed: " + ex.Message; return false; }
+            { dirty = true; NotesStatus = Loc.Format("Notes.SaveFailed", ex.Message); return false; }
         }
         finally { saveGate.Release(); }
     }
@@ -136,17 +165,17 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         try
         {
             // Clear the editor before loading so failed reads cannot overwrite existing notes.
-            PublicationStatus = "Publication not checked"; notesBranch = null; Scratchpad = ""; Tasks.Clear(); NotifyTasks(); History.Clear(); SelectedCommit = null;
-            InspectedBranch = branch?.Name ?? "Detached HEAD";
+            PublicationStatus = Loc.Get("Notes.Unchecked"); notesBranch = null; Scratchpad = ""; Tasks.Clear(); NotifyTasks(); History.Clear(); SelectedCommit = null;
+            InspectedBranch = branch?.Name ?? Loc.Get("Option.DetachedHead");
             tip = string.IsNullOrEmpty(branch?.Tip) ? head : branch.Tip;
             if (branch?.IsLocal == true)
             {
                 var notes = await store.LoadAsync(projectId, branch.Ref);
                 Scratchpad = notes.Scratchpad;
                 foreach (var task in notes.Tasks) AddTaskModel(task);
-                notesBranch = branch.Ref; CanEditNotes = true; NotesStatus = "Saved locally · associated by branch name";
+                notesBranch = branch.Ref; CanEditNotes = true; NotesStatus = Loc.Get("Notes.Associated");
             }
-            else NotesStatus = "Notes are available for local branches.";
+            else NotesStatus = Loc.Get("Notes.LocalOnly");
             limit = 100;
             await LoadHistoryAsync();
         }
@@ -159,7 +188,7 @@ public partial class GitWorkspaceViewModel(Guid projectId, string projectName, s
         History.Clear();
         foreach (var row in GitGraphLayout.Build(commits)) History.Add(row);
         SelectedCommit = History.FirstOrDefault(r => r.Commit.Id == selected) ?? History.FirstOrDefault();
-        Status = commits.Length == 0 ? "No commits yet" : "Read-only inspection · selecting a branch does not change checkout";
+        Status = commits.Length == 0 ? Loc.Get("Workspace.NoCommitsYet") : Loc.Get("Workspace.ReadOnly");
         OnPropertyChanged(nameof(HistorySummary)); OnPropertyChanged(nameof(HistoryBoundary)); OnPropertyChanged(nameof(HasUnloadedParents)); OnPropertyChanged(nameof(CanLoadMore));
     }
     [RelayCommand] private async Task LoadMoreAsync()

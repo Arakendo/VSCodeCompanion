@@ -1,0 +1,1181 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data xml:space="preserve" name="Action.Editor">
+    <value>Open in editor</value>
+  </data>
+  <data xml:space="preserve" name="Action.VSCode">
+    <value>Open in VS Code</value>
+  </data>
+  <data xml:space="preserve" name="Language.Preview">
+    <value>Arabic preview: window labels and major workflows are translated. Some progress/validation messages, provider diagnostics and Monaco built-in UI remain incomplete. Translation and native RTL review are pending.</value>
+  </data>
+  <data xml:space="preserve" name="Language.Live">
+    <value>Language changes immediately. Save settings to keep it.</value>
+  </data>
+  <data xml:space="preserve" name="Language.System">
+    <value>System default</value>
+  </data>
+  <data xml:space="preserve" name="Language.Title">
+    <value>Language</value>
+  </data>
+  <data xml:space="preserve" name="Library.Loaded">
+    <value>Library loaded</value>
+  </data>
+  <data xml:space="preserve" name="Library.Loading">
+    <value>Loading library...</value>
+  </data>
+  <data xml:space="preserve" name="Library.Results">
+    <value>{0} of {1} projects</value>
+    <comment>{0}: visible count; {1}: total count. Arabic uses a count label to avoid inflecting the noun by number.</comment>
+  </data>
+  <data xml:space="preserve" name="Main.AddProject">
+    <value>Add Project</value>
+  </data>
+  <data xml:space="preserve" name="Main.AllProjects">
+    <value>All Projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.Appearance">
+    <value>Appearance</value>
+  </data>
+  <data xml:space="preserve" name="Main.Browse">
+    <value>Browse</value>
+  </data>
+  <data xml:space="preserve" name="Main.Cancel">
+    <value>Cancel</value>
+  </data>
+  <data xml:space="preserve" name="Main.CancelChecks">
+    <value>Cancel checks</value>
+  </data>
+  <data xml:space="preserve" name="Main.CancelGit">
+    <value>Cancel Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.CheckAllProjects">
+    <value>Check all projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.CheckProjectComponentsAndDependencies">
+    <value>Check project components and dependencies</value>
+  </data>
+  <data xml:space="preserve" name="Main.ClearSearch">
+    <value>Clear search</value>
+  </data>
+  <data xml:space="preserve" name="Main.Copy">
+    <value>Copy</value>
+  </data>
+  <data xml:space="preserve" name="Main.CopyProjectPath">
+    <value>Copy project path</value>
+  </data>
+  <data xml:space="preserve" name="Main.CustomOrder">
+    <value>Custom order</value>
+  </data>
+  <data xml:space="preserve" name="Main.Dependencies">
+    <value>DEPENDENCIES</value>
+  </data>
+  <data xml:space="preserve" name="Main.DiscoveryDepth">
+    <value>Discovery depth</value>
+  </data>
+  <data xml:space="preserve" name="Main.DiscoveryDepthBelowEachSourceFolder010">
+    <value>Discovery depth below each source folder (0–10)</value>
+  </data>
+  <data xml:space="preserve" name="Main.DragFavoritesToReorderOrUseTheArrowButtonsForTheSelectedProject">
+    <value>Drag favorites to reorder, or use the arrow buttons for the selected project.</value>
+  </data>
+  <data xml:space="preserve" name="Main.DragToResizeNavigation">
+    <value>Drag to resize navigation</value>
+  </data>
+  <data xml:space="preserve" name="Main.DragToResizeProjectDetails">
+    <value>Drag to resize project details</value>
+  </data>
+  <data xml:space="preserve" name="Main.Edit">
+    <value>Edit</value>
+  </data>
+  <data xml:space="preserve" name="Main.EditProjectDetails">
+    <value>Edit project details</value>
+  </data>
+  <data xml:space="preserve" name="Main.EditorExecutable">
+    <value>Editor executable</value>
+  </data>
+  <data xml:space="preserve" name="Main.EditorExecutableLeaveBlankToFindVsCodeAutomatically">
+    <value>Editor executable. Leave blank to find VS Code automatically.</value>
+  </data>
+  <data xml:space="preserve" name="Main.ExcludedFolders">
+    <value>Excluded folders</value>
+  </data>
+  <data xml:space="preserve" name="Main.Explorer">
+    <value>Explorer</value>
+  </data>
+  <data xml:space="preserve" name="Main.Favorites">
+    <value>Favorites</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitOverview">
+    <value>Git overview</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitStateFilter">
+    <value>Git state filter</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitStatus">
+    <value>GIT STATUS</value>
+  </data>
+  <data xml:space="preserve" name="Main.GitWorkspace">
+    <value>Git workspace</value>
+  </data>
+  <data xml:space="preserve" name="Main.LaunchSettings">
+    <value>Launch settings</value>
+  </data>
+  <data xml:space="preserve" name="Main.Library">
+    <value>LIBRARY</value>
+  </data>
+  <data xml:space="preserve" name="Main.Logs">
+    <value>Logs</value>
+  </data>
+  <data xml:space="preserve" name="Main.ManageProject">
+    <value>MANAGE PROJECT</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveFavoriteDown">
+    <value>Move favorite down</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveFavoriteUp">
+    <value>Move favorite up</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveSelectedFavoriteDown">
+    <value>Move selected favorite down</value>
+  </data>
+  <data xml:space="preserve" name="Main.MoveSelectedFavoriteUp">
+    <value>Move selected favorite up</value>
+  </data>
+  <data xml:space="preserve" name="Main.Name">
+    <value>NAME</value>
+  </data>
+  <data xml:space="preserve" name="Main.NoMatchingProjects">
+    <value>No matching projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.NotChecked">
+    <value>Not checked</value>
+  </data>
+  <data xml:space="preserve" name="Main.OneAbsolutePathPerLineExclusionsAlsoSkipAutomaticDescendantsManuallyAddedProjectsRemain">
+    <value>One absolute path per line. Exclusions also skip automatic descendants; manually added projects remain.</value>
+  </data>
+  <data xml:space="preserve" name="Main.OneAbsolutePathPerLineRemovingASourceKeepsExistingLibraryEntries">
+    <value>One absolute path per line. Removing a source keeps existing library entries.</value>
+  </data>
+  <data xml:space="preserve" name="Main.OpenLogs">
+    <value>Open logs</value>
+  </data>
+  <data xml:space="preserve" name="Main.PreviewAThemeThenSaveSettingsToKeepIt">
+    <value>Preview a theme, then save settings to keep it.</value>
+  </data>
+  <data xml:space="preserve" name="Main.Projects">
+    <value>Projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshComponentsAndCheckSupportedDependenciesForTheEntireLibraryUsesNugetOrg">
+    <value>Refresh components and check supported dependencies for the entire library (uses NuGet.org)</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshComponentsAndCheckSupportedDependenciesUsesNugetOrg">
+    <value>Refresh components and check supported dependencies (uses NuGet.org)</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshGit">
+    <value>Refresh Git</value>
+  </data>
+  <data xml:space="preserve" name="Main.RefreshProjects">
+    <value>Refresh projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.ResizeNavigationPanel">
+    <value>Resize navigation panel</value>
+  </data>
+  <data xml:space="preserve" name="Main.ResizeProjectDetailsPanel">
+    <value>Resize project details panel</value>
+  </data>
+  <data xml:space="preserve" name="Main.RestoreBackup">
+    <value>Restore backup</value>
+  </data>
+  <data xml:space="preserve" name="Main.Review">
+    <value>Review</value>
+  </data>
+  <data xml:space="preserve" name="Main.ReviewDependencies">
+    <value>Review dependencies</value>
+  </data>
+  <data xml:space="preserve" name="Main.SaveSettingsAndRefresh">
+    <value>Save settings and refresh</value>
+  </data>
+  <data xml:space="preserve" name="Main.SearchByNamePathOrTechnologyCtrlF">
+    <value>Search by name, path, or technology (Ctrl+F)</value>
+  </data>
+  <data xml:space="preserve" name="Main.SearchProjects">
+    <value>Search projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.SelectAProjectToViewItsDetails">
+    <value>Select a project to view its details.</value>
+  </data>
+  <data xml:space="preserve" name="Main.Settings">
+    <value>Settings</value>
+  </data>
+  <data xml:space="preserve" name="Main.SortProjects">
+    <value>Sort projects</value>
+  </data>
+  <data xml:space="preserve" name="Main.SourceFolders">
+    <value>Source folders</value>
+  </data>
+  <data xml:space="preserve" name="Main.Technology">
+    <value>TECHNOLOGY</value>
+  </data>
+  <data xml:space="preserve" name="Main.TechnologyFilter">
+    <value>Technology filter</value>
+  </data>
+  <data xml:space="preserve" name="Main.Terminal">
+    <value>Terminal</value>
+  </data>
+  <data xml:space="preserve" name="Main.TerminalPreference">
+    <value>Terminal preference</value>
+  </data>
+  <data xml:space="preserve" name="Main.Theme">
+    <value>Theme</value>
+  </data>
+  <data xml:space="preserve" name="Main.TryAnotherSearchOrViewAllProjects">
+    <value>Try another search or view All Projects.</value>
+  </data>
+  <data xml:space="preserve" name="Main.View">
+    <value>View</value>
+  </data>
+  <data xml:space="preserve" name="Main.ViewNoticesAndLocalDiagnosticLogs">
+    <value>View notices and local diagnostic logs</value>
+  </data>
+  <data xml:space="preserve" name="Main.ViewProjectComponents">
+    <value>View project components</value>
+  </data>
+  <data xml:space="preserve" name="Option.AllGitStates">
+    <value>All Git states</value>
+  </data>
+  <data xml:space="preserve" name="Option.AllTechnologies">
+    <value>All technologies</value>
+  </data>
+  <data xml:space="preserve" name="Option.Automatic">
+    <value>Automatic</value>
+  </data>
+  <data xml:space="preserve" name="Option.Clean">
+    <value>Clean</value>
+  </data>
+  <data xml:space="preserve" name="Option.Conflicts">
+    <value>Conflicts</value>
+  </data>
+  <data xml:space="preserve" name="Option.Dark">
+    <value>Dark</value>
+  </data>
+  <data xml:space="preserve" name="Option.DetachedHead">
+    <value>Detached HEAD</value>
+  </data>
+  <data xml:space="preserve" name="Option.LastOpened">
+    <value>Last opened</value>
+  </data>
+  <data xml:space="preserve" name="Option.Light">
+    <value>Light</value>
+  </data>
+  <data xml:space="preserve" name="Option.Modified">
+    <value>Modified</value>
+  </data>
+  <data xml:space="preserve" name="Option.Name">
+    <value>Name</value>
+  </data>
+  <data xml:space="preserve" name="Option.NoCommits">
+    <value>No commits</value>
+  </data>
+  <data xml:space="preserve" name="Option.NotRepository">
+    <value>Not a repository</value>
+  </data>
+  <data xml:space="preserve" name="Option.System">
+    <value>System</value>
+  </data>
+  <data xml:space="preserve" name="Option.Unavailable">
+    <value>Unavailable</value>
+  </data>
+  <data xml:space="preserve" name="Option.Untracked">
+    <value>Untracked</value>
+  </data>
+  <data xml:space="preserve" name="Settings.Saved">
+    <value>Settings saved</value>
+  </data>
+  <data name="Project.ComponentsTitle" xml:space="preserve">
+    <value>Components · VSCodeCompanion</value>
+  </data>
+  <data name="Project.ManageTitle" xml:space="preserve">
+    <value>Manage project · VSCodeCompanion</value>
+  </data>
+  <data name="Project.DisplayName" xml:space="preserve">
+    <value>DISPLAY NAME</value>
+  </data>
+  <data name="Project.DisplayNameAccessible" xml:space="preserve">
+    <value>Project display name</value>
+  </data>
+  <data name="Project.SaveName" xml:space="preserve">
+    <value>Save name</value>
+  </data>
+  <data name="Project.LocateFolder" xml:space="preserve">
+    <value>Locate folder</value>
+  </data>
+  <data name="Project.LocateHelp" xml:space="preserve">
+    <value>Update this entry to an existing folder without moving files.</value>
+  </data>
+  <data name="Project.Remove" xml:space="preserve">
+    <value>Remove from library</value>
+  </data>
+  <data name="Project.RemoveHelp" xml:space="preserve">
+    <value>Keeps files. Excludes automatic descendants; manually added descendants remain.</value>
+  </data>
+  <data name="Project.EditHelp" xml:space="preserve">
+    <value>Changes affect this library entry. Project files are not renamed or deleted.</value>
+  </data>
+  <data name="Project.NameSaved" xml:space="preserve">
+    <value>Display name saved</value>
+  </data>
+  <data name="Project.Removed" xml:space="preserve">
+    <value>Removed from library · files unchanged</value>
+  </data>
+  <data name="Project.Missing" xml:space="preserve">
+    <value>Folder missing</value>
+  </data>
+  <data name="Project.Inaccessible" xml:space="preserve">
+    <value>Folder inaccessible</value>
+  </data>
+  <data name="Project.Unchecked" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="Project.Available" xml:space="preserve">
+    <value>Folder available</value>
+  </data>
+  <data name="Project.Uninspected" xml:space="preserve">
+    <value>Not inspected yet</value>
+  </data>
+  <data name="Project.Unopened" xml:space="preserve">
+    <value>Not opened from Companion yet</value>
+  </data>
+  <data name="Project.Mixed" xml:space="preserve">
+    <value>Mixed</value>
+  </data>
+  <data name="Project.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Project.FavoriteRemove" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="Project.FavoriteAdd" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Project.DependenciesUnchecked" xml:space="preserve">
+    <value>Dependencies not checked</value>
+  </data>
+  <data name="Project.ComponentsCount" xml:space="preserve">
+    <value>Components ({0})</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Project.DependencyChecked" xml:space="preserve">
+    <value>Checked {0:g} · May be stale</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Project.ComponentsChecked" xml:space="preserve">
+    <value>Components checked {0:g} · May be stale</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Project.OpenedDate" xml:space="preserve">
+    <value>Last opened {0:g}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.CheckedTime" xml:space="preserve">
+    <value>Checked {0:T}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.Checking" xml:space="preserve">
+    <value>Checking</value>
+  </data>
+  <data name="Git.UntrackedFiles" xml:space="preserve">
+    <value>Untracked files</value>
+  </data>
+  <data name="Git.StagedCount" xml:space="preserve">
+    <value>{0} staged</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.ModifiedCount" xml:space="preserve">
+    <value>{0} modified</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.UntrackedCount" xml:space="preserve">
+    <value>{0} untracked entries</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.ConflictCount" xml:space="preserve">
+    <value>{0} conflicts</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Git.Counts" xml:space="preserve">
+    <value>{0} staged · {1} modified · {2} untracked entries · {3} conflicts</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Logs.Title" xml:space="preserve">
+    <value>Logs · VSCodeCompanion</value>
+  </data>
+  <data name="Logs.Heading" xml:space="preserve">
+    <value>Logs and notices</value>
+  </data>
+  <data name="Logs.Help" xml:space="preserve">
+    <value>Local diagnostics · refresh to load the latest entries</value>
+  </data>
+  <data name="Logs.Refresh" xml:space="preserve">
+    <value>Refresh logs</value>
+  </data>
+  <data name="Logs.Activity" xml:space="preserve">
+    <value>CURRENT ACTIVITY</value>
+  </data>
+  <data name="Logs.Entries" xml:space="preserve">
+    <value>Diagnostic log entries</value>
+  </data>
+  <data name="Logs.Loading" xml:space="preserve">
+    <value>Loading logs...</value>
+  </data>
+  <data name="Logs.ReadFailed" xml:space="preserve">
+    <value>Could not read local logs: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.Locate" xml:space="preserve">
+    <value>Locate {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.FolderFailed" xml:space="preserve">
+    <value>Folder picker could not complete: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.FileFailed" xml:space="preserve">
+    <value>File picker could not complete: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Picker.Editor" xml:space="preserve">
+    <value>Choose editor executable</value>
+  </data>
+  <data name="Picker.Executable" xml:space="preserve">
+    <value>Windows executable</value>
+  </data>
+  <data name="Picker.AddProject" xml:space="preserve">
+    <value>Add a project folder</value>
+  </data>
+  <data name="Clipboard.Unavailable" xml:space="preserve">
+    <value>The clipboard is unavailable.</value>
+  </data>
+  <data name="Clipboard.Copied" xml:space="preserve">
+    <value>Project path copied</value>
+  </data>
+  <data name="Clipboard.Failed" xml:space="preserve">
+    <value>Could not copy the path: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Library.Opened" xml:space="preserve">
+    <value>Opened in {0}</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Library.OpenFailed" xml:space="preserve">
+    <value>Project could not be opened</value>
+  </data>
+  <data name="Library.Relocated" xml:space="preserve">
+    <value>Project location updated · identity and favorites preserved</value>
+  </data>
+  <data name="Library.Scanning" xml:space="preserve">
+    <value>Scanning · {0} projects found</value>
+    <comment>Preserve placeholder indices and format specifiers. Arabic count messages use label/count wording.</comment>
+  </data>
+  <data name="Library.ScanCancelled" xml:space="preserve">
+    <value>Scan cancelled · saved partial results</value>
+  </data>
+  <data name="Library.ScanComplete" xml:space="preserve">
+    <value>Scan complete</value>
+  </data>
+  <data name="Library.Added" xml:space="preserve">
+    <value>Project added</value>
+  </data>
+  <data name="Library.FavoriteSaved" xml:space="preserve">
+    <value>Favorite saved</value>
+  </data>
+  <data name="Library.Recovered" xml:space="preserve">
+    <value>Backup restored · original file preserved</value>
+  </data>
+  <data name="Library.Closing" xml:space="preserve">
+    <value>Closing · waiting for background work</value>
+  </data>
+  <data name="Library.OperationFailed" xml:space="preserve">
+    <value>Operation could not complete</value>
+  </data>
+  <data name="Library.OrderSaved" xml:space="preserve">
+    <value>Favorite order saved</value>
+  </data>
+  <data name="Workspace.Title" xml:space="preserve">
+    <value>Git workspace · VSCodeCompanion</value>
+  </data>
+  <data name="Workspace.CurrentBranch" xml:space="preserve">
+    <value>Currently checked-out branch</value>
+  </data>
+  <data name="Workspace.ToggleHelp" xml:space="preserve">
+    <value>Show or hide branch notes</value>
+  </data>
+  <data name="Workspace.Toggle" xml:space="preserve">
+    <value>Toggle branch notes</value>
+  </data>
+  <data name="Workspace.RefreshRepository" xml:space="preserve">
+    <value>Refresh repository</value>
+  </data>
+  <data name="Workspace.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Workspace.Branches" xml:space="preserve">
+    <value>BRANCHES</value>
+  </data>
+  <data name="Workspace.SearchPlaceholder" xml:space="preserve">
+    <value>Search branches...</value>
+  </data>
+  <data name="Workspace.Search" xml:space="preserve">
+    <value>Search branches</value>
+  </data>
+  <data name="Workspace.CheckedOut" xml:space="preserve">
+    <value>Currently checked out</value>
+  </data>
+  <data name="Workspace.History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Workspace.InspectorHelp" xml:space="preserve">
+    <value>Show or hide commit details</value>
+  </data>
+  <data name="Workspace.Inspector" xml:space="preserve">
+    <value>Toggle commit inspector</value>
+  </data>
+  <data name="Workspace.Graph" xml:space="preserve">
+    <value>Commit graph and history</value>
+  </data>
+  <data name="Workspace.More" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="Workspace.MoreHelp" xml:space="preserve">
+    <value>Load 100 more commits</value>
+  </data>
+  <data name="Workspace.Resize" xml:space="preserve">
+    <value>Resize commit inspector</value>
+  </data>
+  <data name="Workspace.Selected" xml:space="preserve">
+    <value>SELECTED COMMIT</value>
+  </data>
+  <data name="Workspace.Copy" xml:space="preserve">
+    <value>Copy hash</value>
+  </data>
+  <data name="Workspace.CopyHelp" xml:space="preserve">
+    <value>Copy full commit hash</value>
+  </data>
+  <data name="Workspace.BrowseHelp" xml:space="preserve">
+    <value>Browse selected commit files and patch</value>
+  </data>
+  <data name="Workspace.Browse" xml:space="preserve">
+    <value>Browse files</value>
+  </data>
+  <data name="Workspace.DiffHelp" xml:space="preserve">
+    <value>View selected commit changes against its first parent</value>
+  </data>
+  <data name="Workspace.Diff" xml:space="preserve">
+    <value>View diff</value>
+  </data>
+  <data name="Workspace.Compare" xml:space="preserve">
+    <value>Compare</value>
+  </data>
+  <data name="Workspace.CompareHelp" xml:space="preserve">
+    <value>Compare branches or commits</value>
+  </data>
+  <data name="Workspace.Changes" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="Workspace.Mode" xml:space="preserve">
+    <value>Working changes mode</value>
+  </data>
+  <data name="Workspace.File" xml:space="preserve">
+    <value>Changed file</value>
+  </data>
+  <data name="Workspace.Patch" xml:space="preserve">
+    <value>Full patch</value>
+  </data>
+  <data name="Workspace.PatchHelp" xml:space="preserve">
+    <value>Show the complete unified patch instead of the selected file</value>
+  </data>
+  <data name="Workspace.Notes" xml:space="preserve">
+    <value>BRANCH NOTES</value>
+  </data>
+  <data name="Workspace.Tasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="Workspace.EmptyTasks" xml:space="preserve">
+    <value>No tasks yet</value>
+  </data>
+  <data name="Workspace.TaskDone" xml:space="preserve">
+    <value>Task completed</value>
+  </data>
+  <data name="Workspace.TaskText" xml:space="preserve">
+    <value>Task description</value>
+  </data>
+  <data name="Workspace.RemoveTask" xml:space="preserve">
+    <value>Remove task</value>
+  </data>
+  <data name="Workspace.NewTask" xml:space="preserve">
+    <value>New task...</value>
+  </data>
+  <data name="Workspace.NewTaskAccessible" xml:space="preserve">
+    <value>New branch task</value>
+  </data>
+  <data name="Workspace.AddTask" xml:space="preserve">
+    <value>Add task</value>
+  </data>
+  <data name="Workspace.Scratchpad" xml:space="preserve">
+    <value>Scratchpad</value>
+  </data>
+  <data name="Workspace.Ideas" xml:space="preserve">
+    <value>Ideas, decisions and reminders...</value>
+  </data>
+  <data name="Workspace.ScratchpadAccessible" xml:space="preserve">
+    <value>Branch scratchpad</value>
+  </data>
+  <data name="Workspace.SaveHelp" xml:space="preserve">
+    <value>Save notes now (changes also autosave)</value>
+  </data>
+  <data name="Workspace.Save" xml:space="preserve">
+    <value>Save notes</value>
+  </data>
+  <data name="Workspace.PublishHelp" xml:space="preserve">
+    <value>Preview and publish notes to the checked-out branch</value>
+  </data>
+  <data name="Workspace.Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="Workspace.ImportHelp" xml:space="preserve">
+    <value>Preview repository notes before replacing local notes</value>
+  </data>
+  <data name="Workspace.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Workspace.Snapshot" xml:space="preserve">
+    <value>Local snapshot</value>
+  </data>
+  <data name="Notes.Unchecked" xml:space="preserve">
+    <value>Publication not checked</value>
+  </data>
+  <data name="Notes.Imported" xml:space="preserve">
+    <value>Imported and saved locally · recovery copy retained</value>
+  </data>
+  <data name="Notes.ImportedPublication" xml:space="preserve">
+    <value>Imported repository copy · commit state not checked</value>
+  </data>
+  <data name="Workspace.Loading" xml:space="preserve">
+    <value>Loading repository...</value>
+  </data>
+  <data name="Workspace.Local" xml:space="preserve">
+    <value>LOCAL · {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.Remote" xml:space="preserve">
+    <value>REMOTE · {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.BranchCount" xml:space="preserve">
+    <value>Local branches: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.Commits" xml:space="preserve">
+    <value>{0} commits</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Workspace.Continuation" xml:space="preserve">
+    <value>History continues beyond loaded commits</value>
+  </data>
+  <data name="Workspace.Beginning" xml:space="preserve">
+    <value>Beginning of history</value>
+  </data>
+  <data name="Notes.Unsaved" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="Notes.Changed" xml:space="preserve">
+    <value>Local notes changed · review before publishing</value>
+  </data>
+  <data name="Notes.Saving" xml:space="preserve">
+    <value>Saving...</value>
+  </data>
+  <data name="Notes.Saved" xml:space="preserve">
+    <value>Saved locally</value>
+  </data>
+  <data name="Notes.SaveFailed" xml:space="preserve">
+    <value>Save failed: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Notes.Associated" xml:space="preserve">
+    <value>Saved locally · associated by branch name</value>
+  </data>
+  <data name="Notes.LocalOnly" xml:space="preserve">
+    <value>Notes are available for local branches.</value>
+  </data>
+  <data name="Workspace.NoCommitsYet" xml:space="preserve">
+    <value>No commits yet</value>
+  </data>
+  <data name="Workspace.ReadOnly" xml:space="preserve">
+    <value>Read-only inspection · selecting a branch does not change checkout</value>
+  </data>
+  <data name="Workspace.HashCopied" xml:space="preserve">
+    <value>Commit hash copied</value>
+  </data>
+  <data name="Dependency.Title" xml:space="preserve">
+    <value>Dependency health · VSCodeCompanion</value>
+  </data>
+  <data name="Dependency.Heading" xml:space="preserve">
+    <value>NuGet dependency health</value>
+  </data>
+  <data name="Dependency.OnlineHelp" xml:space="preserve">
+    <value>Manual online check: downloads NuGet.org advisories and sends direct package IDs to NuGet.org for stable-version lookups. No project files are uploaded or changed.</value>
+  </data>
+  <data name="Dependency.CoverageHelp" xml:space="preserve">
+    <value>Coverage: discovered .NET projects and their existing resolved snapshots. Imported inputs may make snapshots stale. Updates are latest stable releases, not compatibility or safe-upgrade guarantees.</value>
+  </data>
+  <data name="Dependency.Check" xml:space="preserve">
+    <value>Check dependencies</value>
+  </data>
+  <data name="Dependency.Packages" xml:space="preserve">
+    <value>Resolved NuGet packages</value>
+  </data>
+  <data name="Dependency.Resolved" xml:space="preserve">
+    <value>Resolved:</value>
+  </data>
+  <data name="Dependency.UpdateAvailable" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="Dependency.Direct" xml:space="preserve">
+    <value>Direct</value>
+  </data>
+  <data name="Dependency.Transitive" xml:space="preserve">
+    <value>Transitive</value>
+  </data>
+  <data name="Dependency.Critical" xml:space="preserve">
+    <value>Critical</value>
+  </data>
+  <data name="Dependency.High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Dependency.Moderate" xml:space="preserve">
+    <value>Moderate</value>
+  </data>
+  <data name="Dependency.Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Dependency.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Dependency.Clear" xml:space="preserve">
+    <value>No dependency findings</value>
+  </data>
+  <data name="Dependency.Vulnerable" xml:space="preserve">
+    <value>{0} vulnerable</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.Updates" xml:space="preserve">
+    <value>{0} updates</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.Incomplete" xml:space="preserve">
+    <value>Incomplete</value>
+  </data>
+  <data name="Dependency.Unsupported" xml:space="preserve">
+    <value>Not supported</value>
+  </data>
+  <data name="Dependency.Freshness" xml:space="preserve">
+    <value>Checked {0:g} · feed cache up to 30 minutes</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.Checking" xml:space="preserve">
+    <value>Checking resolved packages against NuGet.org...</value>
+  </data>
+  <data name="Dependency.Empty" xml:space="preserve">
+    <value>No resolved packages found</value>
+  </data>
+  <data name="Dependency.Cancelled" xml:space="preserve">
+    <value>Check cancelled · previous results retained</value>
+  </data>
+  <data name="Dependency.Timeout" xml:space="preserve">
+    <value>Check timed out · previous results retained</value>
+  </data>
+  <data name="Dependency.Failed" xml:space="preserve">
+    <value>Check unavailable: {0}. Previous results retained.</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Dependency.OpenFailed" xml:space="preserve">
+    <value>Could not open advisory: {0}</value>
+    <comment>Preserve placeholder indices and format specifiers; count messages use label/count wording in Arabic.</comment>
+  </data>
+  <data name="Publish.Title" xml:space="preserve">
+    <value>Publish branch notes · VSCodeCompanion</value>
+  </data>
+  <data name="Publish.Heading" xml:space="preserve">
+    <value>Publish branch notes</value>
+  </data>
+  <data name="Publish.Help" xml:space="preserve">
+    <value>Review both copies before writing. Published notes become a working-tree file and may be shared when you commit them. Private local notes are retained.</value>
+  </data>
+  <data name="Publish.Markdown" xml:space="preserve">
+    <value>Markdown to publish</value>
+  </data>
+  <data name="Publish.Existing" xml:space="preserve">
+    <value>Existing repository copy</value>
+  </data>
+  <data name="Publish.Accessible" xml:space="preserve">
+    <value>Markdown publication preview</value>
+  </data>
+  <data name="Dialog.Refresh" xml:space="preserve">
+    <value>Refresh preview</value>
+  </data>
+  <data name="Publish.Action" xml:space="preserve">
+    <value>Publish to repository</value>
+  </data>
+  <data name="Dialog.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Import.Title" xml:space="preserve">
+    <value>Import branch notes · VSCodeCompanion</value>
+  </data>
+  <data name="Import.Heading" xml:space="preserve">
+    <value>Import branch notes</value>
+  </data>
+  <data name="Import.Help" xml:space="preserve">
+    <value>Before: your private local notes. After: notes from the current working tree. Import replaces the local scratchpad and checklist, preserving task IDs. It does not merge the two copies or write to Git.</value>
+  </data>
+  <data name="Import.Action" xml:space="preserve">
+    <value>Replace local notes</value>
+  </data>
+  <data name="Compare.Title" xml:space="preserve">
+    <value>Git comparison · VSCodeCompanion</value>
+  </data>
+  <data name="Compare.Mode" xml:space="preserve">
+    <value>Comparison mode</value>
+  </data>
+  <data name="Compare.Refresh" xml:space="preserve">
+    <value>Compare / Refresh</value>
+  </data>
+  <data name="Compare.FromHelp" xml:space="preserve">
+    <value>From · branch name or commit ID</value>
+  </data>
+  <data name="Compare.ToHelp" xml:space="preserve">
+    <value>To · branch name or commit ID</value>
+  </data>
+  <data name="Compare.From" xml:space="preserve">
+    <value>Compare from</value>
+  </data>
+  <data name="Compare.To" xml:space="preserve">
+    <value>Compare to</value>
+  </data>
+  <data name="Compare.Commits" xml:space="preserve">
+    <value>Commits / branches</value>
+  </data>
+  <data name="Compare.Staged" xml:space="preserve">
+    <value>Staged changes</value>
+  </data>
+  <data name="Compare.Unstaged" xml:space="preserve">
+    <value>Unstaged changes</value>
+  </data>
+  <data name="Compare.Help" xml:space="preserve">
+    <value>Choose a comparison. This window never changes repository files.</value>
+  </data>
+  <data name="Compare.Loading" xml:space="preserve">
+    <value>Loading file comparison…</value>
+  </data>
+  <data name="Compare.Reading" xml:space="preserve">
+    <value>Reading diff...</value>
+  </data>
+  <data name="Compare.Checked" xml:space="preserve">
+    <value>Checked {0:g} · read-only snapshot</value>
+  </data>
+  <data name="Compare.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Publish.NoCopy" xml:space="preserve">
+    <value>No repository copy</value>
+  </data>
+  <data name="Publish.Preparing" xml:space="preserve">
+    <value>Preparing preview...</value>
+  </data>
+  <data name="Publish.Success" xml:space="preserve">
+    <value>Published to working tree · not staged or committed</value>
+  </data>
+  <data name="Publish.Private" xml:space="preserve">
+    <value>Private · no repository copy</value>
+  </data>
+  <data name="Publish.Matches" xml:space="preserve">
+    <value>Published copy matches · commit state not checked</value>
+  </data>
+  <data name="Publish.Differs" xml:space="preserve">
+    <value>Local notes differ from repository copy</value>
+  </data>
+  <data name="Import.Preparing" xml:space="preserve">
+    <value>Preparing import preview…</value>
+  </data>
+  <data name="Import.Direction" xml:space="preserve">
+    <value>Local notes → repository notes</value>
+  </data>
+  <data name="Import.Ready" xml:space="preserve">
+    <value>Repository copy: {0} tasks. Import replaces the local scratchpad and checklist; a recovery copy is retained.</value>
+  </data>
+  <data name="Import.Matches" xml:space="preserve">
+    <value>Local notes already match this repository copy.</value>
+  </data>
+  <data name="Import.Success" xml:space="preserve">
+    <value>Imported and saved locally. Recovery copy retained; repository files were not changed.</value>
+  </data>
+  <data name="Viewer.Fallback" xml:space="preserve">
+    <value>Read-only source fallback</value>
+  </data>
+  <data name="Viewer.Previous" xml:space="preserve">
+    <value>Previous change</value>
+  </data>
+  <data name="Viewer.Next" xml:space="preserve">
+    <value>Next change</value>
+  </data>
+  <data name="Viewer.Toggle" xml:space="preserve">
+    <value>Toggle plain text fallback</value>
+  </data>
+  <data name="Viewer.AssetsMissing" xml:space="preserve">
+    <value>Editor assets missing · plain text</value>
+  </data>
+  <data name="Viewer.WebViewMissing" xml:space="preserve">
+    <value>Monaco unavailable · plain text (WebView2 required)</value>
+  </data>
+  <data name="Viewer.Unavailable" xml:space="preserve">
+    <value>Editor unavailable · plain text</value>
+  </data>
+  <data name="Viewer.Plain" xml:space="preserve">
+    <value>Plain text</value>
+  </data>
+  <data name="Viewer.Loading" xml:space="preserve">
+    <value>Loading Monaco…</value>
+  </data>
+  <data name="Viewer.Inline" xml:space="preserve">
+    <value> · inline: − before / + after</value>
+  </data>
+  <data name="Viewer.Sides" xml:space="preserve">
+    <value> · Before ← → After</value>
+  </data>
+  <data name="Viewer.NoPreview" xml:space="preserve">
+    <value> · preview unavailable</value>
+  </data>
+  <data name="Viewer.Patch" xml:space="preserve">
+    <value> · patch context · + added / − removed</value>
+  </data>
+  <data name="Viewer.File" xml:space="preserve">
+    <value> · read-only file</value>
+  </data>
+  <data name="Viewer.BeforeAfter" xml:space="preserve">
+    <value>BEFORE
+{0}
+
+AFTER
+{1}</value>
+  </data>
+  <data name="Overview.Title" xml:space="preserve">
+    <value>Git overview · VSCodeCompanion</value>
+  </data>
+  <data name="Overview.Refresh" xml:space="preserve">
+    <value>Refresh overview</value>
+  </data>
+  <data name="Overview.Help" xml:space="preserve">
+    <value>Upstream comparison uses local history. No fetch or repository changes are performed.</value>
+  </data>
+  <data name="Overview.Staged" xml:space="preserve">
+    <value>staged</value>
+  </data>
+  <data name="Overview.Modified" xml:space="preserve">
+    <value>modified</value>
+  </data>
+  <data name="Overview.Untracked" xml:space="preserve">
+    <value>untracked</value>
+  </data>
+  <data name="Overview.Conflicts" xml:space="preserve">
+    <value>conflicts</value>
+  </data>
+  <data name="Overview.Files" xml:space="preserve">
+    <value>Changed files</value>
+  </data>
+  <data name="Overview.NoChanges" xml:space="preserve">
+    <value>No changed files</value>
+  </data>
+  <data name="Overview.FilesAccessible" xml:space="preserve">
+    <value>Changed Git files</value>
+  </data>
+  <data name="Overview.Commits" xml:space="preserve">
+    <value>Recent commits (30)</value>
+  </data>
+  <data name="Overview.CommitsAccessible" xml:space="preserve">
+    <value>Recent Git commits</value>
+  </data>
+  <data name="Overview.Reading" xml:space="preserve">
+    <value>Reading local Git status and history...</value>
+  </data>
+  <data name="Overview.Updated" xml:space="preserve">
+    <value>Overview updated</value>
+  </data>
+  <data name="Overview.Partial" xml:space="preserve">
+    <value>Overview updated · partial results</value>
+  </data>
+  <data name="Overview.Cancelled" xml:space="preserve">
+    <value>Cancelled · previous results retained</value>
+  </data>
+  <data name="Overview.Failed" xml:space="preserve">
+    <value>{0} Previous results, if any, are retained.</value>
+  </data>
+  <data name="Overview.Checked" xml:space="preserve">
+    <value>Checked {0:g}</value>
+  </data>
+  <data name="Overview.UnknownBranch" xml:space="preserve">
+    <value>Unknown branch</value>
+  </data>
+  <data name="Overview.Detached" xml:space="preserve">
+    <value>Detached HEAD · no branch upstream</value>
+  </data>
+  <data name="Overview.NoUpstream" xml:space="preserve">
+    <value>No upstream configured</value>
+  </data>
+  <data name="Overview.Sync" xml:space="preserve">
+    <value>{0} · {1} ahead · {2} behind</value>
+  </data>
+  <data name="Overview.SyncUnavailable" xml:space="preserve">
+    <value>{0} · comparison unavailable</value>
+  </data>
+  <data name="Overview.NoLatest" xml:space="preserve">
+    <value>Latest commit unavailable</value>
+  </data>
+  <data name="Change.Conflict" xml:space="preserve">
+    <value>Conflict</value>
+  </data>
+  <data name="Change.States" xml:space="preserve">
+    <value>Index: {0} · Working tree: {1}</value>
+  </data>
+  <data name="Change.Unchanged" xml:space="preserve">
+    <value>unchanged</value>
+  </data>
+  <data name="Change.Modified" xml:space="preserve">
+    <value>modified</value>
+  </data>
+  <data name="Change.Added" xml:space="preserve">
+    <value>added</value>
+  </data>
+  <data name="Change.Deleted" xml:space="preserve">
+    <value>deleted</value>
+  </data>
+  <data name="Change.Renamed" xml:space="preserve">
+    <value>renamed</value>
+  </data>
+  <data name="Change.Copied" xml:space="preserve">
+    <value>copied</value>
+  </data>
+  <data name="Change.Type" xml:space="preserve">
+    <value>type changed</value>
+  </data>
+  <data name="Files.Title" xml:space="preserve">
+    <value>Commit files · VSCodeCompanion</value>
+  </data>
+  <data name="Files.Up" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="Files.Patch" xml:space="preserve">
+    <value>View commit patch</value>
+  </data>
+  <data name="Files.Accessible" xml:space="preserve">
+    <value>Files at selected commit</value>
+  </data>
+  <data name="Files.Open" xml:space="preserve">
+    <value>Open selected</value>
+  </data>
+  <data name="Files.Help" xml:space="preserve">
+    <value>Select a file and Open to preview its saved contents.</value>
+  </data>
+  <data name="Files.Snapshot" xml:space="preserve">
+    <value>Read-only commit snapshot</value>
+  </data>
+  <data name="Files.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Files.ReadOnly" xml:space="preserve">
+    <value>Read-only snapshot · UTF-8 preview · no checkout performed</value>
+  </data>
+  <data name="Files.Unavailable" xml:space="preserve">
+    <value>Preview unavailable. {0}</value>
+  </data>
+  <data name="Files.Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Files.LoadingPatch" xml:space="preserve">
+    <value>Loading patch...</value>
+  </data>
+  <data name="Files.PatchTitle" xml:space="preserve">
+    <value>Commit patch · compared with first parent (root: empty tree)</value>
+  </data>
+  <data name="Files.Submodule" xml:space="preserve">
+    <value>{0} (submodule)</value>
+  </data>
+  <data name="Files.Symlink" xml:space="preserve">
+    <value>{0} (symlink)</value>
+  </data>
+  <data name="Progress.Checking" xml:space="preserve">
+    <value>Checking {0}/{1} · {2}</value>
+  </data>
+  <data name="Progress.CheckTimeout" xml:space="preserve">
+    <value>{0}: dependency check timed out. Previous results retained and may be stale.</value>
+  </data>
+  <data name="Progress.CheckFailed" xml:space="preserve">
+    <value>{0}: {1}. Previous results retained and may be stale.</value>
+  </data>
+  <data name="Progress.Checked" xml:space="preserve">
+    <value>Checked {0}/{1} projects</value>
+  </data>
+  <data name="Progress.Failures" xml:space="preserve">
+    <value> · {0} failed (see Logs)</value>
+  </data>
+  <data name="Progress.Cancelled" xml:space="preserve">
+    <value>Checks cancelled · {0}/{1} completed · previous results retained</value>
+  </data>
+  <data name="Progress.GitCurrent" xml:space="preserve">
+    <value>Git status up to date</value>
+  </data>
+  <data name="Progress.GitChecking" xml:space="preserve">
+    <value>Checking Git · {0}/{1}</value>
+  </data>
+  <data name="Progress.GitUpdated" xml:space="preserve">
+    <value>Git status updated</value>
+  </data>
+  <data name="Progress.GitCancelled" xml:space="preserve">
+    <value>Git refresh cancelled</value>
+  </data>
+  <data name="Progress.GitFailed" xml:space="preserve">
+    <value>Git refresh failed: {0}</value>
+  </data>
+  <data name="Progress.OpenedNotSaved" xml:space="preserve">
+    <value>Opened in {0}, but the last-opened time could not be saved: {1}</value>
+  </data>
+  <data name="Validation.DepthInteger" xml:space="preserve">
+    <value>Discovery depth must be a whole number.</value>
+  </data>
+  <data name="Validation.DepthRange" xml:space="preserve">
+    <value>Discovery depth must be between 0 and 10.</value>
+  </data>
+  <data name="Validation.DependencyReader" xml:space="preserve">
+    <value>Dependency checker unavailable.</value>
+  </data>
+  <data name="Validation.ImportStore" xml:space="preserve">
+    <value>This notes store does not support recoverable imports.</value>
+  </data>
+  <data name="Validation.ImportChanged" xml:space="preserve">
+    <value>Local branch notes changed after preview. Reopen import.</value>
+  </data>
+  <data name="Viewer.SourceAccessible" xml:space="preserve">
+    <value>Read-only source viewer</value>
+  </data>
+  <data name="Viewer.BeforeAccessible" xml:space="preserve">
+    <value>Before · read-only file</value>
+  </data>
+  <data name="Viewer.AfterAccessible" xml:space="preserve">
+    <value>After · read-only file</value>
+  </data>
+</root>

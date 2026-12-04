@@ -1,6 +1,7 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/basic-languages/monaco.contribution.js';
 import { patchLines } from './patch.mjs';
+import { viewerLabels } from './labels.mjs';
 const workerUrl = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
 globalThis.MonacoEnvironment = { getWorker: () => new Worker(workerUrl) };
 monaco.editor.defineTheme('companion', { base:'vs-dark', inherit:true, rules:[], colors:{'editor.background':'#17191d','editorLineNumber.foreground':'#8b90a2','editor.selectionBackground':'#454b7a','editorGutter.background':'#17191d','diffEditor.insertedLineBackground':'#163c2b88','diffEditor.removedLineBackground':'#56273088','diffEditor.insertedTextBackground':'#29865877','diffEditor.removedTextBackground':'#b3405077'} });
@@ -15,7 +16,17 @@ const resize = new ResizeObserver(() => { if(isDiff) editor.updateOptions({rende
 resize.observe(document.getElementById('editor'));
 let original, model, decorations = editor.createDecorationsCollection(), hunks = [];
 window.companion = {
-  setDocument: ({text, name, patch, diff = false, before, after}) => {
+  setLabels: ({labels, language}) => {
+    const localized = viewerLabels(labels);
+    document.documentElement.lang = language === 'ar' ? 'ar' : 'en';
+    document.getElementById('editor').setAttribute('aria-label', localized.viewer);
+    editor.updateOptions(isDiff ? {originalAriaLabel: localized.before, modifiedAriaLabel: localized.after} : {ariaLabel: localized.viewer});
+  },
+  setDocument: ({text, name, patch, diff = false, before, after, labels, language: uiLanguage}) => {
+    const localized = viewerLabels(labels);
+    document.documentElement.lang = uiLanguage === 'ar' ? 'ar' : 'en';
+    document.documentElement.dir = 'ltr';
+    document.getElementById('editor').setAttribute('aria-label', localized.viewer);
     editor.setModel(null); model?.dispose(); original?.dispose(); model = original = undefined;
     if (diff !== isDiff) {
       editor.dispose(); isDiff = diff;
@@ -23,10 +34,11 @@ window.companion = {
         ...options, originalEditable:false, renderSideBySide:document.getElementById('editor').clientWidth >= 700, useInlineViewWhenSpaceIsLimited:false,
         renderSideBySideInlineBreakpoint:700, renderMarginRevertIcon:false, renderGutterMenu:false,
         renderIndicators:true, ignoreTrimWhitespace:false, enableSplitViewResizing:true, maxComputationTime:3000,
-        originalAriaLabel:'Before · read-only file', modifiedAriaLabel:'After · read-only file'
+        originalAriaLabel:localized.before, modifiedAriaLabel:localized.after
       }) : monaco.editor.create(document.getElementById('editor'), options);
       decorations = diff ? null : editor.createDecorationsCollection();
     }
+    editor.updateOptions(diff ? { originalAriaLabel:localized.before, modifiedAriaLabel:localized.after } : { ariaLabel:localized.viewer });
     const language = patch ? 'plaintext' : /\.(csproj|props|targets|axaml|xaml)$/i.test(name) ? 'xml' : (monaco.languages.getLanguages().find(l => l.extensions?.some(e => name.toLowerCase().endsWith(e)))?.id ?? 'plaintext');
     if (diff) {
       original = monaco.editor.createModel(before, language);

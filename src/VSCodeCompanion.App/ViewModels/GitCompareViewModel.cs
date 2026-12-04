@@ -1,9 +1,10 @@
+using VSCodeCompanion.App.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VSCodeCompanion.Core;
 using System.Collections.ObjectModel;
 namespace VSCodeCompanion.App.ViewModels;
-public partial class GitCompareViewModel(string repository, IGitComparisonReader reader, bool workingOnly = false) : ObservableObject
+public partial class GitCompareViewModel(string repository, IGitComparisonReader reader, bool workingOnly = false) : LocalizedViewModel
 {
     public string Repository => repository;
     public string[] Modes { get; } = workingOnly ? ["Staged changes", "Unstaged changes"] : ["Commits / branches", "Staged changes", "Unstaged changes"];
@@ -11,7 +12,7 @@ public partial class GitCompareViewModel(string repository, IGitComparisonReader
     [ObservableProperty] private string from = "HEAD";
     [ObservableProperty] private string to = "HEAD";
     [ObservableProperty] private bool isBusy;
-    [ObservableProperty] private string status = "Choose a comparison. This window never changes repository files.";
+    [ObservableProperty] private string status = Loc.Get("Compare.Help");
     [ObservableProperty] private string context = "";
     [ObservableProperty] private string patch = "";
     public ObservableCollection<GitChangedFile> Files { get; } = [];
@@ -30,7 +31,7 @@ public partial class GitCompareViewModel(string repository, IGitComparisonReader
         fileCancellation?.Cancel(); FileDiff = null; FileStatus = "";
         if (file is null || reader is not IGitDiffContentReader content) return;
         using var source = new CancellationTokenSource(); fileCancellation = source;
-        FileStatus = "Loading file comparison…";
+        FileStatus = Loc.Get("Compare.Loading");
         try
         {
             var result = await content.ReadDiffAsync(root, file, source.Token);
@@ -51,7 +52,7 @@ public partial class GitCompareViewModel(string repository, IGitComparisonReader
     {
         if (IsBusy) return;
         using var source = new CancellationTokenSource(); cancellation = source; IsBusy = true;
-        ClearFiles(); Patch = ""; Context = ""; Status = "Reading diff...";
+        ClearFiles(); Patch = ""; Context = ""; Status = Loc.Get("Compare.Reading");
         try
         {
             var kind = Mode == "Commits / branches" ? GitDiffKind.Commits : Mode == "Staged changes" ? GitDiffKind.Staged : GitDiffKind.Unstaged;
@@ -60,10 +61,10 @@ public partial class GitCompareViewModel(string repository, IGitComparisonReader
             root = result.Root;
             foreach (var file in result.Files) Files.Add(file);
             SelectedFile = Files.FirstOrDefault();
-            Status = $"Checked {DateTimeOffset.Now:g} · read-only snapshot";
+            Status = Loc.Format("Compare.Checked", DateTimeOffset.Now);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or FormatException or TimeoutException or OperationCanceledException or System.ComponentModel.Win32Exception)
-        { Status = ex is OperationCanceledException ? "Cancelled" : ex.Message; }
+        { Status = ex is OperationCanceledException ? Loc.Get("Compare.Cancelled") : ex.Message; }
         finally { cancellation = null; IsBusy = false; }
     }
 }

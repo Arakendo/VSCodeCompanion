@@ -1,31 +1,32 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:icons="using:VSCodeCompanion.App.Controls"
         xmlns:vm="using:VSCodeCompanion.App.ViewModels"
         x:Class="VSCodeCompanion.App.Views.LogsWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Logs · VSCodeCompanion" Width="760" Height="560" MinWidth="480" MinHeight="360"
-        WindowStartupLocation="CenterOwner">
+        Title="{l:Text Key=Logs.Title, IncludeVersion=True}" Width="760" Height="560" MinWidth="480" MinHeight="360"
+        FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
   <Grid RowDefinitions="Auto,Auto,*" Margin="20">
     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,16">
-      <StackPanel Spacing="4">
-        <TextBlock Text="Logs and notices" FontSize="22" FontWeight="SemiBold" />
-        <TextBlock Text="Local diagnostics · refresh to load the latest entries" Classes="muted" />
+      <StackPanel Spacing="4" Margin="0,0,12,0">
+        <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Logs.Heading}" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Logs.Help}" Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
-      <Button Grid.Column="1" Content="Refresh logs" Click="RefreshClick" />
+      <Button Grid.Column="1" ToolTip.Tip="{l:Text Key=Logs.Refresh}" AutomationProperties.Name="{l:Text Key=Logs.Refresh}" Click="RefreshClick"><icons:LucideIcon Kind="refresh-cw" /></Button>
     </Grid>
     <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" CornerRadius="6" Padding="12" Margin="0,0,0,12">
       <StackPanel Spacing="8">
-        <TextBlock Text="CURRENT ACTIVITY" Classes="label" />
-        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
-        <TextBlock Text="{Binding GitProgress}" Classes="muted" TextWrapping="Wrap" />
+        <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Logs.Activity}" Classes="label" />
+        <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+        <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding GitProgress}" Classes="muted" TextWrapping="Wrap" />
         <ScrollViewer MaxHeight="130" IsVisible="{Binding HasNotice}">
           <SelectableTextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
         </ScrollViewer>
-        <Button Content="Restore backup" Command="{Binding RecoverBackupCommand}" IsVisible="{Binding CanRecover}" IsEnabled="{Binding !IsBusy}" />
+        <Button Content="{l:Text Key=Main.RestoreBackup}" Command="{Binding RecoverBackupCommand}" IsVisible="{Binding CanRecover}" IsEnabled="{Binding !IsBusy}" />
       </StackPanel>
     </Border>
     <TextBox Grid.Row="2" x:Name="LogText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
-             FontFamily="Consolas" FontSize="12" AutomationProperties.Name="Diagnostic log entries"
-             ScrollViewer.VerticalScrollBarVisibility="Auto" Text="Loading logs..." />
+             FontFamily="Consolas" FontSize="12" AutomationProperties.Name="{l:Text Key=Logs.Entries}"
+             ScrollViewer.VerticalScrollBarVisibility="Auto" Text="{l:Text Key=Logs.Loading}" />
   </Grid>
 </Window>

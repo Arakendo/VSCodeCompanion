@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:core="using:VSCodeCompanion.Core" xmlns:icons="using:VSCodeCompanion.App.Controls"
+ xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:core="using:VSCodeCompanion.Core" xmlns:icons="using:VSCodeCompanion.App.Controls"
  x:Class="VSCodeCompanion.App.Views.GitWorkspaceWindow" x:DataType="vm:GitWorkspaceViewModel"
- Title="Git workspace · VSCodeCompanion" Width="1200" Height="760" MinWidth="960" MinHeight="560" WindowStartupLocation="CenterOwner">
+ Title="{l:Text Key=Workspace.Title, IncludeVersion=True}" Width="1200" Height="760" MinWidth="960" MinHeight="560" FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
+ <Window.Resources><l:OptionConverter x:Key="ModeLabel" /></Window.Resources>
  <Window.Styles>
   <Style Selector="TabItem"><Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="8,6"/></Style>
   <Style Selector="TextBox:not(:focus)"><Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/></Style>
@@ -9,20 +10,20 @@
  <Grid RowDefinitions="Auto,*,Auto">
   <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,16">
    <Grid ColumnDefinitions="*,Auto">
-    <StackPanel Spacing="6"><TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold"/><StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock Text="{Binding Current}" FontWeight="SemiBold" ToolTip.Tip="Currently checked-out branch"/><TextBlock Text="{Binding DirectoryPath}" Classes="muted" FontSize="12" VerticalAlignment="Center"/></StackPanel></StackPanel>
-    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Button Click="ToggleNotesClick" ToolTip.Tip="Show or hide branch notes" AutomationProperties.Name="Toggle branch notes" Padding="9"><icons:LucideIcon Kind="folders"/></Button><Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" Padding="9" ToolTip.Tip="Refresh repository"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw"/><TextBlock Text="Refresh"/></StackPanel></Button></StackPanel>
+    <StackPanel Spacing="6"><TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold"/><StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Current}" FontWeight="SemiBold" ToolTip.Tip="{l:Text Key=Workspace.CurrentBranch}"/><TextBlock Text="{Binding DirectoryPath}" Classes="muted" FontSize="12" VerticalAlignment="Center"/></StackPanel></StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Button Click="ToggleNotesClick" ToolTip.Tip="{l:Text Key=Workspace.ToggleHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Toggle}" Padding="9"><icons:LucideIcon Kind="folders"/></Button><Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" Padding="9" AutomationProperties.Name="{l:Text Key=Workspace.RefreshRepository}" ToolTip.Tip="{l:Text Key=Workspace.RefreshRepository}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw"/></StackPanel></Button></StackPanel>
    </Grid>
   </Border>
   <Grid x:Name="WorkspaceGrid" Grid.Row="1" Margin="8,8,8,0">
    <Grid.ColumnDefinitions><ColumnDefinition Width="240" MinWidth="180"/><ColumnDefinition Width="4"/><ColumnDefinition Width="*" MinWidth="280"/><ColumnDefinition Width="4"/><ColumnDefinition Width="300" MinWidth="240"/></Grid.ColumnDefinitions>
    <Border Background="{DynamicResource PanelBrush}" Padding="12" CornerRadius="6"><Grid RowDefinitions="Auto,Auto,*,Auto" IsEnabled="{Binding !IsBusy}">
-    <TextBlock Text="BRANCHES" Classes="label" Margin="0,0,0,10"/>
-    <TextBox Grid.Row="1" Text="{Binding Search}" PlaceholderText="Search branches..." AutomationProperties.Name="Search branches"/>
+    <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Branches}" Classes="label" Margin="0,0,0,10"/>
+    <TextBox Grid.Row="1" Text="{Binding Search}" PlaceholderText="{l:Text Key=Workspace.SearchPlaceholder}" AutomationProperties.Name="{l:Text Key=Workspace.Search}"/>
     <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Margin="0,10">
      <StackPanel Spacing="8">
-      <TextBlock Text="{Binding LocalHeading}" Classes="muted" FontSize="12"/>
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding LocalHeading}" Classes="muted" FontSize="12"/>
       <ListBox x:Name="LocalBranchList" ItemsSource="{Binding LocalBranches}" SelectedItem="{Binding SelectedBranch, Mode=OneWay}" SelectionChanged="BranchSelectionChanged" Background="Transparent" BorderThickness="0">
-       <ListBox.ItemTemplate><DataTemplate x:DataType="core:RepositoryBranch"><Grid ColumnDefinitions="Auto,*,Auto"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock Grid.Column="1" Text="{Binding Name}" Margin="6,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ref}"/><icons:LucideIcon Grid.Column="2" Kind="circle-check" Width="13" Height="13" IsVisible="{Binding IsCurrent}" ToolTip.Tip="Currently checked out"/></Grid></DataTemplate></ListBox.ItemTemplate>
+       <ListBox.ItemTemplate><DataTemplate x:DataType="core:RepositoryBranch"><Grid ColumnDefinitions="Auto,*,Auto"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock Grid.Column="1" Text="{Binding Name}" Margin="6,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ref}"/><icons:LucideIcon Grid.Column="2" Kind="circle-check" Width="13" Height="13" IsVisible="{Binding IsCurrent}" ToolTip.Tip="{l:Text Key=Workspace.CheckedOut}"/></Grid></DataTemplate></ListBox.ItemTemplate>
       </ListBox>
       <Expander Header="{Binding RemoteHeading}" HorizontalAlignment="Stretch">
        <ListBox x:Name="RemoteBranchList" ItemsSource="{Binding RemoteBranches}" SelectedItem="{Binding SelectedBranch, Mode=OneWay}" SelectionChanged="BranchSelectionChanged" Background="Transparent" BorderThickness="0">
@@ -31,69 +32,69 @@
       </Expander>
      </StackPanel>
     </ScrollViewer>
-    <TextBlock Grid.Row="3" Text="{Binding BranchSummary}" Classes="muted" FontSize="12"/>
+    <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Row="3" Text="{Binding BranchSummary}" Classes="muted" FontSize="12"/>
    </Grid></Border>
    <GridSplitter Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"/>
    <TabControl Grid.Column="2" Margin="8,0" x:Name="WorkspaceTabs">
-   <TabItem Header="History">
+   <TabItem Header="{l:Text Key=Workspace.History}">
    <Grid x:Name="HistoryPanel" Margin="0,8,0,0">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="80"/><RowDefinition Height="4"/><RowDefinition Height="180"/></Grid.RowDefinitions>
     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"><TextBlock Text="{Binding InspectedBranch}" Classes="muted"/><TextBlock Grid.Column="1" Text="{Binding HistorySummary}" Classes="muted" FontSize="12" Margin="8,0"/></Grid>
-     <Button Grid.Column="1" Click="ToggleInspectorClick" Padding="8" VerticalAlignment="Top" ToolTip.Tip="Show or hide commit details" AutomationProperties.Name="Toggle commit inspector"><icons:LucideIcon Kind="info"/></Button>
+     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"><TextBlock Text="{Binding InspectedBranch}" Classes="muted"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Column="1" Text="{Binding HistorySummary}" Classes="muted" FontSize="12" Margin="8,0"/></Grid>
+     <Button Grid.Column="1" Click="ToggleInspectorClick" Padding="8" VerticalAlignment="Top" ToolTip.Tip="{l:Text Key=Workspace.InspectorHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Inspector}"><icons:LucideIcon Kind="info"/></Button>
     </Grid>
     <Grid x:Name="HistoryArea" Grid.Row="1" RowDefinitions="Auto,Auto">
-    <ListBox x:Name="HistoryList" ItemsSource="{Binding History}" SelectedItem="{Binding SelectedCommit}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Commit graph and history" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+    <ListBox x:Name="HistoryList" ItemsSource="{Binding History}" SelectedItem="{Binding SelectedCommit}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:Text Key=Workspace.Graph}" ScrollViewer.HorizontalScrollBarVisibility="Auto">
      <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/></Style></ListBox.Styles>
      <ListBox.ItemTemplate><DataTemplate x:DataType="core:GraphRow"><Grid ColumnDefinitions="Auto,*" Height="56"><icons:GitGraphCell Row="{Binding}" HorizontalAlignment="Left"/><StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="6,0"><TextBlock Text="{Binding Commit.Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="550" ToolTip.Tip="{Binding Commit.Subject}"/><TextBlock Text="{Binding Commit.Byline}" FontSize="11" Classes="muted" TextTrimming="CharacterEllipsis" MaxWidth="550" ToolTip.Tip="{Binding Commit.Date}"/></StackPanel></Grid></DataTemplate></ListBox.ItemTemplate>
     </ListBox>
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8"><StackPanel Spacing="3"><TextBlock Text="{Binding HistoryBoundary}" FontSize="11" Classes="muted"/></StackPanel><Button Grid.Column="1" Content="Load more" Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}" ToolTip.Tip="Load 100 more commits"/></Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8"><StackPanel Spacing="3"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding HistoryBoundary}" FontSize="11" Classes="muted"/></StackPanel><Button Grid.Column="1" Content="{l:Text Key=Workspace.More}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}" ToolTip.Tip="{l:Text Key=Workspace.MoreHelp}"/></Grid>
     </Grid>
-    <GridSplitter x:Name="InspectorSplitter" Grid.Row="2" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="{DynamicResource LineBrush}" AutomationProperties.Name="Resize commit inspector"/>
+    <GridSplitter x:Name="InspectorSplitter" Grid.Row="2" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="{DynamicResource LineBrush}" AutomationProperties.Name="{l:Text Key=Workspace.Resize}"/>
     <ScrollViewer x:Name="CommitInspector" Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel Spacing="8" Margin="0,12,0,0"><TextBlock Text="SELECTED COMMIT" Classes="label"/><TextBlock Text="{Binding SelectedCommit.Commit.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-      <StackPanel Orientation="Horizontal" Spacing="8"><SelectableTextBlock Text="{Binding SelectedCommit.Commit.ShortId}" ToolTip.Tip="{Binding SelectedCommit.Commit.Id}" FontSize="12" VerticalAlignment="Center"/><Button Content="Copy hash" Click="CopyCommitClick" Padding="6,3" ToolTip.Tip="Copy full commit hash"/></StackPanel>
+     <StackPanel Spacing="8" Margin="0,12,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Selected}" Classes="label"/><TextBlock Text="{Binding SelectedCommit.Commit.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <StackPanel Orientation="Horizontal" Spacing="8"><SelectableTextBlock Text="{Binding SelectedCommit.Commit.ShortId}" ToolTip.Tip="{Binding SelectedCommit.Commit.Id}" FontSize="12" VerticalAlignment="Center"/><Button Content="{l:Text Key=Workspace.Copy}" Click="CopyCommitClick" Padding="6,3" ToolTip.Tip="{l:Text Key=Workspace.CopyHelp}"/></StackPanel>
       <TextBlock Text="{Binding SelectedCommit.Commit.AuthorDate}" Classes="muted" FontSize="12" TextWrapping="Wrap" ToolTip.Tip="{Binding SelectedCommit.Commit.Date}"/>
-      <WrapPanel><Button Click="BrowseCommitClick" Margin="0,0,6,4" Padding="8" ToolTip.Tip="Browse selected commit files and patch"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="folder-open"/><TextBlock Text="Browse files"/></StackPanel></Button><Button Click="ViewDiffClick" Margin="0,0,6,4" Padding="8" ToolTip.Tip="View selected commit changes against its first parent"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="git-branch"/><TextBlock Text="View diff"/></StackPanel></Button><Button Content="Compare" Click="CompareClick" Padding="8" Margin="0,0,0,4" ToolTip.Tip="Compare branches or commits"/></WrapPanel>
+      <WrapPanel><Button Click="BrowseCommitClick" Margin="0,0,6,4" Padding="8" ToolTip.Tip="{l:Text Key=Workspace.BrowseHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="folder-open"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Browse}"/></StackPanel></Button><Button Click="ViewDiffClick" Margin="0,0,6,4" Padding="8" ToolTip.Tip="{l:Text Key=Workspace.DiffHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="git-branch"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Diff}"/></StackPanel></Button><Button Content="{l:Text Key=Workspace.Compare}" Click="CompareClick" Padding="8" Margin="0,0,0,4" ToolTip.Tip="{l:Text Key=Workspace.CompareHelp}"/></WrapPanel>
      </StackPanel>
     </ScrollViewer>
    </Grid>
    </TabItem>
-   <TabItem Header="Changes">
+   <TabItem Header="{l:Text Key=Workspace.Changes}">
     <Grid x:Name="ChangesPanel" x:DataType="vm:GitCompareViewModel" RowDefinitions="Auto,Auto,*,Auto" Margin="0,8">
-     <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding !IsBusy}"><ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="Working changes mode"/><Button Grid.Column="1" Content="Refresh" Command="{Binding CompareCommand}" Margin="6,0,0,0"/></Grid>
+     <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding !IsBusy}"><ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="{l:Text Key=Workspace.Mode}"><ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}"><TextBlock.Text><MultiBinding Converter="{StaticResource ModeLabel}"><Binding/><ReflectionBinding Source="{x:Static l:Loc.Source}" Path="Revision"/></MultiBinding></TextBlock.Text></TextBlock></DataTemplate></ComboBox.ItemTemplate></ComboBox><Button Grid.Column="1" Content="{l:Text Key=Workspace.Refresh}" Command="{Binding CompareCommand}" Margin="6,0,0,0"/></Grid>
      <TextBlock Grid.Row="1" Text="{Binding Context}" TextWrapping="Wrap" Classes="muted" FontSize="11" Margin="0,8"/>
      <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*">
     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-     <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" HorizontalAlignment="Stretch" AutomationProperties.Name="Changed file">
+     <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:Text Key=Workspace.File}">
       <ComboBox.ItemTemplate><DataTemplate x:DataType="core:GitChangedFile"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}"/></DataTemplate></ComboBox.ItemTemplate>
      </ComboBox>
-     <CheckBox Grid.Column="1" IsChecked="{Binding ShowPatch}" Content="Full patch" Margin="8,0" ToolTip.Tip="Show the complete unified patch instead of the selected file"/>
+     <CheckBox Grid.Column="1" IsChecked="{Binding ShowPatch}" Content="{l:Text Key=Workspace.Patch}" Margin="8,0" ToolTip.Tip="{l:Text Key=Workspace.PatchHelp}"/>
     </Grid>
     <TextBlock Grid.Row="1" Text="{Binding FileStatus}" TextWrapping="Wrap" FontSize="11" Margin="0,0,0,6"/>
     <icons:CodeViewer Grid.Row="2" Text="{Binding Patch, Mode=OneWay}" Diff="{Binding CurrentDiff}"/>
    </Grid>
-     <StackPanel Grid.Row="3" Spacing="4" Margin="0,8"><TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="11"/><Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/></StackPanel>
+     <StackPanel Grid.Row="3" Spacing="4" Margin="0,8"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Status}" TextWrapping="Wrap" FontSize="11"/><Button Content="{l:Text Key=Main.Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"/></StackPanel>
     </Grid>
    </TabItem>
    </TabControl>
    <GridSplitter x:Name="NotesSplitter" Grid.Column="3" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"/>
    <Border x:Name="NotesSurface" Grid.Column="4" Background="{DynamicResource PanelBrush}" Padding="12" CornerRadius="6"><Grid x:Name="NotesPanel" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto" Margin="0" IsEnabled="{Binding !IsBusy}">
-    <TextBlock Text="BRANCH NOTES" Classes="label"/>
+    <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Notes}" Classes="label"/>
     <TextBlock Grid.Row="1" Text="{Binding InspectedBranch}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8"/>
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,4"><TextBlock Text="Tasks" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding TaskSummary}" Classes="muted"/></Grid>
-    <Grid Grid.Row="4"><TextBlock Text="No tasks yet" IsVisible="{Binding NoTasks}" Classes="muted" Margin="0,16" HorizontalAlignment="Center"/><ScrollViewer x:Name="TaskScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="200">
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,4"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Tasks}" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding TaskSummary}" Classes="muted"/></Grid>
+    <Grid Grid.Row="4"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.EmptyTasks}" IsVisible="{Binding NoTasks}" Classes="muted" Margin="0,16" HorizontalAlignment="Center"/><ScrollViewer x:Name="TaskScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="200">
      <ItemsControl ItemsSource="{Binding Tasks}">
-      <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:BranchTaskViewModel"><Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2"><CheckBox IsChecked="{Binding Done}" AutomationProperties.Name="Task completed"/><TextBox Grid.Column="1" Text="{Binding Text}" Margin="4,0" AutomationProperties.Name="Task description"/><Button Grid.Column="2" Click="RemoveTaskClick" Padding="7" ToolTip.Tip="Remove task" AutomationProperties.Name="Remove task"><icons:LucideIcon Kind="x" Width="14" Height="14"/></Button></Grid></DataTemplate></ItemsControl.ItemTemplate>
+      <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:BranchTaskViewModel"><Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2"><CheckBox IsChecked="{Binding Done}" AutomationProperties.Name="{l:Text Key=Workspace.TaskDone}"/><TextBox Grid.Column="1" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Text}" Margin="4,0" AutomationProperties.Name="{l:Text Key=Workspace.TaskText}"/><Button Grid.Column="2" Click="RemoveTaskClick" Padding="7" ToolTip.Tip="{l:Text Key=Workspace.RemoveTask}" AutomationProperties.Name="{l:Text Key=Workspace.RemoveTask}"><icons:LucideIcon Kind="x" Width="14" Height="14"/></Button></Grid></DataTemplate></ItemsControl.ItemTemplate>
      </ItemsControl>
     </ScrollViewer></Grid>
-    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,4,0,6" IsEnabled="{Binding CanEditNotes}"><TextBox Text="{Binding NewTaskText}" PlaceholderText="New task..." AutomationProperties.Name="New branch task"/><Button Grid.Column="1" Command="{Binding AddTaskCommand}" Padding="8" Margin="5,0,0,0" ToolTip.Tip="Add task" AutomationProperties.Name="Add task"><icons:LucideIcon Kind="plus"/></Button></Grid>
-    <Border Grid.Row="5" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,8" Margin="0,12,0,0"><TextBlock Text="Scratchpad" FontWeight="SemiBold"/></Border>
-    <TextBox Grid.Row="6" Text="{Binding Scratchpad}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" IsEnabled="{Binding CanEditNotes}" PlaceholderText="Ideas, decisions and reminders..." AutomationProperties.Name="Branch scratchpad"/>
-    <Grid Grid.Row="7" ColumnDefinitions="*,Auto" Margin="0,6,0,0"><TextBlock Text="{Binding NotesStatus}" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/><Button Grid.Column="1" Command="{Binding SaveNotesCommand}" IsEnabled="{Binding CanEditNotes}" Padding="8" ToolTip.Tip="Save notes now (changes also autosave)" AutomationProperties.Name="Save notes"><icons:LucideIcon Kind="circle-check"/></Button></Grid>
-    <StackPanel Grid.Row="8" Spacing="5" Margin="0,6,0,0"><TextBlock Text="{Binding PublicationStatus}" Classes="muted" FontSize="11" TextWrapping="Wrap"/><Button Content="Publish to repository" Click="PublishNotesClick" IsEnabled="{Binding CanEditNotes}" HorizontalAlignment="Stretch" ToolTip.Tip="Preview Markdown before writing it to the checked-out branch"/></StackPanel>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,4,0,6" IsEnabled="{Binding CanEditNotes}"><TextBox FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding NewTaskText}" PlaceholderText="{l:Text Key=Workspace.NewTask}" AutomationProperties.Name="{l:Text Key=Workspace.NewTaskAccessible}"/><Button Grid.Column="1" Command="{Binding AddTaskCommand}" Padding="8" Margin="5,0,0,0" ToolTip.Tip="{l:Text Key=Workspace.AddTask}" AutomationProperties.Name="{l:Text Key=Workspace.AddTask}"><icons:LucideIcon Kind="plus"/></Button></Grid>
+    <Border Grid.Row="5" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,8" Margin="0,12,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Scratchpad}" FontWeight="SemiBold"/></Border>
+    <TextBox Grid.Row="6" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Scratchpad}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" IsEnabled="{Binding CanEditNotes}" PlaceholderText="{l:Text Key=Workspace.Ideas}" AutomationProperties.Name="{l:Text Key=Workspace.ScratchpadAccessible}"/>
+    <Grid Grid.Row="7" ColumnDefinitions="*,Auto" Margin="0,6,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding NotesStatus}" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/><Button Grid.Column="1" Command="{Binding SaveNotesCommand}" IsEnabled="{Binding CanEditNotes}" Padding="8" ToolTip.Tip="{l:Text Key=Workspace.SaveHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Save}"><icons:LucideIcon Kind="circle-check"/></Button></Grid>
+    <StackPanel Grid.Row="8" Spacing="5" Margin="0,6,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding PublicationStatus}" Classes="muted" FontSize="11" TextWrapping="Wrap"/><Grid ColumnDefinitions="*,*" IsEnabled="{Binding CanEditNotes}"><Button Click="PublishNotesClick" HorizontalAlignment="Stretch" Margin="0,0,3,0" ToolTip.Tip="{l:Text Key=Workspace.PublishHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Publish}"/></StackPanel></Button><Button Grid.Column="1" Click="ImportNotesClick" HorizontalAlignment="Stretch" Margin="3,0,0,0" ToolTip.Tip="{l:Text Key=Workspace.ImportHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up" RenderTransform="rotate(180deg)"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Import}"/></StackPanel></Button></Grid></StackPanel>
    </Grid></Border>
   </Grid>
-  <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,8" Margin="0,8,0,0"><Grid ColumnDefinitions="Auto,*,Auto"><icons:LucideIcon Kind="shield-alert" Width="14" Height="14"/><TextBlock Grid.Column="1" Text="{Binding Status}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" Margin="8,0" ToolTip.Tip="{Binding Status}"/><TextBlock Grid.Column="2" Text="Local snapshot" Classes="muted" FontSize="11"/></Grid></Border>
+  <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,8" Margin="0,8,0,0"><Grid ColumnDefinitions="Auto,*,Auto"><icons:LucideIcon Kind="shield-alert" Width="14" Height="14"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Column="1" Text="{Binding Status}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" Margin="8,0" ToolTip.Tip="{Binding Status}"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Column="2" Text="{l:Text Key=Workspace.Snapshot}" Classes="muted" FontSize="11"/></Grid></Border>
  </Grid>
 </Window>

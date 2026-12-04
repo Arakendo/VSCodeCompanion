@@ -15,6 +15,17 @@ public interface INotesPublicationService
     Task<NotesPublicationPreview> PreviewAsync(string repository, string branchRef, BranchNotes notes, CancellationToken token);
     Task PublishAsync(NotesPublicationPreview preview, CancellationToken token);
 }
+public sealed record NotesImportPreview(NotesPublicationPreview Source, BranchNotes Notes);
+public interface INotesImportService
+{
+    Task<NotesImportPreview> PreviewImportAsync(string repository, string branchRef, CancellationToken token);
+    Task<BranchNotes> ValidateImportAsync(NotesImportPreview preview, CancellationToken token);
+}
+public interface IBranchNotesImportStore
+{
+    // Compare with the saved local baseline, retain a durable recovery copy, then replace atomically.
+    Task<string> ImportAsync(Guid project, string branch, BranchNotes expected, BranchNotes imported);
+}
 public static class NotesMarkdownCodec
 {
     private sealed record Header(int Version, string BranchRef);

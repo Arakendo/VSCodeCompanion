@@ -1,10 +1,11 @@
-<Application xmlns="https://github.com/avaloniaui"
+<Application xmlns:l="using:VSCodeCompanion.App.Localization" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:icons="using:VSCodeCompanion.App.Controls"
              xmlns:core="using:VSCodeCompanion.Core"
              x:Class="VSCodeCompanion.App.App" RequestedThemeVariant="Dark">
   <Application.Resources>
     <ResourceDictionary>
+      <l:DependencyLabelConverter x:Key="DependencyLabel" />
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="CanvasBrush">#17191E</SolidColorBrush>
@@ -49,16 +50,16 @@
     <DataTemplate DataType="core:DependencyReport" x:DataType="core:DependencyReport">
       <WrapPanel>
         <Border Classes="health" Background="{DynamicResource IssueBackgroundBrush}" IsVisible="{Binding HasVulnerabilities}">
-          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="shield-alert" Stroke="{DynamicResource IssueBrush}" /><TextBlock Text="{Binding VulnerabilityLabel}" Foreground="{DynamicResource IssueBrush}" FontWeight="SemiBold" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="shield-alert" Stroke="{DynamicResource IssueBrush}" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Foreground="{DynamicResource IssueBrush}" FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource DependencyLabel}" ConverterParameter="Vulnerabilities"><Binding/><ReflectionBinding Source="{x:Static l:Loc.Source}" Path="Revision"/></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
         </Border>
         <Border Classes="health" Background="{DynamicResource UpdateBackgroundBrush}" IsVisible="{Binding HasUpdates}">
-          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up" Stroke="{DynamicResource UpdateBrush}" /><TextBlock Text="{Binding UpdateLabel}" Foreground="{DynamicResource UpdateBrush}" FontWeight="SemiBold" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up" Stroke="{DynamicResource UpdateBrush}" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Foreground="{DynamicResource UpdateBrush}" FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource DependencyLabel}" ConverterParameter="Updates"><Binding/><ReflectionBinding Source="{x:Static l:Loc.Source}" Path="Revision"/></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
         </Border>
         <Border Classes="health" Background="{DynamicResource WarningBackgroundBrush}" IsVisible="{Binding IsIncomplete}">
-          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource WarningBrush}" /><TextBlock Text="{Binding CoverageLabel}" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="triangle-alert" Stroke="{DynamicResource WarningBrush}" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource DependencyLabel}" ConverterParameter="Coverage"><Binding/><ReflectionBinding Source="{x:Static l:Loc.Source}" Path="Revision"/></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
         </Border>
         <Border Classes="health" Background="{DynamicResource SuccessBackgroundBrush}" IsVisible="{Binding IsClear}">
-          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-check" Stroke="{DynamicResource GitCleanBrush}" /><TextBlock Text="No dependency findings" Foreground="{DynamicResource GitCleanBrush}" FontWeight="SemiBold" /></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-check" Stroke="{DynamicResource GitCleanBrush}" /><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Dependency.Clear}" Foreground="{DynamicResource GitCleanBrush}" FontWeight="SemiBold" /></StackPanel>
         </Border>
       </WrapPanel>
     </DataTemplate>

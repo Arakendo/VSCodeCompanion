@@ -1,16 +1,17 @@
+using VSCodeCompanion.App.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VSCodeCompanion.Core;
 namespace VSCodeCompanion.App.ViewModels;
 public partial class PublishNotesViewModel(string repository, string branchRef, BranchNotes notes,
-    INotesPublicationService service, Action<string> completed) : ObservableObject
+    INotesPublicationService service, Action<string> completed) : LocalizedViewModel
 {
     public string Branch => branchRef;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string destination = "";
     [ObservableProperty] private string markdown = "";
-    [ObservableProperty] private string previous = "No repository copy";
-    [ObservableProperty] private string status = "Preparing preview...";
+    [ObservableProperty] private string previous = Loc.Get("Publish.NoCopy");
+    [ObservableProperty] private string status = Loc.Get("Publish.Preparing");
     [ObservableProperty] private bool canPublish;
     private NotesPublicationPreview? preview;
     private CancellationTokenSource? cancellation;
@@ -24,8 +25,8 @@ public partial class PublishNotesViewModel(string repository, string branchRef, 
         {
             var result = await service.PreviewAsync(repository, branchRef, notes, source.Token);
             source.Token.ThrowIfCancellationRequested(); preview = result;
-            Destination = result.Destination; Markdown = result.Markdown; Previous = result.PreviousText ?? "No repository copy";
-            Status = result.State; CanPublish = result.Markdown != result.PreviousText;
+            Destination = result.Destination; Markdown = result.Markdown; Previous = result.PreviousText ?? Loc.Get("Publish.NoCopy");
+            Status = Loc.Get(result.PreviousText is null ? "Publish.Private" : result.PreviousText == result.Markdown ? "Publish.Matches" : "Publish.Differs"); CanPublish = result.Markdown != result.PreviousText;
         }
         catch (Exception ex) when (Expected(ex)) { Status = ex.Message; }
         finally { IsBusy = false; cancellation = null; }
@@ -38,7 +39,7 @@ public partial class PublishNotesViewModel(string repository, string branchRef, 
         try
         {
             await service.PublishAsync(preview, source.Token);
-            Status = "Published to working tree · not staged or committed";
+            Status = Loc.Get("Publish.Success");
             completed(Status);
             Previous = Markdown;
         }

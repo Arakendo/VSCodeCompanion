@@ -5,6 +5,43 @@ using Xunit;
 namespace VSCodeCompanion.Tests;
 public class NotesPublicationTests
 {
+    [Fact]
+    public async Task ImportReadsWithoutWritingAndRejectsChangedSourceOrCheckout()
+    {
+        using var temp = new TestDirectory(); var token = TestContext.Current.CancellationToken;
+        await Git(temp.Root, "init", "-b", "main"); await Git(temp.Root, "commit", "--allow-empty", "-m", "initial");
+        var service = new NotesPublicationService();
+        await Assert.ThrowsAsync<IOException>(() => service.PreviewImportAsync(temp.Root, "refs/heads/main", token));
+        var notes = new BranchNotes("Published plan", [new(Guid.NewGuid(), "Review", true)]);
+        var path = temp.File(".companion/branches/" + NotesPublicationService.FileName("refs/heads/main"), NotesMarkdownCodec.Encode("refs/heads/main", notes));
+        var bytes = await File.ReadAllBytesAsync(path, token);
+        var preview = await service.PreviewImportAsync(temp.Root, "refs/heads/main", token);
+        var imported = await service.ValidateImportAsync(preview, token);
+        Assert.Equal(notes.Tasks, imported.Tasks); Assert.Equal(notes.Scratchpad, imported.Scratchpad);
+        Assert.Equal(bytes, await File.ReadAllBytesAsync(path, token)); Assert.Empty(await Git(temp.Root, "diff", "--cached", "--name-only"));
+        await File.WriteAllTextAsync(path, NotesMarkdownCodec.Encode("refs/heads/main", notes with { Scratchpad = "changed" }), token);
+        await Assert.ThrowsAsync<IOException>(() => service.ValidateImportAsync(preview, token));
+        preview = await service.PreviewImportAsync(temp.Root, "refs/heads/main", token);
+        await Git(temp.Root, "checkout", "-b", "other");
+        await Assert.ThrowsAsync<IOException>(() => service.ValidateImportAsync(preview, token));
+    }
+
+    [Fact]
+    public async Task ImportRetainsRecoveryBeyondAutosavesAndRejectsStaleLocalNotes()
+    {
+        using var temp = new TestDirectory(); var store = new BranchNotesStore(temp.Root); var project = Guid.NewGuid();
+        var original = new BranchNotes("Private notes", [new(Guid.NewGuid(), "Keep identity", false)]);
+        var imported = original with { Scratchpad = "Repository notes" };
+        await store.SaveAsync(project, "refs/heads/main", original);
+        var recovery = await store.ImportAsync(project, "refs/heads/main", original, imported);
+        Assert.Equal(imported.Scratchpad, (await store.LoadAsync(project, "refs/heads/main")).Scratchpad);
+        await store.SaveAsync(project, "refs/heads/main", imported with { Scratchpad = "Later edit" });
+        var restored = JsonSerializer.Deserialize<BranchNotes>(await File.ReadAllTextAsync(recovery, TestContext.Current.CancellationToken))!;
+        Assert.Equal(original.Scratchpad, restored.Scratchpad); Assert.Equal(original.Tasks, restored.Tasks);
+        await Assert.ThrowsAsync<IOException>(() => store.ImportAsync(project, "refs/heads/main", imported, original));
+        Assert.Equal("Later edit", (await store.LoadAsync(project, "refs/heads/main")).Scratchpad);
+        Assert.Empty(Directory.GetFiles(temp.Root, "*.tmp", SearchOption.AllDirectories));
+    }
     [Theory]
     [InlineData("")]
     [InlineData("Unicode café\n\n## Tasks\n\nThis heading belongs to my notes.\n")]

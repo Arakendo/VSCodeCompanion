@@ -12,6 +12,24 @@ namespace VSCodeCompanion.Tests;
 public class GitWorkspaceTests
 {
     [AvaloniaFact]
+    public async Task ImportSavesBeforeUpdatingEditorAndRejectsChangedLocalSnapshot()
+    {
+        using var temp = new TestDirectory(); var id = Guid.NewGuid(); var store = new BranchNotesStore(temp.Root);
+        var vm = new GitWorkspaceViewModel(id, "Project", "repo", new FakeReader(), store);
+        await vm.RefreshAsync(); vm.Scratchpad = "Private"; Assert.True(await vm.SaveAsync());
+        var original = vm.CaptureNotes()!.Value;
+        await Assert.ThrowsAsync<IOException>(() => vm.ImportNotesAsync(original.BranchRef, original.Notes, new(new string('x', 3 * 1024 * 1024), [])));
+        Assert.Equal("Private", vm.Scratchpad); Assert.True(vm.CanEditNotes);
+        var task = new BranchTask(Guid.NewGuid(), "Imported task", true);
+        var recovery = await vm.ImportNotesAsync(original.BranchRef, original.Notes, new("Imported", [task]));
+        Assert.True(File.Exists(recovery)); Assert.Equal("Imported", vm.Scratchpad);
+        Assert.Equal(task.Id, Assert.Single(vm.Tasks).Id); Assert.Equal("1 / 1", vm.TaskSummary);
+        vm.Scratchpad = "New local edit";
+        await Assert.ThrowsAsync<IOException>(() => vm.ImportNotesAsync(original.BranchRef, original.Notes, new("Wrong", [])));
+        Assert.Equal("New local edit", vm.Scratchpad);
+        Assert.True(await vm.CloseAsync());
+    }
+    [AvaloniaFact]
     public async Task InspectorCollapsesAndTaskSummaryTracksChanges()
     {
         var vm = new GitWorkspaceViewModel(Guid.NewGuid(), "Project", "test", new FakeReader(), new FakeNotes());

@@ -4,6 +4,11 @@ Status: Draft for review
 Date: December 3, 2026  
 Proposed stack: C#, .NET 10, Avalonia UI, CommunityToolkit.Mvvm
 
+Documentation: [planning conventions](docs/README.md),
+[architecture decisions](docs/ADR/README.md) and [architecture reviews](docs/AR/README.md).
+This document remains the source of truth for scope; linked records capture decision
+rationale and review evidence as the project grows.
+
 ## Purpose
 
 VSCodeCompanion is a desktop library for finding and opening local code projects. Inspired by VRChat Creator Companion's project management workflow, it brings projects, their development tools, and useful status into one place.
@@ -11,6 +16,26 @@ VSCodeCompanion is a desktop library for finding and opening local code projects
 The first release focuses on projects under `K:\Source` on Windows. It supports mixed repositories containing .NET, Rust, Node, Python, or other code without requiring a common build system. VS Code is the default editor, with a configurable executable for other editors.
 
 The main experience is simple: launch the app, find a project, see its location and Git status, and open it in the right tool.
+
+### Long-term product boundary
+
+Companion coordinates existing development and engineering tools. Its responsibilities
+are discovery, development context, visualization, deliberate orchestration and a personal
+workspace. Adoption should be individual; benefits should extend to the team through
+existing repositories and providers, without mandatory migration.
+
+Companion shall not require a dedicated shared server, shared database, Companion account
+or Companion synchronization protocol. Team-visible information belongs in existing
+source control, work-item or engineering systems. Companion preserves those systems'
+authority and permissions while providing unified access and navigation. Optional provider
+connections use the organization's existing identities and the OS credential-storage policy.
+
+Explicit non-goals are team messaging, meetings, presence, a collaboration server,
+centralized engineering database, independent enterprise tracker, proprietary document
+format, full IDE and full MBSE modeling/execution engine. Optional links or deliberate
+sharing through Slack/Teams may be explored separately; no communication integration is
+approved here. Existing CI/CD systems own execution; displaying results or triggering an
+authorized workflow is future integration scope, not a Companion build server.
 
 ## Scope
 
@@ -27,7 +52,7 @@ The main experience is simple: launch the app, find a project, see its location 
 
 ### Deferred features
 
-Creating projects from templates, cloning repositories, running build tasks, installing SDKs, managing package versions, and Git write operations are outside the first release. These can follow once discovery and launching are reliable. Cloud sync, accounts, and an extension marketplace are also deferred.
+Creating projects from templates, cloning repositories, running build tasks, installing SDKs, managing package versions, and Git write operations are outside the first release. These can follow once discovery and launching are reliable. An extension marketplace remains deferred. Companion accounts and a dedicated cloud synchronization service are outside the long-term product boundary; optional existing-provider connections are distinct from these.
 
 ## Project model
 
@@ -169,9 +194,178 @@ Use icon-first buttons throughout the application when an established Lucide ico
 
 Every icon-only button must have an action-specific tooltip and accessible name. Use the same icon for the same action across the application. Do not substitute a loosely related icon merely to remove text. Retain text (or icon plus text) when the meaning is ambiguous, a workflow needs explanation, or a consequential action/confirmation needs an explicit label. Status and navigation labels remain readable text where useful; color alone must never convey meaning.
 
-Icon-first controls reduce layout pressure from translated labels; they do not replace localization. When i18n is implemented, visible labels, tooltips, accessible names, status messages and confirmations must use shared localization resources. Tooltips and accessible names for the same action should share wording where appropriate. Layouts must tolerate text expansion, localized dates/numbers, and right-to-left presentation; do not bake text into icon assets. Localization infrastructure and translations are not yet implemented.
+Icon-first controls reduce layout pressure from translated labels; they do not replace localization. Visible labels, tooltips, accessible names, status messages and confirmations must migrate to shared localization resources. Tooltips and accessible names for the same action should share wording where appropriate. Layouts must tolerate text expansion, localized dates/numbers, and right-to-left presentation; do not bake text into icon assets. The initial 0.7.1 slice below implements infrastructure and partial translation coverage.
+
+### Near-term internationalization foundation
+
+Prioritize the infrastructure before adding more large UI surfaces. Proposed storage is
+standard XML-backed .NET `.resx`, using `ResourceManager` and bundled resources rather
+than a custom XML language-pack parser. Start with complete neutral English resources
+(`Strings.resx`, LTR), followed by Arabic (`Strings.ar.resx`, RTL). These are the initial
+language targets; additional languages remain future scope. Use regional overrides only where needed and fall back from
+specific culture to parent culture to English. Compile resources into the application and
+satellite assemblies; editable runtime language packs remain separate future scope.
+
+Keep window panes, navigation, splitters and major action groups in their established
+positions for both languages. Apply RTL locally to Arabic text and appropriate controls,
+not as an automatic mirror of the entire window. Preserve LTR presentation for paths,
+commit hashes, code/diffs and Git graph geometry; isolate technical values within Arabic
+sentences so punctuation and selection remain understandable. User-authored notes need
+appropriate text direction without rewriting their content. Evaluate directional icons
+by meaning, not by blindly mirroring all Lucide glyphs. Keep keyboard navigation and
+screen-reader order coherent with the visible layout. Any necessary pane-layout exception
+should be demonstrated and explicitly revisited rather than silently moving panes.
+
+Prefer Lucide icon-only action buttons with localized tooltips and accessible names to
+reduce label-driven layout changes. This preference does not remove the need to translate
+tooltips or essential explanatory text; retain clear labels for ambiguous or consequential
+actions. See [ADR-0001](docs/ADR/ADR-0001-initial-languages-and-stable-pane-layout.md).
+
+Use stable semantic keys (for example `Git.Refresh.Tooltip`) and translator comments
+explaining context and placeholders. Share strings only when their meaning is identical.
+Provide an App-layer localization service accessible to view models and Avalonia bindings;
+verify the binding approach in a small working slice before extracting every window.
+Core models retain stable identifiers and structured states. Translate presentation of
+those states at the UI boundary; never use translated text for persistence, comparisons,
+Git parsing or command arguments. Map recoverable failures to localized messages while
+keeping raw external diagnostics available as clearly labeled technical details.
+
+Language selection should offer System default plus shipped languages, with a persisted
+explicit override. Apply language changes live and persist them with Save settings.
+Initialize localization before constructing views and keep regional date/number formatting based on the user's regional settings
+unless separately configured. Stored dates, schemas and machine-readable output remain
+invariant. Publication/import document syntax, user notes, paths and branch names must
+not change when UI language changes.
+
+Localize whole messages with parameters, not concatenated fragments. `.resx` supplies
+storage and lookup, not language-aware plural rules: choose and validate a plural-aware
+formatter before shipping count-dependent translations; do not assume all languages use
+English singular/plural rules. Include dialogs, empty states, validation, tooltips,
+accessible names, status descriptions and Companion-owned embedded-viewer controls.
+Monaco's built-in language support needs a separate packaging investigation; do not claim
+complete viewer translation from translating the surrounding Avalonia UI alone.
+
+Delivery sequence:
+
+1. Introduce English resources, lookup service, language preference and one representative
+   library/Settings slice. Require new UI strings to use resources from that point onward.
+2. Extract remaining windows, view models and viewer-owned strings incrementally, keeping
+   English behavior intact and tracking coverage explicitly.
+3. Add Arabic with translation review, font/shaping and mixed-direction interaction checks,
+   keeping pane positions stable. Validate language-aware Arabic count messages. Use a
+   development pseudo-locale alongside both languages to expose expansion and missing keys.
+
+Validate missing-key fallback, placeholder compatibility, plural selection, regional
+formatting, accessibility and published satellite-resource inclusion. Exercise long text,
+high DPI, keyboard shortcuts and RTL without mirroring code or Git topology indiscriminately.
+Do not present a partially extracted UI or machine-generated translations as fully supported
+localization. This is the target plan; the first delivered slice is described below.
+
+### Localization increment (0.7.1)
+
+Implemented XML-backed English and Arabic resources for the main window's static labels,
+tooltips and accessible names; localized library title/count summary, initial load messages
+and editor action labels; and display-only translations of filter/theme/terminal options.
+Stable internal option values are unchanged. Library JSON now stores `UiLanguage` with
+`system` as the backward-compatible default; explicit options are `en` and `ar`. Settings
+saves the preference through the existing serialized store; it takes effect after restart.
+Startup loads the library once before constructing localized views. UI culture changes do
+not change regional formatting culture. ResourceManager provides parent/English fallback.
+
+The main shell stays LTR with RTL on localized text, retaining pane/splitter positions.
+Add Project and Logs toolbar actions use Lucide icons with localized tooltips/accessibility.
+The project count uses a complete Arabic label/count pattern, avoiding English plural rules.
+Settings explicitly labels Arabic as a partial preview. Remaining windows, detailed status
+and error messages, full mixed-direction input review, plural-aware general formatting,
+Monaco built-in UI, pseudo-localization and human translation review remain outstanding.
+
+Tests cover language selection fallback, Arabic satellite resources and placeholder parity,
+JSON preference reload, legacy defaults, failed saves, stable headless pane geometry and
+unchanged filter/theme values. These do not substitute for native RTL/font usability review.
+
+References: [.NET resources](https://learn.microsoft.com/en-us/dotnet/core/extensions/resources)
+and [ResourceManager](https://learn.microsoft.com/en-us/dotnet/fundamentals/runtime-libraries/system-resources-resourcemanager).
+
+### Project-window localization increment (0.7.2)
+
+Components, Manage Project and Logs now use localized titles and controls. Project
+availability, component counts, freshness, favorite actions and compact Git summaries
+are localized at the App presentation boundary; actual paths, branch names, state enums
+and diagnostic bodies remain unchanged. Library action statuses and file/folder picker
+descriptions also use resources. Arabic count messages use label/count formulations.
+Logs uses a Lucide refresh button with localized tooltip and accessible name. Settings
+disables horizontal scrolling and reserves a visible scrollbar gutter plus content spacing.
+
+Additional tests exercise Arabic project windows, localized Git summaries with unchanged
+filter behavior and branch/path values, and format-specifier parity across resource files.
+Arabic remains a partial preview; Git workspace, dependency-report surfaces, remaining
+technical errors/statuses and native usability/translation review are outstanding.
 
 Apply this policy to new and modified UI immediately. Audit remaining text-heavy buttons incrementally, preserving clear action semantics rather than performing a blanket icon replacement.
+
+### Git workspace and dependency localization increment (0.7.3)
+
+The Git workspace now localizes its static controls, branch/history summaries, note-save
+messages and clipboard confirmation. Shell layout, graph geometry and technical values
+remain unchanged; Arabic note/task input uses local RTL flow. Refresh uses a Lucide icon
+with localized tooltip and accessible name. Arabic count labels avoid English plural rules.
+
+Dependency UI explanations, check feedback, timestamps, known severity/relation labels
+and shared badges now use App-layer resources/converters. Core reports retain their
+original values and existing compatibility properties; diagnostic warnings are preserved
+as received. Unknown provider severity labels are displayed unchanged. Tests cover Arabic
+note round trips, stable branch identity and unchanged serialized dependency data.
+Comparison/publication dialogs, embedded-viewer controls, some technical messages and
+native RTL/translation review remain outstanding; Arabic is still a partial preview.
+
+### Comparison and notes dialog localization increment (0.7.4)
+
+Localization increment 0.7.4 adds comparison, publication and import dialog resources,
+including explanations, preview states and explicit action labels. Comparison modes use
+display converters while retaining stable internal identifiers. Companion-owned viewer
+toolbar/fallback/status text is localized; Monaco's internal UI remains separate work.
+Technical text and Markdown publication syntax remain unchanged. Dialog action rows wrap
+and preview refresh uses a Lucide icon with localized tooltip/accessibility. Arabic
+publication tests confirm review does not write, and language does not change emitted
+Markdown. Git overview/file browsing, some technical messages and native translation/RTL
+review remain outstanding.
+
+### Git overview and file-browser localization increment (0.7.5)
+
+Localization increment 0.7.5 covers Git overview/file-browser controls, upstream/change
+summaries and file-type annotations in the App layer. Preview error handling now tracks
+loading explicitly instead of testing an English prefix. The literal Views XAML scan
+leaves only branding and a symbol, but generated/provider/embedded text is not covered
+by that scan. [AR-0001](docs/AR/AR-0001-localization-coverage.md) records the remaining
+message extraction, native RTL/translation review, pluralization and Monaco work.
+
+### Localization increment (0.7.6)
+
+Batch checks, Git refresh and launch-save feedback now use formatted resources; the App
+validates discovery depth with localized whole-number/range errors before saving. Local
+notes-import validation is also localized. Stored report warnings and downstream errors
+remain original diagnostics, pending structured error presentation rather than text matching.
+Arabic regression tests cover progress, failed-validation persistence and unchanged report
+diagnostics. Native/linguistic review, Monaco's built-in UI and pseudo-localization remain open.
+
+### Localization safeguards increment (0.7.8)
+
+Localization increment 0.7.8 adds shared-resource source/Before/After accessibility labels
+to the embedded viewer, preserving LTR code/diff geometry. Resource tests check unique
+and matching keys, placeholders and literal C#/XAML lookups; dynamic lookup paths still
+need behavioral coverage. Viewer-label normalization is covered by JavaScript tests.
+Monaco internal localization and native assistive-technology review remain outstanding.
+
+### Live language switching (0.7.9)
+
+Language selection previews English/Arabic immediately. Save settings retains the choice;
+closing without saving leaves the previous persisted preference. Resource bindings,
+localized model labels, display converters, window titles, tooltips, accessibility names
+and text direction refresh in place. Pane ordering, user input, notes and technical values
+remain unchanged. Existing recorded status/diagnostic messages retain their original
+language; subsequent operations use the current language. The embedded viewer updates
+Companion labels without replacing models or resetting scroll position. Monaco's own
+internal strings remain outside this increment.
 
 ## Performance and accessibility targets
 
@@ -389,7 +583,7 @@ The workspace now uses a compact project/checkout header, grouped local branches
 
 ## Planned: publish notes to the repository
 
-Status: explicit publication implemented in 0.5.0; import and advanced publication-state tracking remain planned. Private local autosave remains the default for branch scratchpads and checklists. Repository publication is an explicit optional action, enabling version history, sharing and use across machines without turning every local note edit into a working-tree change.
+Status: explicit publication implemented in 0.5.0 and working-tree import in 0.7.0; advanced publication-state tracking remains planned. Private local autosave remains the default for branch scratchpads and checklists. Repository publication is an explicit optional action, enabling version history, sharing and use across machines without turning every local note edit into a working-tree change.
 
 ### Initial workflow
 - Offer **Publish notes to repository** for project/branch notes that exist in Companion. Project notes themselves remain a separate future feature; this does not introduce them implicitly.
@@ -643,7 +837,7 @@ background polling, webhooks and automatic synchronization remain deferred.
 - Investigate least-privilege PAT/API-token access for a personal prototype and
   interactive Entra/MSAL or supported OAuth flows for distribution. Validate desktop
   feasibility per provider; never embed a confidential OAuth client secret in the app.
-- Store credentials in Windows Credential Manager or an equivalent protected store.
+- Store credentials through the OS-backed credential-storage policy below.
   Keep only non-secret connection metadata in local JSON. Never put tokens in project
   files, Markdown, repository history or logs. Provide disconnect and credential removal.
 - Make caching explicit: cache location, retention and clear-cache behavior need a
@@ -659,6 +853,56 @@ background polling, webhooks and automatic synchronization remain deferred.
 - Linking an item does not copy its description into published notes or drawings.
   Exporting organizational content to Git requires an explicit content/destination
   preview. Private notes never become public merely because a remote item is linked.
+
+### OS-backed credential storage policy
+
+Design decision: use the operating system's protected credential facilities for
+integration secrets. This is planned infrastructure, not an implemented feature.
+Windows remains the initial target; define a portable contract now and add native
+macOS/Linux implementations when those platforms are supported.
+
+| Platform | Planned storage |
+|---|---|
+| Windows | Windows Credential Manager as the default secret store. If an SDK token cache or encrypted local payload requires DPAPI, use current-user protection; do not use machine-wide protection by default. |
+| macOS | Keychain Services, with application-scoped entries and the platform's access controls. |
+| Linux | A desktop secret service/keyring through a supported native adapter, initially investigating Secret Service/libsecret. Evaluate KWallet compatibility explicitly rather than assuming every desktop exposes the same service. |
+
+Introduce an `ICredentialStore` contract independent of UI and provider SDKs, with
+read, store/update and delete operations. Infrastructure owns platform adapters;
+integration services depend on the contract. Choose maintained libraries and verify
+their supported platforms, licensing and security behavior during implementation.
+
+- Store PATs, API tokens, refresh tokens and persisted OAuth token caches in the
+  protected store. Keep access tokens in memory when persistence is unnecessary.
+  Use an SDK's supported protected-cache integration where appropriate, without
+  allowing it to silently create an unprotected disk cache.
+- Namespace entries by application, connection ID, provider and account identity.
+  Local JSON holds only non-secret configuration and an opaque credential reference.
+  Renaming a connection must not lose its credentials or select another account's.
+- DPAPI is a protection mechanism, not the application's credential database. If
+  used for a file-backed SDK cache, keep only the encrypted payload outside project
+  folders, restrict filesystem access, and define atomic replacement and cleanup.
+  Never store a plaintext copy or a decryption key beside the encrypted data.
+- A missing service, locked keyring, cancelled OS prompt or denied access must be
+  visible and actionable. Do not fall back automatically to plaintext JSON, files,
+  environment variables, logs or repository configuration. If supported, explicitly
+  offer session-only credentials kept in memory, or leave the connection disconnected.
+- Disconnect/account removal offers deletion of that connection's stored secrets and
+  token-cache entries. Local credential deletion does not imply remote token revocation;
+  describe revocation separately where supported. Never clear another connection's
+  credentials or unrelated operating-system entries.
+- Credentials are not portable project data. Exclude them from repository publication,
+  exports, backups produced by Companion and diagnostic bundles. A new machine/account
+  should reauthenticate rather than copy a protected credential payload as configuration.
+- OS-backed storage protects persisted secrets; it does not make tokens inaccessible
+  to the running application or guarantee protection from a compromised user session.
+  Minimize secret lifetimes and avoid rendering or logging their values.
+
+Before shipping, test store/read/update/delete, connection isolation, locked/unavailable
+stores, denied prompts, token expiry and cleanup. Automated unit tests use a fake store;
+platform integration tests use isolated entries and never real user credentials.
+Protection of cached work-item descriptions is a separate decision: using a credential
+vault does not automatically encrypt ordinary application JSON caches.
 
 ### Later remote writes and automation
 
@@ -816,3 +1060,382 @@ edition restrictions, licensing and relevant workflows through dated research an
 where useful, hands-on checks. The supplied numerical product ratings are subjective
 opinions, not market measurements or acceptance criteria. The proposed differentiation
 is a hypothesis about useful connected workflows; uniqueness has not been established.
+
+## Planned: Git tags and release context
+
+Status: future scope; not implemented. Tags extend repository inspection and release
+navigation. This plan does not create tags in Companion's own repository or authorize
+automatic tagging, checkout, pushing or release publication.
+
+### Read-only tag inspection and comparison
+
+- Add a searchable Tags section alongside local and remote branches. Distinguish
+  lightweight and annotated tags; show the resolved target commit and, when available,
+  annotation, tagger and tag date. Do not present the commit author/date as tag metadata.
+- Show tag labels on loaded commit-graph rows, with overflow handling for multiple
+  refs. Selecting a tag inspects its history, files and changes without switching the
+  current checkout or changing which branch owns editable notes.
+- Reuse the comparison UI for tag-to-tag and tag-to-branch comparisons, including
+  changed-file selection and full-file diffs. Resolve full refs to object IDs before
+  loading so a later ref change cannot silently retarget an in-progress inspection.
+- Distinguish tags from similarly named branches using full refs (`refs/tags/...`).
+  Handle missing targets and tags that do not resolve to commits explicitly rather
+  than trying to display them as ordinary commit history.
+- Display local tag availability only; it does not establish that a tag exists on a
+  remote. Refresh remains local until explicit remote operations are implemented.
+  Do not fetch implicitly to populate the tag list.
+
+### Later tag management
+
+After Git write operations are established, offer explicit creation of annotated
+release tags such as `v0.6.1`. Preview the repository, exact target commit, tag name
+and annotation before creation. Validate the ref name and reject an existing tag;
+never replace it as a side effect of ordinary creation. Keep local creation and
+pushing to a selected remote as separate actions.
+
+Checking out a tag is a separate deliberate operation with a detached-HEAD explanation.
+Inspection must never trigger it. Reuse worktree and working-change safeguards from
+the branch-management design rather than introducing a second checkout workflow.
+
+Moving or deleting tags, signing and signature verification, remote tag discovery,
+push/delete operations and hosted release publication are later increments. Distinguish
+an annotation or embedded signature from a verified/trusted signature. Published tag
+replacement needs its own explicit design; do not add a force option by default.
+
+### Release context and Companion's own versions
+
+Use tags as navigation anchors for release comparisons, summaries and published
+technical notes. Notes viewed through a tagged commit remain historical, read-only
+repository content; tagging does not publish private branch notes. Drafting a release
+summary should be explicit and distinguish code changes from local task progress.
+
+For Companion itself, a future release procedure can associate versioned builds with
+an annotated tag on the exact source commit. Keep application version, Git tag, built
+artifact and any hosted release distinct, and record their relationship. Creating a
+tag alone does not prove that tests passed or that an artifact was built from it.
+
+### Delivery and validation
+
+1. Read-only tag enumeration, metadata, graph labels and inspection.
+2. Tag comparisons and navigation to historical files/notes.
+3. Explicit local annotated-tag creation after Git management prerequisites.
+4. Separately scoped signing, remote publication and richer release tooling.
+
+Cover lightweight/annotated tags, multiple tags on one commit, branch/tag name
+collisions, nested tag targets, non-commit targets, missing objects, externally moved
+or deleted refs and large tag sets. Later creation tests must verify duplicate-name
+rejection, the exact target commit, and absence of implicit checkout or remote writes.
+
+
+### Notes import increment (0.7.0)
+
+The branch-notes pane now offers Publish and Import. Import previews the private local
+scratchpad/checklist against the selected local branch's published working-tree document
+using Monaco. Explicit Replace local notes replaces both sections, retaining task IDs
+and completion states. It is not a merge, background sync or historical import.
+
+Require that the notes branch is currently checked out. Reuse publication path checks,
+metadata/ref validation, UTF-8 and size limits, conflict checks and HEAD capture. Before
+applying, reread the source and reject changed content or checkout. Also compare the
+local editor and persisted notes with the preview baseline. Save before changing the
+editor; failed persistence leaves the current notes visible and unchanged.
+
+Before replacement, retain a uniquely named `.before-import-<id>.json` recovery copy
+beside the private branch-notes JSON, even when the original notes are empty. Subsequent
+autosaves do not replace this copy. The import result exposes its full path. Recovery
+UI, retention/pruning and automatic three-way reconciliation remain deferred; recovery
+files may accumulate and should be treated as private notes. Imports write only local
+Companion storage, never repository files or Git refs/index.
+
+Local replacement is serialized and atomic within the store. Source, checkout and local
+baseline checks are optimistic checks, not a transaction with external programs; an
+external writer can race the final check. After successful import, close/reopen the dialog
+for a new operation. Import UI is modal and blocks closing during an active replacement.
+Tests cover source/checkout changes, local changes, recovery survival after autosave,
+failed oversized replacement, task identity, preview-only behavior and repeated actions.
+
+## Planned: development knowledge management
+
+Status: long-term design workstream, recorded from the supplied Obsidian-inspired
+notes and mockups. This is part of a potentially multi-month roadmap, not a delivery
+estimate or a commitment to implement every concept. Knowledge joins projects, Git,
+tools, dependency health and work items as an organizing pillar. The focus is knowledge
+about software projects, with portable documents and links to development context.
+
+Existing branch scratchpads, checklists, explicit Markdown publication/import and
+read-only Monaco previews are the foundation. They do not yet constitute a general
+Markdown editor, documentation index, knowledge graph, journal or vault integration.
+Build on these capabilities incrementally while keeping current workflows usable.
+
+### Portable Markdown and structured documents
+
+- Explore Markdown viewing/editing with explicit save state, external-change detection,
+  recovery and safe rendering. Keep repository documents and private planning clearly
+  distinguished; opening a document does not publish private content.
+- Add optional versioned metadata for document type, stable identity, project association,
+  branch ref, status, dates and tags. YAML frontmatter is a candidate format for general
+  documents, not a replacement silently applied to existing published branch notes.
+- The current notes codec uses a versioned HTML-comment header and stable task IDs.
+  Define migration and compatibility before introducing another format. Preserve unknown
+  metadata and user content; malformed or unsupported versions remain readable without
+  being silently rewritten. Bound parsing and avoid executable YAML extensions.
+- Markdown files remain authoritative for published document content. A derived search
+  index must be rebuildable; adopting metadata does not approve a SQLite migration or
+  replace the current JSON stores for private application state.
+- Candidate document templates include architecture decisions, bug reports, technical
+  debt, feature proposals, release plans and project roadmaps. Preview destinations and
+  generated content, assign identities without collisions and never overwrite existing
+  documents merely because a template was selected.
+
+The sample `ADR-004` document and decision-board cards are illustrative. Their statuses
+and decisions, including “SQLite migration” and “Plugin architecture,” are not accepted
+architectural changes to Companion.
+
+### Documentation indexing, links and backlinks
+
+Index explicitly configured repository documentation and, optionally, a personal
+knowledge folder. Candidate settings are Default Markdown editor, Personal knowledge
+vault, Index repository Markdown, Resolve internal links and Include personal vault in
+global search. The personal-vault search option should be off until explicitly enabled;
+`K:\Knowledge\Development` in the mockup is an example, not a configured directory.
+
+Prefer standard relative Markdown links in published documents. Define heading links,
+document identity, duplicate filenames, case differences, renames, deleted targets and
+links crossing project boundaries before supporting backlinks. Optional wiki-link
+compatibility can follow; publishing must not require a proprietary editor syntax.
+Keep parsed references separate from confirmed project/branch/work-item associations.
+
+Bound indexing by allowed roots, file types, sizes and exclusions; handle inaccessible
+paths and filesystem links deliberately. Use incremental refresh with a rebuild option,
+surface stale results and avoid whole-disk scans. An index must not execute document
+content, fetch remote embeds, expose excluded/private folders or publish indexed text.
+Resolve links to allowed local documents or deliberate external navigation, never shell
+commands derived from a Markdown link. Cached personal or organizational content must
+retain its source/privacy classification and have a clear removal policy.
+
+### Quick navigation and command palette
+
+Provide fuzzy, keyboard-accessible navigation across available projects, documents,
+branches and linked work items, with result type and origin clearly shown. Commands
+and searchable entities may share a palette but must remain distinguishable. `Ctrl+K`
+is a candidate shortcut; check conflicts with text editing, Monaco and platform
+conventions before choosing the final binding.
+
+An initial palette can ship independently using existing local actions: open project,
+open Git workspace, open terminal, inspect dependencies and preview note publication.
+Reuse existing commands and their availability checks. Selecting a consequential action
+opens its normal review flow; the palette must not bypass publication previews, trigger
+network requests just by searching, or expose not-yet-implemented commands as working.
+Preserve focus on dismissal and support keyboard selection, screen readers and i18n.
+
+### Development knowledge graph
+
+Offer a project-centered graph with bounded expansion and filters before attempting a
+global graph. Candidate node types are projects, documentation/architecture decisions,
+work items, Git branches/commits, components/packages and local tasks. The mockup's
+nodes and relationships are illustrative, not data already inferred by Companion.
+
+Use typed relationships with provenance, for example:
+
+| Relationship | Evidence or source |
+|---|---|
+| Project contains component | Discovery snapshot |
+| Branch implements work item | Explicit confirmed association |
+| Commit references work item | Parsed reference, labeled as a reference rather than proof of completion |
+| Document describes architecture | Document metadata or an explicit link |
+| Project depends on package | Dependency snapshot with coverage and freshness |
+| Task blocks task | Explicit task relationship, requiring its own future model |
+
+Selecting a node opens the corresponding inspection/document/item view; it does not
+switch checkout, change a status or run a project. Display edge meaning, unresolved
+references and freshness. Use labels and shapes/icons as well as color, and provide
+an equivalent searchable list for accessibility and dense graphs.
+
+The knowledge graph is not the Git commit DAG. Use a separate layout strategy with
+bounded node/edge counts, stable positioning and cancellation. Share drawing/export
+primitives only where useful; do not force both graphs into one layout algorithm or
+introduce a general-purpose graph framework before the concrete views justify it.
+
+### Structured tables and Kanban views
+
+Explore sortable/filterable tables and boards derived from document metadata. An
+architecture-decision board might group Proposed, Accepted and Superseded documents;
+other schemas could cover technical debt or release planning. Start read-only. Define
+which fields a card move would change before introducing write-through editing, and
+apply normal save/conflict safeguards. Board state must not become a second conflicting
+authority for the underlying document or silently transition an external work item.
+
+### Developer journal and saved context
+
+Start with optional dated Markdown entries for development notes and next-session tasks.
+Use local calendar dates with explicit timezone handling. The supplied journal's times
+and events are examples based on discussion, not collected application history.
+
+If activity summaries are later added, make recording opt-in, local and transparent.
+Specify event sources, retention, pause/clear controls and export behavior first. Record
+only supported application events or explicitly requested repository observations; do
+not infer coding time, monitor keystrokes, capture editor contents or treat diagnostic
+logs as consent to track work. Distinguish observed events from manually authored notes.
+Weekly summaries should be reviewable drafts, never automatic remote reports.
+
+Saved layouts and working contexts can complement the previously planned Resume
+development workflow. Persist stable references and optional panel layout, tolerate
+missing documents/projects, and restore context without implicit checkout or execution.
+Restoring other applications' internal sessions remains a separate investigation.
+
+### Canvas interoperability and external editors
+
+Study JSON Canvas as an interchange option for editable spatial diagrams; evaluate
+its current specification, licensing and round-trip behavior before adopting it.
+Keep format roles distinct: Markdown for documents, Mermaid for text-based diagrams,
+SVG for derived static exports, JSON Canvas for spatial document/link layouts, and
+`.excalidraw` for the already planned Excalidraw editor's native drawing data.
+
+Do not assume these formats convert losslessly. Preserve editable originals, disclose
+unsupported elements and keep exports separate. Begin with a bounded interoperability
+prototype rather than another full canvas editor. The architecture-canvas mockup does
+not change the application's established dependency direction or replace the Git graph.
+
+Allow Obsidian or another user-selected application to open documentation through the
+existing safe launch approach. Obsidian installation/accounts must not be required for
+core knowledge features. Verify supported launch arguments/URIs and standalone-file or
+vault behavior against the installed version; the supplied release claims are research
+leads, not implementation guarantees. Do not modify another editor's vault settings or
+enable its plugins automatically.
+
+### Delivery stages and research boundaries
+
+1. Foundation: Markdown document workflow and optional early command palette for
+   existing commands; preserve the current publication/import formats.
+2. Metadata and indexing: versioned schema, bounded project documentation discovery
+   and searchable results with source/privacy information.
+3. Navigation: internal links/backlinks, broader quick switching and document templates.
+4. Planning views: project-centered knowledge graph, read-only tables/boards and an
+   optional manually authored journal. Order these based on actual usage.
+5. Interoperability: external-editor integration, canvas exchange and optional saved
+   contexts, each following a focused feasibility prototype.
+
+Before each stage, define acceptance criteria and test malformed documents, encoding,
+duplicate identities, moved/deleted links, external edits, index rebuilds, exclusions,
+large collections, accessibility and preservation of private content. Deferred features
+remain deferred until their prerequisites and a bounded implementation scope are chosen.
+
+Obsidian, Logseq, Dendron, Notion, Joplin, Linear, Excalidraw and Mermaid are inspiration
+and research targets from the supplied notes. Verify current capabilities and licenses
+before selecting dependencies or claiming compatibility. A third-party plugin ecosystem,
+cloud sync, collaboration, generic notebook parity and automatic activity collection are
+not approved by this addition. This workstream does not commit a delivery date or expand
+the next implementation task to encompass the entire knowledge-management roadmap.
+
+## Planned: federated engineering context and MBSE integration
+
+Status: exploratory future scope from the supplied MBSE discussion. Adopt useful
+traceability and model/view separation principles without claiming MBSE compliance or
+building a standalone lifecycle-management platform. Engineering features should be an
+optional project/workspace capability; ordinary project discovery and launching must not
+require requirements documents, provider connections or an engineering process.
+
+### Authority and ownership
+
+| Information or responsibility | Authority | Companion's role |
+|---|---|---|
+| Source, test definitions and versioned documentation | Git repository | Inspect, navigate and explicitly edit through established workflows |
+| Requirements | Existing work-item/requirements provider or repository documents | Resolve the configured authority; display and trace |
+| Stories, bugs, team tasks and sprint state | ADO/Jira or existing provider | Query and display first; later explicit supported updates |
+| Models and interfaces | Repository artifacts or external modeling tools | Read supported formats, visualize and link to the originating tool |
+| Architecture decisions and shared traces | Repository documents or provider relationships | Index and resolve without duplicating authoritative relationships |
+| Test executions and build/deployment results | CI/CD or test provider | Show evidence, revision, scope and freshness |
+| Code hosting and review | GitHub, ADO, GitLab or existing host | Optional provider integration; host remains authoritative |
+| Package/advisory information | Registries and advisory feeds | Analyze supported snapshots with coverage and checked time |
+| Private notes, preferences and working context | Local Companion storage | Maintain and recover; publish only through explicit actions |
+| Communication and meetings | Existing communication/calendar tools | Optional external navigation/sharing; no replacement service |
+
+This clarifies the earlier developer-control-center vision: presentation and integration
+belong to Companion; shared authoritative data belongs to existing tools and the team.
+The existing App/Core/Infrastructure dependency direction remains unchanged. A future
+local SQLite index is possible only if justified separately; shared-data indexes and
+caches must be rebuildable, while private notes require independent backup/recovery.
+No local database is synchronized as a new team system of record.
+
+### A lightweight digital thread
+
+Extend the planned knowledge model with explicit, typed links between requirements,
+architecture decisions, components/interfaces, work items, branches/commits, dependencies,
+test definitions, execution evidence and releases. Keep one resolved entity usable across
+tables, graphs and reports; views must not create duplicate records. Keep Git topology
+and semantic engineering relationships distinct.
+
+Candidate relationships include refines, planned by, implemented by, described by,
+verified by and depends on. Define their direction and meaning before implementation.
+Separate a test-definition link from evidence of a passing execution: neither a linked
+test, completed story, merged branch nor a referenced commit proves a requirement verified.
+Preserve the source, revision, retrieval time and explicit/inferred status of each link.
+Inferred links require review before becoming authoritative assertions.
+
+Use fully scoped identities: provider instance/organization, project and item ID;
+repository identity and commit/object ID; document identity and revision; test framework,
+suite and test identity as appropriate. Short examples such as `ado:1042` or a method name
+are not globally unique. Handle repository moves, worktrees, renames, duplicate IDs,
+deleted artifacts, inaccessible providers and unresolved cross-repository links explicitly.
+Do not automatically reconcile conflicting assertions from different authorities.
+
+Consume existing provider relationships before proposing new repository trace records.
+If a team opts into additional portable artifacts, investigate requirements, decisions,
+architecture, verification plans and traces under `.companion/` or an existing docs root.
+The supplied filenames, JSON structures and YAML examples are conceptual, not an approved
+schema. Define versioning, ownership, stable IDs, unknown-field preservation and migration
+before writing files; retain current branch-notes format compatibility. Use normal Git
+review/merge workflows, with explicit writes and no automatic stage, commit or push.
+
+### Engineering views and evidence
+
+- Requirements matrix: requirements, linked work items, implementation references and
+  verification evidence, with filters for missing links and incomplete evidence.
+- Impact exploration: navigate known relationships from a changed interface, component
+  or requirement. Describe results as potentially affected artifacts, not an exhaustive
+  analysis or proof that unlisted artifacts are unaffected.
+- Architecture and decisions: component/interface views, ADRs and optional links to
+  risk registers, mitigations, functional decomposition and behavioral diagrams maintained
+  in existing tools or repository documents.
+- Release/baseline report: resolve a selected tag to a commit and associate versioned
+  requirements, documents, dependency snapshots and test evidence with that revision.
+  Preserve the resolved commit even if the tag later moves. A Git tag alone does not freeze
+  remote requirements, test results or advisory data; record provider revisions, timestamps
+  and permitted evidence snapshots, or explicitly report that historical data is unavailable.
+
+Any coverage percentage must show its denominator, included requirement set, evidence
+policy and excluded/unknown items. Distinguish passed, failed, pending, stale, not linked
+and unavailable. Bind execution evidence to its tested commit, environment and run where
+available; do not apply today's passing tests to an unrelated release. Reports summarize
+available evidence and limitations, not regulatory certification or guaranteed readiness.
+All requirements, counts and test results in the supplied examples are illustrative.
+
+### Delivery boundaries and validation
+
+1. Define a small relationship vocabulary and scoped identities alongside the planned
+   documentation index and work-item adapters. Start with existing local artifacts.
+2. Add read-only trace navigation and a requirements matrix for one bounded source/schema,
+   including unresolved-link handling and visible provenance.
+3. Integrate a selected test/CI evidence source and revision-aware baseline reports.
+4. Explore external model adapters only after a concrete workflow justifies them.
+
+Research SysML v2, UML, ReqIF, OSLC, C4, Mermaid, JSON Canvas and SPDX/CycloneDX for their
+respective modeling, interchange, linking, visualization or dependency roles. Verify
+current specifications, licenses, provider capabilities and round-trip limits before
+adoption; these names do not promise compatibility. Enterprise Architect, Cameo, Capella,
+DOORS Next, Jama, Papyrus and Structurizr are workflow research leads, not dependencies.
+Formal simulation, digital twins, model execution and model-driven code generation are
+outside the planned product scope.
+
+Validate identity collisions, cycles, broken links, conflicting sources, permission loss,
+offline/stale data, changed tags, mismatched test revisions and bounded large-graph queries.
+Exports and caches must preserve the existing privacy and provider-access boundaries;
+personal notes must not enter shared reports implicitly. Provider writes and CI triggers,
+if later scoped, need explicit targets and normal review/concurrency safeguards.
+
+Every proposed feature should answer: which system owns the data, can one developer adopt
+it independently, and does it require the team to deploy another service? Reconsider designs
+that introduce mandatory shared infrastructure. Real-time collaboration, centralized policy
+enforcement and organization-wide reporting are not implied by local aggregation; they
+depend on existing providers and access. This addition records direction, not a delivery
+date or authorization to implement all engineering features next.

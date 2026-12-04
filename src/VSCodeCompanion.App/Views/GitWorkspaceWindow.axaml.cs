@@ -1,3 +1,4 @@
+using VSCodeCompanion.App.Localization;
 using Avalonia.Input.Platform;
 using Avalonia.Controls;
 using VSCodeCompanion.Core;
@@ -7,6 +8,14 @@ namespace VSCodeCompanion.App.Views;
 public partial class GitWorkspaceWindow : Window
 {
     private INotesPublicationService? publicationService;
+    private async void ImportNotesClick(object? sender, RoutedEventArgs e)
+    {
+        if (publicationService is not INotesImportService imports || DataContext is not GitWorkspaceViewModel vm || vm.CaptureNotes() is not { } snapshot) return;
+        if (!await vm.SaveAsync()) return;
+        var model = new ImportNotesViewModel(vm.DirectoryPath, snapshot.BranchRef, snapshot.Notes, imports,
+            notes => vm.ImportNotesAsync(snapshot.BranchRef, snapshot.Notes, notes));
+        await new ImportNotesWindow(model).ShowDialog(this);
+    }
     private async void PublishNotesClick(object? sender, RoutedEventArgs e)
     {
         if (publicationService is null || DataContext is not GitWorkspaceViewModel vm || vm.CaptureNotes() is not { } snapshot) return;
@@ -46,9 +55,9 @@ public partial class GitWorkspaceWindow : Window
         if (DataContext is not GitWorkspaceViewModel vm || vm.SelectedCommit is not { } selected) return;
         try
         {
-            if (Clipboard is null) throw new InvalidOperationException("Clipboard unavailable.");
+            if (Clipboard is null) throw new InvalidOperationException(Loc.Get("Clipboard.Unavailable"));
             await Clipboard.SetTextAsync(selected.Commit.Id);
-            vm.Status = "Commit hash copied";
+            vm.Status = Loc.Get("Workspace.HashCopied");
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.ExternalException)
         { vm.Status = ex.Message; }
@@ -98,7 +107,7 @@ public partial class GitWorkspaceWindow : Window
     public GitWorkspaceWindow()
     {
         InitializeComponent();
-        Title = AppVersion.WindowTitle(Title);
+
         HistoryArea.SizeChanged += (_, _) => HistoryList.MaxHeight = Math.Max(56, HistoryArea.Bounds.Height - 48);
         WorkspaceTabs.SelectionChanged += async (_, e) =>
         {

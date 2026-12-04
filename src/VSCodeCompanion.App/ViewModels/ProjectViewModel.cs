@@ -1,9 +1,10 @@
+using VSCodeCompanion.App.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VSCodeCompanion.Core;
 
 namespace VSCodeCompanion.App.ViewModels;
 
-public partial class ProjectViewModel : ObservableObject
+public partial class ProjectViewModel : LocalizedViewModel
 {
     public ProjectViewModel(ProjectEntry entry)
     {
@@ -18,24 +19,24 @@ public partial class ProjectViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DependencySummary), nameof(HasDependencyReport), nameof(DependencyFreshness))]
     private DependencyReport? dependencies;
-    public string DependencyFreshness => Dependencies is { } report ? $"Checked {report.CheckedUtc.LocalDateTime:g} · May be stale" : "Not checked";
+    public string DependencyFreshness => Dependencies is { } report ? Loc.Format("Project.DependencyChecked", report.CheckedUtc.LocalDateTime) : Loc.Get("Main.NotChecked");
     public bool HasDependencyReport => Dependencies is not null;
-    public string DependencySummary => Dependencies?.Summary ?? "Dependencies not checked";
+    public string DependencySummary => Dependencies is { } report ? DependencyLabels.Summary(report) : Loc.Get("Project.DependenciesUnchecked");
     public string DirectoryPath => Entry.DirectoryPath;
     public bool HasFolderIssue => Entry.Availability != FolderAvailability.Available;
-    public string ComponentsLabel => $"Components ({Components.Count})";
+    public string ComponentsLabel => Loc.Format("Project.ComponentsCount", Components.Count);
     public string AvailabilityLabel => Entry.Availability switch
     {
-        FolderAvailability.Missing => "Folder missing",
-        FolderAvailability.Inaccessible => "Folder inaccessible",
-        FolderAvailability.Unknown => "Not checked yet",
-        _ => "Folder available"
+        FolderAvailability.Missing => Loc.Get("Project.Missing"),
+        FolderAvailability.Inaccessible => Loc.Get("Project.Inaccessible"),
+        FolderAvailability.Unknown => Loc.Get("Project.Unchecked"),
+        _ => Loc.Get("Project.Available")
     };
-    public string ScanLabel => Entry.ScannedUtc is { } time ? $"Components checked {time.LocalDateTime:g} · May be stale" : "Not inspected yet";
-    public string LastOpenedLabel => Entry.LastOpenedUtc is { } time ? $"Last opened {time.LocalDateTime:g}" : "Not opened from Companion yet";
+    public string ScanLabel => Entry.ScannedUtc is { } time ? Loc.Format("Project.ComponentsChecked", time.LocalDateTime) : Loc.Get("Project.Uninspected");
+    public string LastOpenedLabel => Entry.LastOpenedUtc is { } time ? Loc.Format("Project.OpenedDate", time.LocalDateTime) : Loc.Get("Project.Unopened");
     public IReadOnlyList<string> Technologies => Entry.Technologies;
     public IReadOnlyList<string> Components => Entry.Components;
-    public string TechnologyLabel => Technologies.Count > 1 ? "Mixed" : Technologies.FirstOrDefault() ?? "Other";
+    public string TechnologyLabel => Technologies.Count > 1 ? Loc.Get("Project.Mixed") : Technologies.FirstOrDefault() ?? Loc.Get("Project.Other");
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Branch), nameof(GitSummary), nameof(GitDetail), nameof(GitFreshness), nameof(GitClean), nameof(GitChanged), nameof(GitUnavailable), nameof(GitCounts), nameof(GitCompactSummary), nameof(HasBranch), nameof(HasGitDetail))]
     private GitStatus git;
@@ -47,19 +48,19 @@ public partial class ProjectViewModel : ObservableObject
         {
             if (Git.Availability != GitAvailability.Available) return GitSummary;
             var counts = new List<string>();
-            if (!Git.HasCommits) counts.Add("No commits");
-            if (Git.StagedCount > 0) counts.Add($"{Git.StagedCount} staged");
-            if (Git.ModifiedCount > 0) counts.Add($"{Git.ModifiedCount} modified");
-            if (Git.UntrackedCount > 0) counts.Add($"{Git.UntrackedCount} untracked entries");
-            if (Git.ConflictCount > 0) counts.Add($"{Git.ConflictCount} conflicts");
+            if (!Git.HasCommits) counts.Add(Loc.Get("Option.NoCommits"));
+            if (Git.StagedCount > 0) counts.Add(Loc.Format("Git.StagedCount", Git.StagedCount));
+            if (Git.ModifiedCount > 0) counts.Add(Loc.Format("Git.ModifiedCount", Git.ModifiedCount));
+            if (Git.UntrackedCount > 0) counts.Add(Loc.Format("Git.UntrackedCount", Git.UntrackedCount));
+            if (Git.ConflictCount > 0) counts.Add(Loc.Format("Git.ConflictCount", Git.ConflictCount));
             return counts.Count == 0 ? GitSummary : string.Join(" · ", counts);
         }
     }
     public string GitCounts => Git.Availability == GitAvailability.Available
-        ? $"{Git.StagedCount} staged · {Git.ModifiedCount} modified · {Git.UntrackedCount} untracked entries · {Git.ConflictCount} conflicts" : "";
-    public string Branch => Git.IsDetached ? "Detached HEAD" : Git.Branch ?? "";
+        ? Loc.Format("Git.Counts", Git.StagedCount, Git.ModifiedCount, Git.UntrackedCount, Git.ConflictCount) : "";
+    public string Branch => Git.IsDetached ? Loc.Get("Option.DetachedHead") : Git.Branch ?? "";
     public string GitDetail => Git.Error ?? "";
-    public string GitFreshness => Git.CheckedUtc is { } time ? $"Checked {time.LocalDateTime:T}" : "Not checked yet";
+    public string GitFreshness => Git.CheckedUtc is { } time ? Loc.Format("Git.CheckedTime", time.LocalDateTime) : Loc.Get("Project.Unchecked");
     public bool GitClean => Git.Availability == GitAvailability.Available && Git.HasCommits && !Git.HasTrackedChanges && !Git.HasUntrackedFiles && !Git.HasConflicts;
     public bool GitChanged => Git.Availability == GitAvailability.Available && (Git.HasTrackedChanges || Git.HasUntrackedFiles || Git.HasConflicts);
     public bool GitUnavailable => Git.Availability == GitAvailability.Unavailable;
@@ -71,23 +72,23 @@ public partial class ProjectViewModel : ObservableObject
             if (git.Availability != GitAvailability.Available)
                 return git.Availability switch
                 {
-                    GitAvailability.Checking => "Checking",
-                    GitAvailability.NotRepository => "Not a repository",
-                    _ => git.Error is null && git.CheckedUtc is null ? "Not checked" : "Unavailable"
+                    GitAvailability.Checking => Loc.Get("Git.Checking"),
+                    GitAvailability.NotRepository => Loc.Get("Option.NotRepository"),
+                    _ => git.Error is null && git.CheckedUtc is null ? Loc.Get("Main.NotChecked") : Loc.Get("Option.Unavailable")
                 };
             var states = new List<string>();
-            if (git.IsDetached) states.Add("Detached HEAD");
-            if (!git.HasCommits) states.Add("No commits");
-            if (git.HasConflicts) states.Add("Conflicts");
-            if (git.HasTrackedChanges) states.Add("Modified");
-            if (git.HasUntrackedFiles) states.Add("Untracked files");
-            return states.Count == 0 ? "Clean" : string.Join(" · ", states);
+            if (git.IsDetached) states.Add(Loc.Get("Option.DetachedHead"));
+            if (!git.HasCommits) states.Add(Loc.Get("Option.NoCommits"));
+            if (git.HasConflicts) states.Add(Loc.Get("Option.Conflicts"));
+            if (git.HasTrackedChanges) states.Add(Loc.Get("Option.Modified"));
+            if (git.HasUntrackedFiles) states.Add(Loc.Get("Git.UntrackedFiles"));
+            return states.Count == 0 ? Loc.Get("Option.Clean") : string.Join(" · ", states);
         }
     }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FavoriteAction))]
     private bool isFavorite;
-    public string FavoriteAction => IsFavorite ? "Remove from favorites" : "Add to favorites";
+    public string FavoriteAction => IsFavorite ? Loc.Get("Project.FavoriteRemove") : Loc.Get("Project.FavoriteAdd");
 }
 

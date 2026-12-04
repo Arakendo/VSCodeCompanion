@@ -2,7 +2,68 @@
 
 A local project library built with .NET 10, Avalonia, and CommunityToolkit.Mvvm. The [design document](DESIGN.md) defines scope and architectural decisions.
 
-## Preview 0.6.1
+See [project documentation](docs/README.md) for architecture decision records (ADR),
+architecture reviews (AR), templates and planning conventions.
+
+## Preview 0.7.8
+
+The embedded viewer now receives translated source/Before/After accessibility labels
+from the same resources as the desktop UI, while keeping code and diff panes LTR.
+Automated checks reject duplicate resource keys, English/Arabic key mismatches and
+missing literal resource references. Monaco's internal messages remain separate work.
+
+Native Arabic review identified crowded column headings and clipped compact actions.
+Name/Technology headings now remain in their columns; compact Git and terminal/Explorer
+actions use Lucide icons with translated tooltips. Debug builds also support a
+[pseudo-language for text-expansion checks](docs/LOCALIZATION.md). Arabic remains a preview.
+
+Batch-check and Git-refresh progress, cancellation/failure messages, launch-save feedback
+and App-owned depth/import validation now use English/Arabic resources. Stored report
+warnings and provider diagnostics remain unchanged. Native Arabic review, Monaco's built-in
+UI and structured downstream error presentation are still outstanding.
+
+Git overview and commit-file browsing now have localized labels and status messages.
+Overview change codes, upstream counts and file-type annotations are translated at the
+presentation boundary. Preview error handling uses explicit state rather than English
+text matching. Remaining gaps are tracked in [AR-0001](docs/AR/AR-0001-localization-coverage.md);
+Arabic remains a preview pending generated-message cleanup and native/linguistic review.
+
+Notes publication/import and Git comparison dialogs now use English/Arabic resources.
+Comparison modes keep their original internal values. Companion's viewer toolbar and
+fallback messages are localized; source text and published Markdown are not translated.
+Publication/import action rows wrap at narrow widths and retain explicit write-action
+labels. Git overview/file browsing, some technical messages and Monaco's own built-in UI
+remain incomplete; Arabic still needs human translation and native usability review.
+
+English/Arabic resources now cover Git workspace controls, branch/history summaries and
+note-save messages, plus dependency-window explanations, check statuses, severity labels
+and shared health badges. The workspace shell and graph stay LTR; note inputs support RTL
+when Arabic is selected. Repository data and diagnostic bodies remain unchanged.
+Comparison/publication dialogs, viewer controls and some technical messages remain for
+later passes. Arabic translation and native usability review are still outstanding.
+
+Localization now also covers Components, Manage Project and Logs window controls, folder
+pickers, project availability/freshness labels, favorite actions and compact Git summaries.
+Raw diagnostic content and repository data remain unchanged. Settings reserves a scrollbar
+gutter so fields no longer overlap it. Git workspace, dependency reports and remaining
+technical status/error messages are still being migrated; Arabic remains a preview.
+
+The first localization slice adds English and an Arabic preview for the main library and
+Settings labels, tooltips and accessible names. Under **Settings → Language**, choose
+System default, English or العربية. The language changes immediately; save settings to keep it for the next launch. Pane positions remain
+unchanged; localized text uses its own reading direction. Regional number/date settings
+and internal filter values remain independent of the selected UI language.
+
+Arabic is not complete: remaining windows, detailed status/error messages and Monaco's built-in
+UI still need migration and translation review. The Settings screen explicitly identifies
+this preview coverage. Language resources are XML-backed `.resx` files bundled with the app.
+
+Branch notes now support **Import** from the current working tree. Review local versus
+repository notes in Monaco, then explicitly **Replace local notes**. Import retains a
+unique local recovery JSON file and shows its path; later autosaves do not overwrite it.
+The notes branch must be checked out, and changed previews or conflicts require review
+again. This replaces the scratchpad/checklist, preserving task IDs; it is not an automatic
+merge. Repository files, staging and commits remain untouched.
 
 Git changes, commit patches and file previews now use an offline Monaco viewer.
 Patches have green/red line backgrounds, gutter bars, an overview ruler and previous/next
@@ -166,4 +227,4 @@ Select a local or remote branch to inspect it directly. A check marker identifie
 
 
 ### Publish branch notes (0.5.0)
-In Git workspace, choose **Publish to repository** under branch notes. Review the exact Markdown and destination, compare the existing copy tab, then explicitly publish. This creates or updates `.companion/branches/<slug>--<hash>.md` only for the checked-out notes branch. Private notes are retained; nothing is staged, committed or pushed. Repository/checkout changes invalidate the preview. Import and historical publication views are not implemented yet. Publication state is session-scoped; matching content does not imply it has been committed.
+In Git workspace, choose **Publish to repository** under branch notes. Review the exact Markdown and destination, compare the existing copy tab, then explicitly publish. This creates or updates `.companion/branches/<slug>--<hash>.md` only for the checked-out notes branch. Private notes are retained; nothing is staged, committed or pushed. Repository/checkout changes invalidate the preview. Import is available as of 0.7.0; historical publication views remain deferred. Publication state is session-scoped; matching content does not imply it has been committed.

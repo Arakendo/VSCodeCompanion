@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:icons="using:VSCodeCompanion.App.Controls"
         xmlns:vm="using:VSCodeCompanion.App.ViewModels" x:Class="VSCodeCompanion.App.Views.ComponentsWindow"
-        x:DataType="vm:ProjectViewModel" Title="Components · VSCodeCompanion" Width="640" Height="460" MinWidth="400" MinHeight="300" WindowStartupLocation="CenterOwner">
+        x:DataType="vm:ProjectViewModel" Title="{l:Text Key=Project.ComponentsTitle, IncludeVersion=True}" Width="640" Height="460" MinWidth="400" MinHeight="300" FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
   <Grid RowDefinitions="Auto,*" Margin="20">
     <StackPanel Spacing="8" Margin="0,0,0,16">
-      <TextBlock Text="{Binding Name}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding ComponentsLabel}" FontSize="16" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Name}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding ComponentsLabel}" FontSize="16" />
       <SelectableTextBlock Text="{Binding DirectoryPath}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding ScanLabel}" Classes="muted" FontSize="12" />
+      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding ScanLabel}" Classes="muted" FontSize="12" />
     </StackPanel>
     <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
       <ItemsControl ItemsSource="{Binding Components}" Margin="0,0,12,0">

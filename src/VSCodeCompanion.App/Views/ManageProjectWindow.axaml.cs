@@ -1,3 +1,4 @@
+using VSCodeCompanion.App.Localization;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -5,7 +6,7 @@ using VSCodeCompanion.App.ViewModels;
 namespace VSCodeCompanion.App.Views;
 public partial class ManageProjectWindow : Window
 {
-    public ManageProjectWindow() { InitializeComponent(); Title = AppVersion.WindowTitle(Title); }
+    public ManageProjectWindow() { InitializeComponent();  }
     public ManageProjectWindow(ManageProjectViewModel vm) : this()
     {
         DataContext = vm;
@@ -17,10 +18,10 @@ public partial class ManageProjectWindow : Window
         if (DataContext is not ManageProjectViewModel vm || !vm.CanEdit) return;
         try
         {
-            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = $"Locate {vm.Project.Name}", AllowMultiple = false });
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = Loc.Format("Picker.Locate", vm.Project.Name), AllowMultiple = false });
             if (folders.FirstOrDefault()?.TryGetLocalPath() is { } path) await vm.LocateAsync(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        { vm.Status = $"Folder picker could not complete: {ex.Message}"; }
+        { vm.Status = Loc.Format("Picker.FolderFailed", ex.Message); }
     }
 }

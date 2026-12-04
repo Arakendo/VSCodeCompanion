@@ -61,10 +61,11 @@ public sealed class ProjectLibraryService(ILibraryStore store, IProjectDiscovery
         Projects = state.Projects.Select(p => p.Id == id ? p with { DisplayName = string.IsNullOrWhiteSpace(name) ? null : name.Trim() } : p).ToArray()
     });
 
-    public Task ConfigureAsync(string[] roots, string[] exclusions, int depth, string theme, LaunchPreferences? launch = null)
+    public Task ConfigureAsync(string[] roots, string[] exclusions, int depth, string theme, LaunchPreferences? launch = null, string? uiLanguage = null)
     {
         if (depth is < 0 or > 10) throw new ArgumentException("Discovery depth must be between 0 and 10.");
         if (theme is not ("Dark" or "Light" or "System")) throw new ArgumentException("Unknown theme.");
+        if (uiLanguage is not (null or "system" or "en" or "ar")) throw new ArgumentException("Unsupported UI language.");
         launch?.Validate();
         var normalizedRoots = ProjectPaths.Collapse(roots);
         var normalizedExclusions = ProjectPaths.Collapse(exclusions);
@@ -72,6 +73,7 @@ public sealed class ProjectLibraryService(ILibraryStore store, IProjectDiscovery
         {
             SourceRoots = normalizedRoots, Exclusions = normalizedExclusions, DiscoveryDepth = depth, Theme = theme,
             Launch = launch ?? state.Launch,
+            UiLanguage = uiLanguage ?? state.UiLanguage,
             Projects = state.Projects.Where(p => p.IsManual || !normalizedExclusions.Any(exclusion => ProjectPaths.Contains(exclusion, p.Path))).ToArray()
         });
     }

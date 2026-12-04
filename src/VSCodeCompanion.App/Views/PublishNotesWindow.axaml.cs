@@ -6,7 +6,7 @@ public partial class PublishNotesWindow : Window
 {
     public PublishNotesWindow()
     {
-        InitializeComponent(); Title = AppVersion.WindowTitle(Title);
+        InitializeComponent();
         Opened += async (_, _) => { if (DataContext is PublishNotesViewModel vm) await vm.PreviewAsync(); };
         Closed += (_, _) => (DataContext as PublishNotesViewModel)?.Cancel();
     }

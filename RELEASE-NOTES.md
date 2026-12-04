@@ -1,3 +1,80 @@
+## 0.7.9 — Live language switching
+
+- Preview English/Arabic immediately in Settings; Save settings retains the preference.
+- Refresh existing window titles, labels, tooltips, dropdowns and localized text direction without rebuilding windows.
+- Preserve pane positions, selections, input, notes and code-viewer models.
+- Existing recorded messages retain their language; subsequent messages use the current selection.
+
+## 0.7.8 — Localization safeguards and viewer accessibility
+
+- Pass localized source/Before/After accessibility labels into the embedded viewer; retain LTR code/diff geometry.
+- Validate viewer labels with per-field English fallbacks for absent or invalid values.
+- Check source resources for duplicate/mismatched keys and unresolved literal C#/XAML lookups.
+- Include the viewer-label module in incremental build inputs and its tests in the npm test suite.
+- Monaco's own internal messages and broader native accessibility/translation review remain outstanding.
+
+## 0.7.7 — RTL layout corrections and expansion checks
+
+- Anchor the Name column heading so RTL text does not crowd Technology.
+- Use Lucide icons with localized tooltips/accessibility for compact Git and terminal/Explorer actions.
+- Add Debug-only pseudo-localization, preserving format tokens and inserted data while expanding resource text.
+- Record native English/Arabic main-library and Settings observations and remaining review scope in docs/LOCALIZATION.md.
+
+## 0.7.6 — Progress and validation localization
+
+- Localize batch-check/Git-refresh progress, cancellation, failure and launch-save feedback.
+- Localize App-owned discovery-depth and notes-import validation; reject invalid depth before saving.
+- Preserve stored diagnostic warnings and machine-readable values.
+- Update AR-0001 with App-message coverage; native translation review and downstream diagnostics remain open.
+
+## 0.7.5 — Git overview and file-browser localization
+
+- Localize overview/file-browser controls, status messages, upstream summaries and change/file-type presentation.
+- Preserve paths, object IDs, Git codes and pane positions; use icon-only overview refresh with localized tooltip.
+- Fix preview failure handling to track loading state explicitly rather than inspect English text.
+- Record remaining localization gaps in AR-0001; Arabic remains a preview.
+
+## 0.7.4 — Comparison and notes dialog localization
+
+- Localize notes publication/import explanations, preview states and action labels.
+- Translate comparison mode display labels without changing their internal identifiers.
+- Localize Companion's viewer toolbar, fallback labels and status descriptions; preserve source content and Markdown formats.
+- Use icon-only preview refresh actions and wrapping action rows, keeping consequential action labels explicit.
+- Git overview/file browsing, some technical messages, Monaco's built-in UI and native translation/usability review remain outstanding.
+
+## 0.7.3 — Git workspace and dependency localization
+
+- Localize Git workspace controls, history/branch summaries, note-save feedback and clipboard confirmation.
+- Keep workspace panes and graph positions stable; Arabic note inputs use RTL text flow.
+- Localize dependency explanations, check statuses, severity/relation labels and health badges in the App layer without changing Core report data.
+- Use a Lucide refresh action with localized tooltip and accessible name in the Git workspace.
+- Comparison/publication dialogs, embedded-viewer controls, remaining technical messages and native translation/usability review remain outstanding.
+
+## 0.7.2 — Project-window localization
+
+- Localize Components, Manage Project and Logs window controls and titles in English and Arabic.
+- Localize project availability/freshness, favorite actions, compact Git summaries, library action messages and picker descriptions.
+- Keep raw Git/filter values, paths, branch names and diagnostic content unchanged; Arabic counts use label/count wording.
+- Use a Lucide refresh action with localized tooltip and accessible name in Logs.
+- Reserve space beside the Settings scrollbar to prevent overlap.
+- Arabic remains a preview; remaining Git/dependency surfaces and native translation/usability review are outstanding.
+
+## 0.7.1 — Localization foundation
+
+- English and Arabic `.resx` resources for main-library and Settings labels, tooltips and accessible names.
+- Persist System default / English / العربية selection; save and restart to apply.
+- Keep pane positions and internal filter/theme values stable; use RTL on localized Arabic text.
+- Compact Add Project and Logs toolbar actions with Lucide icons and localized tooltips.
+- Arabic is a partial preview: other windows, detailed statuses/errors and Monaco UI are not yet fully localized. Human translation and native RTL usability review remain outstanding.
+
+## 0.7.0 — Import published branch notes
+
+- Explicit local-versus-repository Monaco preview and replacement of branch notes/tasks.
+- Revalidate repository notes and checkout before import; reject changed local notes.
+- Preserve task IDs and completion state, save before updating the editor, and retain a unique recovery JSON copy outside the repository.
+- Import is limited to the checked-out branch's working-tree document; no repository writes, staging or commits.
+- Automatic reconciliation, recovery UI and historical imports remain deferred.
+
 ## 0.6.1 — Full-file comparisons
 
 - Changed-file picker with read-only side-by-side diffs and automatic inline layout in narrow panels.
