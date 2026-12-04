@@ -1,3 +1,27 @@
+## 0.7.12 — Compact inline diff gutter
+
+- Enable Monaco compact mode below the existing 700-DIP split threshold, removing the duplicate before-file line-number gutter from inline diffs.
+- Keep both numbered editors in wide side-by-side mode. Resizing updates the presentation without replacing document models.
+
+## 0.7.11 — Markdown scratchpad preview
+
+- Add Markdig 1.6.0 with native Avalonia rendering in both sidebar and expanded scratchpads.
+- Switch between Markdown source and formatted preview using localized Lucide controls.
+- Render headings, emphasis/strikethrough, lists, task checkboxes, quotes, fenced code and pipe tables.
+- Preserve original Markdown, task identities and existing notes autosave/publication behavior.
+- Keep links/images as text, with no HTML execution, navigation or remote image requests.
+- Limit preview to 100,000 characters without truncating editable/saved source. Code remains LTR in Arabic UI.
+
+## 0.7.10 — Git workspace refinement
+
+- Replace boxed remote browsing with flat, expandable local/remote groups; show symbolic remote HEAD on its target branch.
+- Constrain the graph gutter to the shared loaded-history lane count, and render the history boundary as the final virtualized list item.
+- Decorate commits with Git-resolved local/remote branch, HEAD and commit-tag badges, including annotated tags.
+- Show parent counts and navigate parent commits; comparisons retain the first-parent default.
+- Add task progress, collapsible completed tasks, a task/scratchpad splitter and a shared-state scratchpad popout with save-failure protection.
+- Keep English/Arabic live localization and fixed pane ordering. Ref names, paths and commit IDs stay LTR.
+- Compact density, persistent window/pane dimensions and choosing a merge comparison parent remain follow-ups.
+
 ## 0.7.9 — Live language switching
 
 - Preview English/Arabic immediately in Settings; Save settings retains the preference.

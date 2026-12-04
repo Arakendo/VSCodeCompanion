@@ -16,16 +16,28 @@ public sealed class GitRepositoryReader : IGitRepositoryReader
     {
         var status = await new GitStatusReader().ReadAsync(path, token);
         if (status.Availability != GitAvailability.Available) throw new IOException(status.Error ?? "Not a Git repository.");
-        var output = await Run(path, token, "for-each-ref", "--format=%(refname)%00%(objectname)%00%(HEAD)", "refs/heads", "refs/remotes");
+        var output = await Run(path, token, "for-each-ref", "--format=%(refname)%00%(objectname)%00%(HEAD)%00%(symref)", "refs/heads", "refs/remotes");
         var branches = output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line =>
         {
             var f = line.TrimEnd('\r').Split('\0');
-            if (f.Length != 3 || !IsObjectId(f[1])) throw new FormatException("Malformed branch data.");
-            return new RepositoryBranch(f[0], f[1], f[2] == "*");
+            if (f.Length != 4 || !IsObjectId(f[1])) throw new FormatException("Malformed branch data.");
+            return new RepositoryBranch(f[0], f[1], f[2] == "*", string.IsNullOrEmpty(f[3]) ? null : f[3]);
         }).ToList();
         if (!status.HasCommits && status.Branch is { } unborn) branches.Add(new("refs/heads/" + unborn, "", true));
         var head = status.HasCommits ? (await Run(path, token, "rev-parse", "--verify", "HEAD")).Trim() : null;
-        return new(branches.ToArray(), status.IsDetached ? "Detached HEAD" : status.Branch ?? "Unknown", head);
+        var targets = branches.Where(b => b.SymbolicTarget is not null).Select(b => b.SymbolicTarget).ToHashSet();
+        branches = branches.Select(b => b with { IsRemoteDefault = targets.Contains(b.Ref) }).ToList();
+        var tags = await Run(path, token, "for-each-ref", "--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)", "refs/tags");
+        var tagRefs = new List<RepositoryTag>();
+        foreach (var line in tags.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var f = line.TrimEnd('\r').Split('\0');
+            if (f.Length != 5) throw new FormatException("Malformed tag data.");
+            // Only commit tags belong in commit history; annotated tags are peeled.
+            var target = f[1] == "commit" ? f[2] : f[3] == "commit" ? f[4] : null;
+            if (target is not null && IsObjectId(target)) tagRefs.Add(new(f[0], target));
+        }
+        return new(branches.ToArray(), status.IsDetached ? "Detached HEAD" : status.Branch ?? "Unknown", head) { Tags = tagRefs.ToArray() };
     }
     public async Task<HistoryCommit[]> HistoryAsync(string path, string tip, int count, CancellationToken token)
     {

@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:icons="using:VSCodeCompanion.App.Controls" xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:vm="using:VSCodeCompanion.App.ViewModels"
+ x:Class="VSCodeCompanion.App.Views.ScratchpadWindow" x:DataType="vm:GitWorkspaceViewModel"
+ Title="{l:Text Key=Workspace.Scratchpad, IncludeVersion=True}" Width="720" Height="520" MinWidth="420" MinHeight="300" FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
+ <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+  <TextBlock Text="{Binding InspectedBranch}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+  <icons:MarkdownScratchpad Grid.Row="1" Text="{Binding Scratchpad, Mode=TwoWay}" IsEnabled="{Binding CanEditNotes}"/>
+  <TextBlock Grid.Row="2" Text="{Binding NotesStatus}" TextWrapping="Wrap" Margin="0,8,0,0" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}"/>
+ </Grid>
+</Window>

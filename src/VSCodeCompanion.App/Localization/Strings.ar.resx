@@ -1178,4 +1178,18 @@
   <data name="Viewer.AfterAccessible" xml:space="preserve">
     <value>بعد · ملف للقراءة فقط</value>
   </data>
+  <data name="Workspace.RemoteGroups" xml:space="preserve"><value>المستودعات البعيدة · {0}</value></data>
+  <data name="Workspace.RemoteDefault" xml:space="preserve"><value>الفرع الافتراضي لهذا المستودع البعيد</value></data>
+  <data name="Workspace.MergeParents" xml:space="preserve"><value>دمج · {0} آباء</value></data>
+  <data name="Workspace.Parents" xml:space="preserve"><value>{0} عمليات إيداع أصلية</value></data>
+  <data name="Workspace.ParentNotLoaded" xml:space="preserve"><value>الأصل خارج السجل المتاح (الحد 2,000 عملية إيداع).</value></data>
+  <data name="Workspace.NavigateParent" xml:space="preserve"><value>فحص الإيداع الأصلي</value></data>
+  <data name="Workspace.ShowCompleted" xml:space="preserve"><value>إظهار المهام المكتملة</value></data>
+  <data name="Workspace.ResizeNotes" xml:space="preserve"><value>تغيير حجم المهام والملاحظات</value></data>
+  <data name="Workspace.PopoutScratchpad" xml:space="preserve"><value>توسيع الملاحظات</value></data>
+<data name="Markdown.Edit" xml:space="preserve"><value>تحرير Markdown</value></data>
+<data name="Markdown.Preview" xml:space="preserve"><value>معاينة Markdown</value></data>
+<data name="Markdown.Empty" xml:space="preserve"><value>لا يوجد محتوى للمعاينة بعد.</value></data>
+<data name="Markdown.TooLarge" xml:space="preserve"><value>تقتصر المعاينة على 100,000 حرف. يبقى النص الكامل محفوظًا في وضع التحرير.</value></data>
+<data name="Markdown.Failed" xml:space="preserve"><value>المعاينة غير متاحة. يبقى النص محفوظًا في وضع التحرير.</value></data>
 </root>

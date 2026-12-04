@@ -62,7 +62,7 @@ public partial class GitWorkspaceWindow : Window
         catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.ExternalException)
         { vm.Status = ex.Message; }
     }
-    private GridLength inspectorHeight = new(180);
+    private GridLength inspectorHeight = new(220);
     private void ToggleInspectorClick(object? sender, RoutedEventArgs e)
     {
         if (CommitInspector.IsVisible)
@@ -103,20 +103,34 @@ public partial class GitWorkspaceWindow : Window
         }
     }
     private bool closed;
+    private async void NavigateParentClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: string id } && DataContext is GitWorkspaceViewModel vm)
+        {
+            await vm.NavigateParentCommand.ExecuteAsync(id);
+            if (vm.SelectedHistoryItem is { } selected) HistoryList.ScrollIntoView(selected);
+        }
+    }
+    private async void PopoutScratchpadClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is GitWorkspaceViewModel vm)
+            await new ScratchpadWindow(vm).ShowDialog(this);
+    }
     private bool closing;
     public GitWorkspaceWindow()
     {
         InitializeComponent();
+        NotesPanel.RowDefinitions[4].MinHeight = 60;
+        NotesPanel.RowDefinitions[6].MinHeight = 90;
 
-        HistoryArea.SizeChanged += (_, _) => HistoryList.MaxHeight = Math.Max(56, HistoryArea.Bounds.Height - 48);
+
         WorkspaceTabs.SelectionChanged += async (_, e) =>
         {
             if (e.Source == WorkspaceTabs && WorkspaceTabs.SelectedIndex == 1 && changes is not null && !changes.IsBusy)
                 await changes.CompareCommand.ExecuteAsync(null);
         };
         Closed += (_, _) => changes?.Close();
-        // Tasks grow naturally, then scroll so the scratchpad retains usable space.
-        NotesPanel.SizeChanged += (_, _) => TaskScroller.MaxHeight = Math.Max(60, NotesPanel.Bounds.Height * 0.4);
+
         Opened += async (_, _) => { if (DataContext is GitWorkspaceViewModel vm) await vm.RefreshAsync(); };
         Closing += async (_, e) =>
         {

@@ -228,3 +228,14 @@ Select a local or remote branch to inspect it directly. A check marker identifie
 
 ### Publish branch notes (0.5.0)
 In Git workspace, choose **Publish to repository** under branch notes. Review the exact Markdown and destination, compare the existing copy tab, then explicitly publish. This creates or updates `.companion/branches/<slug>--<hash>.md` only for the checked-out notes branch. Private notes are retained; nothing is staged, committed or pushed. Repository/checkout changes invalidate the preview. Import is available as of 0.7.0; historical publication views remain deferred. Publication state is session-scoped; matching content does not imply it has been committed.
+
+Git workspace refinement (0.7.10): remote branches are grouped under named remotes, with
+remote HEAD shown on its target. History shows branch/tag badges, compact graph gutters
+and a scrolling end marker. Parent buttons navigate commits. Tasks have progress and a
+completed section; drag the divider above Scratchpad or expand it into an owned window.
+
+Markdown scratchpads (0.7.11): use the eye icon to preview Markdown and the code icon to
+return to editing, in either the branch pane or expanded window. Preview uses
+[Markdig](https://github.com/xoofx/markdig) with native Avalonia rendering. Source and
+autosave remain unchanged. Links/images are displayed as text rather than opened or
+fetched; large notes remain editable even when they exceed the preview limit.

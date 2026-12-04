@@ -1,14 +1,31 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:vm="using:VSCodeCompanion.App.ViewModels" xmlns:core="using:VSCodeCompanion.Core" xmlns:icons="using:VSCodeCompanion.App.Controls"
- x:Class="VSCodeCompanion.App.Views.GitWorkspaceWindow" x:DataType="vm:GitWorkspaceViewModel"
+ x:Name="WorkspaceRoot" x:Class="VSCodeCompanion.App.Views.GitWorkspaceWindow" x:DataType="vm:GitWorkspaceViewModel"
  Title="{l:Text Key=Workspace.Title, IncludeVersion=True}" Width="1200" Height="760" MinWidth="960" MinHeight="560" FlowDirection="LeftToRight" WindowStartupLocation="CenterOwner">
- <Window.Resources><l:OptionConverter x:Key="ModeLabel" /></Window.Resources>
+ <Window.Resources>
+<DataTemplate x:Key="TaskEditorTemplate" x:DataType="vm:BranchTaskViewModel"><Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2"><CheckBox IsChecked="{Binding Done}" AutomationProperties.Name="{l:Text Key=Workspace.TaskDone}"/><TextBox Grid.Column="1" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Text}" Margin="4,0" AutomationProperties.Name="{l:Text Key=Workspace.TaskText}"/><Button Grid.Column="2" Click="RemoveTaskClick" Padding="7" ToolTip.Tip="{l:Text Key=Workspace.RemoveTask}" AutomationProperties.Name="{l:Text Key=Workspace.RemoveTask}"><icons:LucideIcon Kind="x" Width="14" Height="14"/></Button></Grid></DataTemplate>
+  <l:OptionConverter x:Key="ModeLabel" />
+  <ControlTheme x:Key="FlatExpander" TargetType="Expander">
+   <Setter Property="Template"><ControlTemplate><StackPanel>
+    <ToggleButton Classes="disclosure" IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="2,6">
+     <ToggleButton.Template><ControlTemplate><Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4"><ContentPresenter Content="{TemplateBinding Content}"/></Border></ControlTemplate></ToggleButton.Template>
+     <Grid ColumnDefinitions="Auto,*"><icons:LucideIcon Classes="chevron" Kind="chevron-right" Width="12" Height="12"/><ContentPresenter Grid.Column="1" Content="{TemplateBinding Header}" Margin="6,0,0,0"/></Grid>
+    </ToggleButton>
+    <ContentPresenter Content="{TemplateBinding Content}" IsVisible="{TemplateBinding IsExpanded}"/>
+   </StackPanel></ControlTemplate></Setter>
+  </ControlTheme>
+ </Window.Resources>
  <Window.Styles>
+  <Style Selector="ToggleButton.disclosure:checked"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="ToggleButton.disclosure:pointerover"><Setter Property="Background" Value="{DynamicResource LineBrush}"/></Style>
+  <Style Selector="ToggleButton.disclosure:focus-visible"><Setter Property="Background" Value="{DynamicResource LineBrush}"/></Style>
+  <Style Selector="ToggleButton.disclosure:checked icons|LucideIcon.chevron"><Setter Property="RenderTransform" Value="rotate(90deg)"/></Style>
+  <Style Selector="ListBox.branchList ListBoxItem"><Setter Property="Padding" Value="8"/><Setter Property="MinHeight" Value="38"/><Setter Property="Margin" Value="0,1"/></Style>
   <Style Selector="TabItem"><Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="8,6"/></Style>
   <Style Selector="TextBox:not(:focus)"><Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/></Style>
  </Window.Styles>
  <Grid RowDefinitions="Auto,*,Auto">
-  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,16">
+  <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,10">
    <Grid ColumnDefinitions="*,Auto">
     <StackPanel Spacing="6"><TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold"/><StackPanel Orientation="Horizontal" Spacing="8"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Current}" FontWeight="SemiBold" ToolTip.Tip="{l:Text Key=Workspace.CurrentBranch}"/><TextBlock Text="{Binding DirectoryPath}" Classes="muted" FontSize="12" VerticalAlignment="Center"/></StackPanel></StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Button Click="ToggleNotesClick" ToolTip.Tip="{l:Text Key=Workspace.ToggleHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Toggle}" Padding="9"><icons:LucideIcon Kind="folders"/></Button><Button Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsBusy}" Padding="9" AutomationProperties.Name="{l:Text Key=Workspace.RefreshRepository}" ToolTip.Tip="{l:Text Key=Workspace.RefreshRepository}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="refresh-cw"/></StackPanel></Button></StackPanel>
@@ -21,14 +38,21 @@
     <TextBox Grid.Row="1" Text="{Binding Search}" PlaceholderText="{l:Text Key=Workspace.SearchPlaceholder}" AutomationProperties.Name="{l:Text Key=Workspace.Search}"/>
     <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Margin="0,10">
      <StackPanel Spacing="8">
-      <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding LocalHeading}" Classes="muted" FontSize="12"/>
-      <ListBox x:Name="LocalBranchList" ItemsSource="{Binding LocalBranches}" SelectedItem="{Binding SelectedBranch, Mode=OneWay}" SelectionChanged="BranchSelectionChanged" Background="Transparent" BorderThickness="0">
+      <Expander Theme="{StaticResource FlatExpander}" Header="{Binding LocalHeading}" IsExpanded="True">
+      <ListBox Classes="branchList" x:Name="LocalBranchList" ItemsSource="{Binding LocalBranches}" SelectedItem="{Binding SelectedBranch, Mode=OneWay}" SelectionChanged="BranchSelectionChanged" Background="Transparent" BorderThickness="0">
        <ListBox.ItemTemplate><DataTemplate x:DataType="core:RepositoryBranch"><Grid ColumnDefinitions="Auto,*,Auto"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock Grid.Column="1" Text="{Binding Name}" Margin="6,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ref}"/><icons:LucideIcon Grid.Column="2" Kind="circle-check" Width="13" Height="13" IsVisible="{Binding IsCurrent}" ToolTip.Tip="{l:Text Key=Workspace.CheckedOut}"/></Grid></DataTemplate></ListBox.ItemTemplate>
       </ListBox>
-      <Expander Header="{Binding RemoteHeading}" HorizontalAlignment="Stretch">
-       <ListBox x:Name="RemoteBranchList" ItemsSource="{Binding RemoteBranches}" SelectedItem="{Binding SelectedBranch, Mode=OneWay}" SelectionChanged="BranchSelectionChanged" Background="Transparent" BorderThickness="0">
-        <ListBox.ItemTemplate><DataTemplate x:DataType="core:RepositoryBranch"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ref}"/></DataTemplate></ListBox.ItemTemplate>
-       </ListBox>
+      </Expander>
+      <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Margin="0,4"/>
+      <Expander Theme="{StaticResource FlatExpander}" Header="{Binding RemoteGroupsHeading}" IsExpanded="True">
+       <ItemsControl ItemsSource="{Binding RemoteGroups}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RemoteBranchGroup">
+        <Expander Theme="{StaticResource FlatExpander}" IsExpanded="True" Margin="8,0,0,0">
+         <Expander.Header><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="folder" Width="14" Height="14"/><TextBlock Text="{Binding Name}"/></StackPanel></Expander.Header>
+         <ListBox Classes="branchList" ItemsSource="{Binding Branches}" SelectedItem="{ReflectionBinding DataContext.SelectedBranch, ElementName=WorkspaceRoot, Mode=OneWay}" SelectionChanged="BranchSelectionChanged" Background="Transparent" BorderThickness="0" Margin="16,0,0,0">
+          <ListBox.ItemTemplate><DataTemplate x:DataType="core:RepositoryBranch"><Grid ColumnDefinitions="Auto,*,Auto"><icons:LucideIcon Kind="git-branch" Width="14" Height="14"/><TextBlock Grid.Column="1" Text="{Binding RemoteName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Ref}" Margin="6,0"/><TextBlock Grid.Column="2" Text="HEAD" IsVisible="{Binding IsRemoteDefault}" Classes="muted" FontSize="10" ToolTip.Tip="{l:Text Key=Workspace.RemoteDefault}"/></Grid></DataTemplate></ListBox.ItemTemplate>
+         </ListBox>
+        </Expander>
+       </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
       </Expander>
      </StackPanel>
     </ScrollViewer>
@@ -38,23 +62,37 @@
    <TabControl Grid.Column="2" Margin="8,0" x:Name="WorkspaceTabs">
    <TabItem Header="{l:Text Key=Workspace.History}">
    <Grid x:Name="HistoryPanel" Margin="0,8,0,0">
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="80"/><RowDefinition Height="4"/><RowDefinition Height="180"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="80"/><RowDefinition Height="4"/><RowDefinition Height="220"/></Grid.RowDefinitions>
     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"><TextBlock Text="{Binding InspectedBranch}" Classes="muted"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Grid.Column="1" Text="{Binding HistorySummary}" Classes="muted" FontSize="12" Margin="8,0"/></Grid>
      <Button Grid.Column="1" Click="ToggleInspectorClick" Padding="8" VerticalAlignment="Top" ToolTip.Tip="{l:Text Key=Workspace.InspectorHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Inspector}"><icons:LucideIcon Kind="info"/></Button>
     </Grid>
-    <Grid x:Name="HistoryArea" Grid.Row="1" RowDefinitions="Auto,Auto">
-    <ListBox x:Name="HistoryList" ItemsSource="{Binding History}" SelectedItem="{Binding SelectedCommit}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:Text Key=Workspace.Graph}" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+    <ListBox Grid.Row="1" x:Name="HistoryList" ItemsSource="{Binding HistoryItems}" SelectedItem="{Binding SelectedHistoryItem}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:Text Key=Workspace.Graph}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
      <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/></Style></ListBox.Styles>
-     <ListBox.ItemTemplate><DataTemplate x:DataType="core:GraphRow"><Grid ColumnDefinitions="Auto,*" Height="56"><icons:GitGraphCell Row="{Binding}" HorizontalAlignment="Left"/><StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="6,0"><TextBlock Text="{Binding Commit.Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="550" ToolTip.Tip="{Binding Commit.Subject}"/><TextBlock Text="{Binding Commit.Byline}" FontSize="11" Classes="muted" TextTrimming="CharacterEllipsis" MaxWidth="550" ToolTip.Tip="{Binding Commit.Date}"/></StackPanel></Grid></DataTemplate></ListBox.ItemTemplate>
+     <ListBox.ItemTemplate><DataTemplate x:DataType="vm:HistoryDisplayItem"><Grid>
+      <Grid ColumnDefinitions="Auto,*" MinHeight="56" IsVisible="{Binding IsCommit}">
+       <icons:GitGraphCell Row="{Binding Row}" Width="{ReflectionBinding DataContext.GraphWidth, ElementName=WorkspaceRoot}" HorizontalAlignment="Left"/>
+       <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto" VerticalAlignment="Center" Margin="6,6,8,6">
+        <TextBlock Text="{Binding Row.Commit.Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Row.Commit.Subject}"/>
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Row.References}" Margin="0,3"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+         <ItemsControl.ItemTemplate><DataTemplate x:DataType="core:CommitReference"><Border Classes="badge" Padding="5,2" ToolTip.Tip="{Binding Ref}"><StackPanel Orientation="Horizontal" Spacing="4"><icons:LucideIcon Kind="git-branch" Width="12" Height="12" IsVisible="{Binding IsLocal}"/><icons:LucideIcon Kind="star" Width="12" Height="12" IsVisible="{Binding IsTag}"/><icons:LucideIcon Kind="folder" Width="12" Height="12" IsVisible="{Binding IsRemote}"/><icons:LucideIcon Kind="circle-check" Width="12" Height="12" IsVisible="{Binding IsHead}"/><TextBlock Text="{Binding Name}" FontSize="10" MaxWidth="180" TextTrimming="CharacterEllipsis"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Grid.Row="2" Text="{Binding Row.Commit.Byline}" FontSize="11" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Row.Commit.Date}"/>
+       </Grid>
+      </Grid>
+      <StackPanel IsVisible="{Binding !IsCommit}" Margin="8,12" Spacing="6">
+       <TextBlock x:Name="HistoryBoundaryLabel" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{ReflectionBinding DataContext.HistoryBoundary, ElementName=WorkspaceRoot}" FontSize="11" Classes="muted"/>
+       <Button Content="{l:Text Key=Workspace.More}" Command="{ReflectionBinding DataContext.LoadMoreCommand, ElementName=WorkspaceRoot}" IsVisible="{ReflectionBinding DataContext.CanLoadMore, ElementName=WorkspaceRoot}"/>
+      </StackPanel>
+     </Grid></DataTemplate></ListBox.ItemTemplate>
     </ListBox>
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8"><StackPanel Spacing="3"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding HistoryBoundary}" FontSize="11" Classes="muted"/></StackPanel><Button Grid.Column="1" Content="{l:Text Key=Workspace.More}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding CanLoadMore}" ToolTip.Tip="{l:Text Key=Workspace.MoreHelp}"/></Grid>
-    </Grid>
     <GridSplitter x:Name="InspectorSplitter" Grid.Row="2" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="{DynamicResource LineBrush}" AutomationProperties.Name="{l:Text Key=Workspace.Resize}"/>
     <ScrollViewer x:Name="CommitInspector" Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel Spacing="8" Margin="0,12,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Selected}" Classes="label"/><TextBlock Text="{Binding SelectedCommit.Commit.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-      <StackPanel Orientation="Horizontal" Spacing="8"><SelectableTextBlock Text="{Binding SelectedCommit.Commit.ShortId}" ToolTip.Tip="{Binding SelectedCommit.Commit.Id}" FontSize="12" VerticalAlignment="Center"/><Button Content="{l:Text Key=Workspace.Copy}" Click="CopyCommitClick" Padding="6,3" ToolTip.Tip="{l:Text Key=Workspace.CopyHelp}"/></StackPanel>
+     <StackPanel Spacing="4" Margin="0,8,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Selected}" Classes="label"/><TextBlock Text="{Binding SelectedCommit.Commit.Subject}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+      <StackPanel Orientation="Horizontal" Spacing="8"><SelectableTextBlock Text="{Binding SelectedCommit.Commit.ShortId}" ToolTip.Tip="{Binding SelectedCommit.Commit.Id}" FontSize="12" VerticalAlignment="Center"/><Button Click="CopyCommitClick" Padding="6,3" ToolTip.Tip="{l:Text Key=Workspace.CopyHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Copy}"><icons:LucideIcon Kind="folders" Width="14" Height="14"/></Button></StackPanel>
       <TextBlock Text="{Binding SelectedCommit.Commit.AuthorDate}" Classes="muted" FontSize="12" TextWrapping="Wrap" ToolTip.Tip="{Binding SelectedCommit.Commit.Date}"/>
+      <TextBlock Text="{Binding ParentSummary}" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Classes="muted" FontSize="11"/>
+      <ItemsControl ItemsSource="{Binding SelectedCommit.Commit.Parents}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><Button Click="NavigateParentClick" Padding="5,2" Margin="0,0,4,0" ToolTip.Tip="{Binding}" AutomationProperties.Name="{l:Text Key=Workspace.NavigateParent}"><TextBlock Text="{Binding}" MaxWidth="90" TextTrimming="CharacterEllipsis" FontSize="11"/></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
       <WrapPanel><Button Click="BrowseCommitClick" Margin="0,0,6,4" Padding="8" ToolTip.Tip="{l:Text Key=Workspace.BrowseHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="folder-open"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Browse}"/></StackPanel></Button><Button Click="ViewDiffClick" Margin="0,0,6,4" Padding="8" ToolTip.Tip="{l:Text Key=Workspace.DiffHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="git-branch"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Diff}"/></StackPanel></Button><Button Content="{l:Text Key=Workspace.Compare}" Click="CompareClick" Padding="8" Margin="0,0,0,4" ToolTip.Tip="{l:Text Key=Workspace.CompareHelp}"/></WrapPanel>
      </StackPanel>
     </ScrollViewer>
@@ -79,18 +117,24 @@
    </TabItem>
    </TabControl>
    <GridSplitter x:Name="NotesSplitter" Grid.Column="3" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch"/>
-   <Border x:Name="NotesSurface" Grid.Column="4" Background="{DynamicResource PanelBrush}" Padding="12" CornerRadius="6"><Grid x:Name="NotesPanel" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto,Auto" Margin="0" IsEnabled="{Binding !IsBusy}">
+   <Border x:Name="NotesSurface" Grid.Column="4" Background="{DynamicResource PanelBrush}" Padding="12" CornerRadius="6"><Grid x:Name="NotesPanel" RowDefinitions="Auto,Auto,Auto,Auto,120,4,*,Auto,Auto" Margin="0" IsEnabled="{Binding !IsBusy}">
     <TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Notes}" Classes="label"/>
     <TextBlock Grid.Row="1" Text="{Binding InspectedBranch}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8"/>
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,0,0,4"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Tasks}" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding TaskSummary}" Classes="muted"/></Grid>
-    <Grid Grid.Row="4"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.EmptyTasks}" IsVisible="{Binding NoTasks}" Classes="muted" Margin="0,16" HorizontalAlignment="Center"/><ScrollViewer x:Name="TaskScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="200">
-     <ItemsControl ItemsSource="{Binding Tasks}">
-      <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:BranchTaskViewModel"><Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2"><CheckBox IsChecked="{Binding Done}" AutomationProperties.Name="{l:Text Key=Workspace.TaskDone}"/><TextBox Grid.Column="1" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Text}" Margin="4,0" AutomationProperties.Name="{l:Text Key=Workspace.TaskText}"/><Button Grid.Column="2" Click="RemoveTaskClick" Padding="7" ToolTip.Tip="{l:Text Key=Workspace.RemoveTask}" AutomationProperties.Name="{l:Text Key=Workspace.RemoveTask}"><icons:LucideIcon Kind="x" Width="14" Height="14"/></Button></Grid></DataTemplate></ItemsControl.ItemTemplate>
-     </ItemsControl>
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,4"><ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding TaskProgress}" Maximum="100" Height="3" Margin="0,5,0,0"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Tasks}" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding TaskSummary}" Classes="muted"/></Grid>
+    <Grid Grid.Row="4" RowDefinitions="Auto,*"><TextBlock Grid.Row="1" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.EmptyTasks}" IsVisible="{Binding NoTasks}" Classes="muted" Margin="0,16" HorizontalAlignment="Center"/><ScrollViewer Grid.Row="1" x:Name="TaskScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <ItemsControl ItemsSource="{Binding ActiveTasks}" ItemTemplate="{StaticResource TaskEditorTemplate}"/>
+      <Expander Theme="{StaticResource FlatExpander}" Header="{l:Text Key=Workspace.ShowCompleted}" IsExpanded="{Binding ShowCompletedTasks}" IsVisible="{Binding HasCompletedTasks}">
+       <ItemsControl ItemsSource="{Binding CompletedTasks}" ItemTemplate="{StaticResource TaskEditorTemplate}"/>
+      </Expander>
+     </StackPanel>
     </ScrollViewer></Grid>
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,4,0,6" IsEnabled="{Binding CanEditNotes}"><TextBox FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding NewTaskText}" PlaceholderText="{l:Text Key=Workspace.NewTask}" AutomationProperties.Name="{l:Text Key=Workspace.NewTaskAccessible}"/><Button Grid.Column="1" Command="{Binding AddTaskCommand}" Padding="8" Margin="5,0,0,0" ToolTip.Tip="{l:Text Key=Workspace.AddTask}" AutomationProperties.Name="{l:Text Key=Workspace.AddTask}"><icons:LucideIcon Kind="plus"/></Button></Grid>
-    <Border Grid.Row="5" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,8" Margin="0,12,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Scratchpad}" FontWeight="SemiBold"/></Border>
-    <TextBox Grid.Row="6" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding Scratchpad}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" IsEnabled="{Binding CanEditNotes}" PlaceholderText="{l:Text Key=Workspace.Ideas}" AutomationProperties.Name="{l:Text Key=Workspace.ScratchpadAccessible}"/>
+    <GridSplitter Grid.Row="5" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AutomationProperties.Name="{l:Text Key=Workspace.ResizeNotes}"/>
+    <Grid Grid.Row="6" RowDefinitions="Auto,*" Margin="0,6,0,0">
+     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6"><TextBlock Text="{l:Text Key=Workspace.Scratchpad}" FontWeight="SemiBold" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}"/><Button Grid.Column="1" Click="PopoutScratchpadClick" Padding="5" ToolTip.Tip="{l:Text Key=Workspace.PopoutScratchpad}" AutomationProperties.Name="{l:Text Key=Workspace.PopoutScratchpad}"><icons:LucideIcon Kind="folder-open" Width="14" Height="14"/></Button></Grid>
+     <icons:MarkdownScratchpad Grid.Row="1" Text="{Binding Scratchpad, Mode=TwoWay}" IsEnabled="{Binding CanEditNotes}"/>
+    </Grid>
     <Grid Grid.Row="7" ColumnDefinitions="*,Auto" Margin="0,6,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding NotesStatus}" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/><Button Grid.Column="1" Command="{Binding SaveNotesCommand}" IsEnabled="{Binding CanEditNotes}" Padding="8" ToolTip.Tip="{l:Text Key=Workspace.SaveHelp}" AutomationProperties.Name="{l:Text Key=Workspace.Save}"><icons:LucideIcon Kind="circle-check"/></Button></Grid>
     <StackPanel Grid.Row="8" Spacing="5" Margin="0,6,0,0"><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{Binding PublicationStatus}" Classes="muted" FontSize="11" TextWrapping="Wrap"/><Grid ColumnDefinitions="*,*" IsEnabled="{Binding CanEditNotes}"><Button Click="PublishNotesClick" HorizontalAlignment="Stretch" Margin="0,0,3,0" ToolTip.Tip="{l:Text Key=Workspace.PublishHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Publish}"/></StackPanel></Button><Button Grid.Column="1" Click="ImportNotesClick" HorizontalAlignment="Stretch" Margin="3,0,0,0" ToolTip.Tip="{l:Text Key=Workspace.ImportHelp}"><StackPanel Orientation="Horizontal" Spacing="6"><icons:LucideIcon Kind="circle-arrow-up" RenderTransform="rotate(180deg)"/><TextBlock FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" Text="{l:Text Key=Workspace.Import}"/></StackPanel></Button></Grid></StackPanel>
    </Grid></Border>

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:l="using:VSCodeCompanion.App.Localization" xmlns:icons="using:VSCodeCompanion.App.Controls"
+ x:Class="VSCodeCompanion.App.Controls.MarkdownScratchpad" x:Name="ScratchpadEditorRoot">
+ <Grid RowDefinitions="Auto,*">
+  <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,5">
+   <Button x:Name="EditButton" Click="EditClick" Padding="6" ToolTip.Tip="{l:Text Key=Markdown.Edit}" AutomationProperties.Name="{l:Text Key=Markdown.Edit}"><icons:LucideIcon Kind="code-xml" Width="14" Height="14"/></Button>
+   <Button x:Name="PreviewButton" Click="PreviewClick" Padding="6" ToolTip.Tip="{l:Text Key=Markdown.Preview}" AutomationProperties.Name="{l:Text Key=Markdown.Preview}"><icons:LucideIcon Kind="eye" Width="14" Height="14"/></Button>
+   <TextBlock x:Name="ModeLabel" Text="{l:Text Key=Markdown.Edit}" VerticalAlignment="Center" FontSize="11" Classes="muted" FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}"/>
+  </StackPanel>
+  <TextBox Grid.Row="1" x:Name="SourceEditor" Text="{Binding Text, ElementName=ScratchpadEditorRoot, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+   FlowDirection="{ReflectionBinding Direction, Source={x:Static l:Loc.Source}}" PlaceholderText="{l:Text Key=Workspace.Ideas}" AutomationProperties.Name="{l:Text Key=Workspace.ScratchpadAccessible}"/>
+  <ScrollViewer Grid.Row="1" x:Name="PreviewScroller" IsVisible="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="8" AutomationProperties.Name="{l:Text Key=Markdown.Preview}"/>
+ </Grid>
+</UserControl>

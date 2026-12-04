@@ -1,7 +1,10 @@
 namespace VSCodeCompanion.Core;
 
-public sealed record RepositoryBranch(string Ref, string Tip, bool IsCurrent)
+public sealed record RepositoryBranch(string Ref, string Tip, bool IsCurrent, string? SymbolicTarget = null)
 {
+    public bool IsRemoteDefault { get; init; }
+    public string Remote => IsLocal ? "" : Name.Split('/')[0];
+    public string RemoteName => IsLocal ? Name : Name[(Remote.Length + 1)..];
     public bool IsLocal => Ref.StartsWith("refs/heads/", StringComparison.Ordinal);
     public string Name => Ref.Replace("refs/heads/", "").Replace("refs/remotes/", "");
     public string Label => (IsCurrent ? "Current · " : IsLocal ? "Local · " : "Remote · ") + Name;
@@ -13,14 +16,26 @@ public sealed record HistoryCommit(string Id, string[] Parents, string Subject, 
     public string Byline => $"{ShortId} · {DisplayDate}";
     public string AuthorDate => $"{Author} · {DisplayDate}";
 }
-public sealed record RepositorySnapshot(RepositoryBranch[] Branches, string Current, string? Head);
+public sealed record RepositoryTag(string Ref, string Tip);
+public sealed record RepositorySnapshot(RepositoryBranch[] Branches, string Current, string? Head)
+{
+    public RepositoryTag[] Tags { get; init; } = [];
+}
+public sealed record CommitReference(string Name, string Ref, bool IsTag, bool IsRemote, bool IsHead)
+{
+    public bool IsLocal => !IsTag && !IsRemote && !IsHead;
+}
+
 public interface IGitRepositoryReader
 {
     Task<RepositorySnapshot> ReadAsync(string path, CancellationToken token);
     Task<HistoryCommit[]> HistoryAsync(string path, string tip, int count, CancellationToken token);
 }
 public sealed record GraphSegment(int FromLane, int ToLane, bool Upper, int ColorLane);
-public sealed record GraphRow(HistoryCommit Commit, int Lane, GraphSegment[] Segments, int Width);
+public sealed record GraphRow(HistoryCommit Commit, int Lane, GraphSegment[] Segments, int Width)
+{
+    public CommitReference[] References { get; init; } = [];
+}
 public static class GitGraphLayout
 {
     public static GraphRow[] Build(IReadOnlyList<HistoryCommit> commits)

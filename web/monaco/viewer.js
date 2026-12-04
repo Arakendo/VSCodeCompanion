@@ -12,7 +12,7 @@ const options = {
   folding:false, occurrencesHighlight:'off', selectionHighlight:false, accessibilitySupport:'on'
 };
 let editor = monaco.editor.create(document.getElementById('editor'), options), isDiff = false;
-const resize = new ResizeObserver(() => { if(isDiff) editor.updateOptions({renderSideBySide:document.getElementById('editor').clientWidth >= 700}); });
+const resize = new ResizeObserver(() => { if(isDiff) editor.updateOptions({renderSideBySide:document.getElementById('editor').clientWidth >= 700, compactMode:document.getElementById('editor').clientWidth < 700}); });
 resize.observe(document.getElementById('editor'));
 let original, model, decorations = editor.createDecorationsCollection(), hunks = [];
 window.companion = {
@@ -31,7 +31,7 @@ window.companion = {
     if (diff !== isDiff) {
       editor.dispose(); isDiff = diff;
       editor = diff ? monaco.editor.createDiffEditor(document.getElementById('editor'), {
-        ...options, originalEditable:false, renderSideBySide:document.getElementById('editor').clientWidth >= 700, useInlineViewWhenSpaceIsLimited:false,
+        ...options, originalEditable:false, compactMode:document.getElementById('editor').clientWidth < 700, renderSideBySide:document.getElementById('editor').clientWidth >= 700, useInlineViewWhenSpaceIsLimited:false,
         renderSideBySideInlineBreakpoint:700, renderMarginRevertIcon:false, renderGutterMenu:false,
         renderIndicators:true, ignoreTrimWhitespace:false, enableSplitViewResizing:true, maxComputationTime:3000,
         originalAriaLabel:localized.before, modifiedAriaLabel:localized.after

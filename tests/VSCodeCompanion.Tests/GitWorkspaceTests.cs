@@ -114,7 +114,16 @@ public class GitWorkspaceTests
         Assert.Null(unborn.Head);
         await Git("commit", "--allow-empty", "-m", "first");
         await Git("branch", "feature/test");
+        await Git("update-ref", "refs/remotes/origin/main", "HEAD");
+        await Git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+        await Git("update-ref", "refs/remotes/upstream/main", "HEAD");
+        await Git("tag", "lightweight");
+        await Git("tag", "-a", "annotated", "-m", "Test milestone");
         var snapshot = await reader.ReadAsync(temp.Root, TestContext.Current.CancellationToken);
+        Assert.Equal(2, snapshot.Tags.Length);
+        Assert.All(snapshot.Tags, tag => Assert.Equal(snapshot.Head, tag.Tip));
+        Assert.True(snapshot.Branches.Single(b => b.Ref == "refs/remotes/origin/main").IsRemoteDefault);
+        Assert.Equal("refs/remotes/origin/main", snapshot.Branches.Single(b => b.Ref == "refs/remotes/origin/HEAD").SymbolicTarget);
         var branch = snapshot.Branches.Single(b => b.Name == "feature/test");
         await Git("commit", "--allow-empty", "-m", "second");
         var history = await reader.HistoryAsync(temp.Root, branch.Tip, 100, TestContext.Current.CancellationToken);
@@ -122,6 +131,68 @@ public class GitWorkspaceTests
         Assert.Equal("main", (await reader.ReadAsync(temp.Root, TestContext.Current.CancellationToken)).Current);
         await Git("checkout", "--detach");
         Assert.Equal("Detached HEAD", (await reader.ReadAsync(temp.Root, TestContext.Current.CancellationToken)).Current);
+    }
+    [AvaloniaFact]
+    public async Task RefLabelsRemoteGroupsAndHistoryFooterUseRealRelationships()
+    {
+        var vm = new GitWorkspaceViewModel(Guid.NewGuid(), "Project", "repo", new DecoratedReader(), new FakeNotes());
+        await vm.RefreshAsync();
+        Assert.Equal(2, vm.RemoteGroups.Length);
+        Assert.Single(vm.RemoteGroups.Single(g => g.Name == "origin").Branches);
+        Assert.Equal("main", vm.RemoteGroups.Single(g => g.Name == "origin").Branches[0].RemoteName);
+        Assert.Contains(vm.History[0].References, r => r.IsTag && r.Name == "v1");
+        Assert.Contains(vm.History[0].References, r => r.IsHead);
+        Assert.Equal(64, vm.GraphWidth);
+        var window = new GitWorkspaceWindow { DataContext = vm };
+        window.Show(); window.UpdateLayout();
+        try
+        {
+            var list = window.FindControl<ListBox>("HistoryList")!;
+            Assert.False(vm.HistoryItems.Last().IsCommit);
+            Assert.DoesNotContain(list.GetRealizedContainers(), c => c.DataContext is HistoryDisplayItem { IsCommit: false });
+            var cells = window.GetVisualDescendants().OfType<VSCodeCompanion.App.Controls.GitGraphCell>().Where(c => c.IsVisible).ToArray();
+            Assert.NotEmpty(cells);
+            Assert.All(cells, c => Assert.Equal(64, c.Bounds.Width));
+            list.ScrollIntoView(vm.HistoryItems.Last()); window.UpdateLayout();
+            Assert.Contains(list.GetRealizedContainers(), c => c.DataContext is HistoryDisplayItem { IsCommit: false });
+            await vm.NavigateParentCommand.ExecuteAsync("c1");
+            Assert.Equal("c1", vm.SelectedCommit!.Commit.Id);
+            vm.NewTaskText = "Keep identity"; vm.AddTaskCommand.Execute(null);
+            var task = Assert.Single(vm.ActiveTasks);
+            task.Done = true;
+            Assert.Empty(vm.ActiveTasks); Assert.Same(task, Assert.Single(vm.CompletedTasks));
+            Assert.Equal(100, vm.TaskProgress);
+        }
+        finally { await vm.CloseAsync(); window.Close(); }
+    }
+    [AvaloniaFact]
+    public async Task ScratchpadPopoutPreservesEditorAndStaysOpenWhenSaveFails()
+    {
+        var store = new FakeNotes();
+        var vm = new GitWorkspaceViewModel(Guid.NewGuid(), "Project", "repo", new FakeReader(), store);
+        await vm.RefreshAsync();
+        var popout = new ScratchpadWindow(vm);
+        popout.Show();
+        vm.Scratchpad = "Unsaved review";
+        store.Fail = true;
+        popout.Close();
+        Assert.True(popout.IsVisible);
+        Assert.Equal("Unsaved review", vm.Scratchpad);
+        store.Fail = false;
+        popout.Close();
+        Assert.False(popout.IsVisible);
+        Assert.Equal("Unsaved review", store.Saved!.Scratchpad);
+        Assert.True(vm.CanEditNotes);
+        await vm.CloseAsync();
+    }
+    private sealed class DecoratedReader : IGitRepositoryReader
+    {
+        public Task<RepositorySnapshot> ReadAsync(string path, CancellationToken token) => Task.FromResult(new RepositorySnapshot(
+            [new("refs/heads/main", "c0", true), new("refs/remotes/origin/main", "c0", false) { IsRemoteDefault = true },
+             new("refs/remotes/origin/HEAD", "c0", false, "refs/remotes/origin/main"), new("refs/remotes/upstream/main", "c1", false)], "main", "c0")
+            { Tags = [new("refs/tags/v1", "c0")] });
+        public Task<HistoryCommit[]> HistoryAsync(string path, string tip, int count, CancellationToken token) => Task.FromResult(
+            Enumerable.Range(0, 60).Select(i => new HistoryCommit("c" + i, i == 0 ? ["c1", "c2"] : i == 59 ? [] : ["c" + (i + 1)], "Commit " + i, "Author", "2026-12-03T20:55:00-08:00")).ToArray());
     }
     private sealed class FakeReader : IGitRepositoryReader
     {

@@ -367,6 +367,49 @@ language; subsequent operations use the current language. The embedded viewer up
 Companion labels without replacing models or resetting scroll position. Monaco's own
 internal strings remain outside this increment.
 
+### Git workspace refinement (0.7.10)
+
+Branch browsing uses flat expandable local and named-remote groups. Remote symbolic refs
+are resolved by Git; a remote HEAD alias marks its target instead of appearing as another
+branch. Full refs remain available in tooltips. Inspection never checks out a branch.
+
+History uses a shared 20-DIP lane pitch with 24 DIP total gutter allowance. Rows have a
+56-DIP minimum and grow for wrapped ref badges. Rendering scales segment endpoints to
+actual row height. Branch/HEAD/tag labels come from the repository snapshot, with separate
+Lucide icons for local branches, remote refs, tags and HEAD. Annotated commit tags are
+peeled; non-commit tags are excluded. This is read-only tag decoration, not tag management.
+The end/continuation message and load-more action are the final item of the virtualized
+history list, never a fixed label beneath a clipped list.
+
+The inspector exposes parent count and navigation through loaded history, loading further
+pages within the existing 2,000-commit bound as needed. Diffs retain the first-parent default.
+Task progress and a completed-task disclosure preserve original task identities and save
+order. A splitter resizes task and scratchpad space. The scratchpad opens in an owned modal
+window using the same view model; branch navigation is unavailable while expanded and a
+failed save prevents closing. Local save and repository publication remain separate states.
+
+Deferred: optional compact row density, persisted window/pane proportions, user-selected
+merge comparison parent, and broader tag inspection/management. No fetch or Git mutation
+is introduced by this UI increment.
+
+### Markdown scratchpad display (0.7.11)
+
+Markdig 1.6.0 parses scratchpad Markdown in the App layer. A shared native Avalonia
+editor/preview control is used in the branch pane and expanded scratchpad. Edit is the
+default; preview is read-only and never serializes its document tree back into source.
+Notes persistence and repository publication continue to store the user's exact Markdown.
+Supported display includes headings, emphasis, strikethrough, lists, task checkboxes,
+quotes, fenced/indented code, links as text and pipe tables. Images show their alt text
+and URL. HTML is not interpreted; the renderer constructs native controls only. There
+is no navigation, external resource loading or JavaScript. Preview task checkboxes do
+not modify the separate branch task list. Rich extensions such as Mermaid, math, custom
+HTML, interactive links and image loading are outside this increment.
+
+Preview renders on demand, debounces source changes while visible, and refuses documents
+over 100,000 characters with a localized explanation while preserving the complete source.
+Language changes re-render the preview; code stays LTR. Normal theme foreground colors
+are inherited. Markdig's BSD-2-Clause notice is included in published output.
+
 ## Performance and accessibility targets
 
 These are acceptance targets to measure during implementation, not existing benchmarks.
